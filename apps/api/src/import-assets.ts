@@ -3,12 +3,14 @@ import path from 'node:path';
 import {
   companySettings,
   mediaAssets,
+  mediaUsages,
   productCategories,
   services,
+  websiteTemplateConfigs,
   type Database,
 } from '@prime/database';
 import type { PrivateFolder, PublicFolder } from '@prime/shared';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import approved from './approved-assets.json';
 import {
   baseOf,
@@ -56,7 +58,8 @@ export type ImportLine = { path: string; result: Result; bytes: number; key: str
 export const isProblem = ({ result }: ImportLine) =>
   result === 'missing' || result === 'not the approved file';
 
-const LINKS: Record<string, (db: Database, rowId: string, mediaId: string) => Promise<unknown>> = {
+type Link = (db: Database, rowId: string, mediaId: string, assetId: string) => Promise<unknown>;
+const LINKS: Record<string, Link> = {
   'company_settings.logo_media_id': (db, _id, logoMediaId) =>
     db.update(companySettings).set({ logoMediaId }).where(isNull(companySettings.logoMediaId)),
   'company_settings.logo_reversed_media_id': (db, _id, logoReversedMediaId) =>
@@ -64,6 +67,25 @@ const LINKS: Record<string, (db: Database, rowId: string, mediaId: string) => Pr
       .update(companySettings)
       .set({ logoReversedMediaId })
       .where(isNull(companySettings.logoReversedMediaId)),
+  // The template names its pictures inside a text, so the use is noted beside it
+  'website_template_configs.presentation': async (db, templateId, mediaId, assetId) => {
+    if (mediaId !== assetId) {
+      const { presentation } = websiteTemplateConfigs;
+      await db
+        .update(websiteTemplateConfigs)
+        .set({ presentation: sql`replace(${presentation}, ${`"${assetId}"`}, ${`"${mediaId}"`})` })
+        .where(eq(sql`${websiteTemplateConfigs.templateId}`, templateId));
+    }
+    await db
+      .insert(mediaUsages)
+      .values({
+        mediaId,
+        entityType: 'website_template_configs',
+        entityId: templateId,
+        field: 'pictures',
+      })
+      .onConflictDoNothing();
+  },
   'product_categories.media_id': (db, id, mediaId) =>
     db
       .update(productCategories)
@@ -162,7 +184,7 @@ export async function importAssets(
       const [column = '', id = ''] = use.split(':');
       const link = LINKS[column];
       if (!link) throw new Error(`Unknown place in the list: ${use}`);
-      await link(db, id, mediaId);
+      await link(db, id, mediaId, asset.id);
     }
     // Proves that reading was all we did
     if (checksum(await readFile(file)) !== asset.sha256) {

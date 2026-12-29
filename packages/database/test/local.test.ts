@@ -205,7 +205,8 @@ describe('transfer', () => {
     await source.db.insert(contentTranslations).values({ ...text, sectionId: 'a/b', field: 'c' });
     await target.db.insert(contentTranslations).values({ ...text, sectionId: 'a', field: 'b/c' });
     await transferContent(source, target, { apply: true });
-    expect(await target.db.select().from(contentTranslations)).toHaveLength(2);
+    const moved = await target.db.select().from(contentTranslations);
+    expect(moved.filter(({ sectionId }) => sectionId.startsWith('a'))).toHaveLength(2);
   });
 
   it('writes nothing when one row fails', async () => {

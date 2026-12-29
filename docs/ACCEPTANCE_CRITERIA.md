@@ -74,11 +74,11 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P06-01 | All three templates render correctly. | NOT STARTED |  |
-| P06-02 | All three use the same content. | NOT STARTED |  |
-| P06-03 | Visual comparisons pass. | NOT STARTED |  |
-| P06-04 | Responsive tests pass. | NOT STARTED |  |
-| P06-05 | No duplicated business data. | NOT STARTED |  |
+| P06-01 | All three templates render correctly. | PASSED | `templates.spec.ts`, `visual.spec.ts` |
+| P06-02 | All three use the same content. | PASSED | `site.test.ts` compares the content; `templates.spec.ts` compares the pages |
+| P06-03 | Visual comparisons pass. | PASSED | Section positions and pictures compared with the approved designs at 1440 px in both languages, see [TEST_REPORT](TEST_REPORT.md) |
+| P06-04 | Responsive tests pass. | PASSED | `responsive.spec.ts`, 11 widths, both languages |
+| P06-05 | No duplicated business data. | PASSED | Templates hold only their own headlines and introductions. Services, categories, brands and contact details exist once |
 
 ### Phase 07: Dynamic Template Management
 
@@ -167,8 +167,8 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | R2-06 | §6 | Used pictures cannot be deleted; replacement updates every use | 05 | `modules/media/uses` | 409 with a list of uses | `media.test.ts` | PASSED |  |  |
 | R2-07 | §6 | Private files need permission or an expiring link | 05 | `modules/media/routes` | Direct address refused; expired link refused | `media.test.ts`, `r2.cloud.ts` | BLOCKED |  | R2 key |
 | R2-08 | §6 | Repeatable migration of approved files with a report | 05 | `src/import-assets` | Second run uploads nothing | `media.test.ts` | PASSED |  |  |
-| TPL-01 | §7 | All three templates in one application on the same content | 06 | `templates/a, b, c` | Same facts in all three | templates.unit, visual | NOT STARTED |  |  |
-| TPL-02 | §7 | Central registry with safe fallback | 06 | `templates/registry` | Unknown id shows A and logs an error | registry.unit | NOT STARTED |  |  |
+| TPL-01 | §7 | All three templates in one application on the same content | 06 | `templates/a, b, c` | Same facts in all three | `site.test.ts`, `templates.spec.ts` | PASSED |  |  |
+| TPL-02 | §7 | Central registry with safe fallback | 06 | `templates/registry` | Unknown id shows A and logs an error | `routes.test.tsx`, `site.test.ts` | PASSED |  |  |
 | TPL-03 | §7 | Existing addresses stay valid; SEO data stays correct | 07 | `modules/publishing` | Address list and metadata equal before and after | switch.e2e | NOT STARTED |  |  |
 | TPL-04 | §7 | Preview without publishing, at three widths, both languages | 07 | `features/dashboard/appearance` | Public site unchanged; link expires | preview.e2e | NOT STARTED |  |  |
 | TPL-05 | §7 | Activate with confirmation, no deployment | 07 | `modules/templates` | Public site changes within a minute | switch.e2e | NOT STARTED |  |  |
@@ -206,7 +206,7 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | EML-03 | §13 | No real customer emails in tests | 09 | `modules/email` | Test mode refuses unknown addresses | email.int | NOT STARTED |  |  |
 | EML-04 | §13 | MX, SPF, DKIM, DMARC documented and verified | 11 | `docs/DEPLOYMENT` | Domain verified in Resend | manual | NOT STARTED |  | M10, D-14 |
 | SEO-01 | §14 | Titles, descriptions, canonical, Open Graph, sitemap, robots, structured data | 06, 08 | `modules/publishing` | Present in HTML without JavaScript | seo.e2e | NOT STARTED |  |  |
-| SEO-02 | §14 | Language addresses and hreflang | 06 | `modules/publishing` | Each page links to the other language | seo.e2e | NOT STARTED |  | D-10 |
+| SEO-02 | §14 | Language addresses and hreflang | 06 | `modules/publishing` | Each page links to the other language | `routes.test.tsx` | PASSED |  | D-10 |
 | PRF-01 | §14 | Lighthouse mobile: speed 90, accessibility 95, practices 95, SEO 95 | 10 | `apps/web` | Median of five runs per template and language | lighthouse | NOT STARTED |  |  |
 | TST-01 | §15 | Unit, API, cloud, end-to-end and visual tests; stand-ins labelled | 01 to 10 | `tests` | 22 listed journeys automated | all | NOT STARTED |  | Test keys |
 | OPR-01 | §16 | Launch: Pages, VPS, Turso, R2, Resend, domain | 11 | `docs/DEPLOYMENT` | Smoke test on the live address | smoke.e2e | NOT STARTED |  | D-05, M10 |
@@ -228,7 +228,7 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | E2E-09 | Verify published service remains visible. | 07 | NOT STARTED |
 | E2E-10 | Activate Template C. | 07 | NOT STARTED |
 | E2E-11 | Restore Template A. | 07 | NOT STARTED |
-| E2E-12 | Switch between Arabic and English. | 06 | NOT STARTED |
+| E2E-12 | Switch between Arabic and English. | 06 | PASSED |
 | E2E-13 | Submit a customer inquiry. | 09 | NOT STARTED |
 | E2E-14 | Submit a company profile request. | 09 | NOT STARTED |
 | E2E-15 | Approve the profile request. | 09 | NOT STARTED |

@@ -340,7 +340,10 @@ describe('permissions', () => {
 
   it('keeps the list of public routes short', () => {
     const open = routes.filter(({ access }) => access === 'public');
-    expect(open.map(({ method, path: to }) => `${method} ${to}`)).toEqual(['post /auth/login']);
+    expect(open.map(({ method, path: to }) => `${method} ${to}`)).toEqual([
+      'post /auth/login',
+      'get /site',
+    ]);
   });
 
   it.each(closed.map((item) => [`${item.method} ${item.path}`, item] as const))(

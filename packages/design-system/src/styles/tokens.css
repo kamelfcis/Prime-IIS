@@ -65,6 +65,13 @@
   --fluid-hero-b: clamp(46px, 6.11vw, 88px);
   --fluid-hero-c: clamp(44px, 5.83vw, 84px);
   --fluid-section: clamp(32px, 3.47vw, 50px);
+  --fluid-statement: clamp(36px, 4.17vw, 60px);
+  --fluid-strong: clamp(36px, 3.89vw, 56px);
+  --fluid-profile: clamp(30px, 2.92vw, 42px);
+  --fluid-block: clamp(28px, 2.78vw, 40px);
+  --fluid-tile-b: clamp(24px, 2.08vw, 30px);
+  --fluid-tile-a: clamp(22px, 1.74vw, 25px);
+  --fluid-item: clamp(20px, 1.53vw, 22px);
 }
 
 .on-dark {
@@ -102,6 +109,13 @@
   --fluid-hero-b: clamp(39.6px, 5.255vw, 75.7px);
   --fluid-hero-c: clamp(37.8px, 5.014vw, 72.2px);
   --fluid-section: clamp(27.5px, 2.984vw, 43px);
+  --fluid-statement: clamp(31px, 3.586vw, 51.6px);
+  --fluid-strong: clamp(31px, 3.345vw, 48.2px);
+  --fluid-profile: clamp(25.8px, 2.511vw, 36.1px);
+  --fluid-block: clamp(24.1px, 2.391vw, 34.4px);
+  --fluid-tile-b: clamp(20.6px, 1.789vw, 25.8px);
+  --fluid-tile-a: clamp(18.9px, 1.496vw, 21.5px);
+  --fluid-item: clamp(17.2px, 1.316vw, 18.9px);
 }
 
 @media (min-width: 1536px) {
@@ -111,6 +125,13 @@
     --fluid-hero-b: clamp(88px, 45.8px + 2.75vw, 98.6px);
     --fluid-hero-c: clamp(84px, 43.7px + 2.625vw, 94.1px);
     --fluid-section: clamp(50px, 26px + 1.563vw, 56px);
+    --fluid-statement: clamp(60px, 31.2px + 1.875vw, 67.2px);
+    --fluid-strong: clamp(56px, 29.1px + 1.75vw, 62.7px);
+    --fluid-profile: clamp(42px, 21.8px + 1.313vw, 47px);
+    --fluid-block: clamp(40px, 20.8px + 1.25vw, 44.8px);
+    --fluid-tile-b: clamp(30px, 15.6px + 0.938vw, 33.6px);
+    --fluid-tile-a: clamp(25px, 13px + 0.781vw, 28px);
+    --fluid-item: clamp(22px, 11.4px + 0.688vw, 24.6px);
   }
 
   :lang(ar) {
@@ -118,6 +139,13 @@
     --fluid-hero-b: clamp(75.7px, 39.4px + 2.365vw, 84.8px);
     --fluid-hero-c: clamp(72.2px, 37.6px + 2.258vw, 80.9px);
     --fluid-section: clamp(43px, 22.4px + 1.344vw, 48.2px);
+    --fluid-statement: clamp(51.6px, 26.8px + 1.613vw, 57.8px);
+    --fluid-strong: clamp(48.2px, 25px + 1.505vw, 53.9px);
+    --fluid-profile: clamp(36.1px, 18.8px + 1.129vw, 40.5px);
+    --fluid-block: clamp(34.4px, 17.9px + 1.075vw, 38.5px);
+    --fluid-tile-b: clamp(25.8px, 13.4px + 0.806vw, 28.9px);
+    --fluid-tile-a: clamp(21.5px, 11.2px + 0.672vw, 24.1px);
+    --fluid-item: clamp(18.9px, 9.8px + 0.591vw, 21.2px);
   }
 }
 
@@ -241,4 +269,11 @@
   --text-hero-b: var(--fluid-hero-b);
   --text-hero-c: var(--fluid-hero-c);
   --text-section: var(--fluid-section);
+  --text-statement: var(--fluid-statement);
+  --text-strong: var(--fluid-strong);
+  --text-profile: var(--fluid-profile);
+  --text-block: var(--fluid-block);
+  --text-tile-b: var(--fluid-tile-b);
+  --text-tile-a: var(--fluid-tile-a);
+  --text-item: var(--fluid-item);
 }

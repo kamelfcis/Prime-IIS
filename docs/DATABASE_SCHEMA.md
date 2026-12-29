@@ -39,6 +39,7 @@ Every entity in section 5 of the specification has a table.
 - **Money** is stored in whole minor units (piastres, cents). Rates are basis points, so 14% is `1400`. Quantities are thousandths, so 1.5 is `1500`. Calculations use BigInt.
 - **Rounding:** each line is rounded half up, then discount and tax are each calculated once from the total. The client's accountant must confirm this (M5).
 - **Languages:** fixed fields have `_en` and `_ar` columns, so a missing translation is easy to see. Free website text uses `content_translations`.
+- **Template texts:** `website_template_configs.presentation` holds the headlines and pictures of one template in both languages. The API checks its shape and uses the approved texts if it is damaged. Pictures named there have rows in `media_usages`, so they cannot be deleted by mistake.
 - **Publishing:** editing changes drafts. Publishing saves the whole public content as one `published_snapshots` row. The website reads only that.
 - **Deletion:** catalogue, media and employees are soft-deleted. A deleted service frees its address for a new one. Issued quotations cannot be deleted, replaced or reopened.
 - **Issued quotations** are locked by triggers. The full document is stored as a snapshot, with its PDF. A change means a new revision linked to the old one.

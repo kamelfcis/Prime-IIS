@@ -9,11 +9,15 @@ const ar = {
     contact: 'التواصل',
   },
   mainNav: 'الرئيسية',
-  sectionList: 'أقسام الموقع',
   menu: 'القائمة',
   home: 'PRIME IIS، الصفحة الرئيسية',
   quote: 'اطلب عرض سعر',
-  tagline: 'حلول كهربائية صناعية للمصانع',
+  loadFailed: 'تعذّر تحميل الموقع',
+  loadFailedBody: 'راجع اتصالك بالإنترنت وحاول مرة أخرى.',
+  retry: 'أعد المحاولة',
+  loading: 'جارٍ التحميل',
+  previewFailed: 'معاينة القوالب متاحة بعد تسجيل الدخول إلى لوحة التحكم فقط.',
+  preview: 'معاينة قالب. الزوار لا يرونها.',
   follow: 'تابعنا',
   whatsapp: 'واتساب',
 };
@@ -31,20 +35,24 @@ export const SITE_TEXT: Texts<typeof ar> = {
       contact: 'Contact',
     },
     mainNav: 'Main',
-    sectionList: 'On this website',
     menu: 'Menu',
     home: 'PRIME IIS, homepage',
     quote: 'Request a quotation',
-    tagline: 'Industrial electrical solutions for factories',
+    loadFailed: 'The website could not be loaded',
+    loadFailedBody: 'Check your internet connection and try again.',
+    retry: 'Try again',
+    loading: 'Loading',
+    previewFailed: 'Template previews need a signed-in dashboard account.',
+    preview: 'Template preview. Visitors do not see it.',
     follow: 'Follow us',
     whatsapp: 'WhatsApp',
   },
 };
 
-export const SECTION_KEYS: readonly SectionKey[] = [
+export const SECTION_KEYS = [
   'services',
   'products',
   'brands',
   'support',
   'contact',
-];
+] as const satisfies readonly SectionKey[];

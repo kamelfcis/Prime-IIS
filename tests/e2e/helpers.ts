@@ -9,6 +9,23 @@ export async function open(page: Page, url: string): Promise<void> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
+export const TEMPLATES = ['a', 'b', 'c'] as const;
+
+/** The homepage in one template, standing still, with every picture loaded. */
+export async function openTemplate(
+  page: Page,
+  template: (typeof TEMPLATES)[number],
+  language: 'ar' | 'en',
+): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, `/${language}?template=${template}`);
+  await page.evaluate(async () => {
+    const pictures = [...document.images].filter((img) => img.src);
+    for (const img of pictures) img.loading = 'eager';
+    await Promise.all(pictures.map((img) => img.decode()));
+  });
+}
+
 /** Signs in through the page, like a person. The page is in Arabic until someone changes it. */
 export async function signIn(
   page: Page,

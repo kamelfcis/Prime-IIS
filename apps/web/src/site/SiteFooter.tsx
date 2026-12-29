@@ -1,18 +1,19 @@
 import { useUiLanguage } from '@prime/design-system';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import logo from '../assets/PRIME-IIS_horizontal_reversed.svg';
 import { useText } from '../lib/i18n';
-import { COMPANY } from './company';
-import { SECTION_KEYS, SITE_TEXT } from './texts';
+import { isShown } from './sections';
+import { formatPhone, useSite, whatsappLink } from './site-data';
+import { SITE_TEXT } from './texts';
 
 const LINK =
-  'inline-flex min-h-(--touch) items-center text-steel-200 underline-offset-4 hover:text-white hover:underline';
+  'inline-flex min-h-(--touch) items-center text-navy-100 underline-offset-4 hover:text-white hover:underline';
 
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h2 className="mb-2 text-h4 font-semibold text-white">{title}</h2>
+      <h2 className="mb-1.5 font-sans text-[17px] font-semibold text-white">{title}</h2>
       <ul className="text-[16px]">{children}</ul>
     </div>
   );
@@ -21,50 +22,71 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
 export function SiteFooter() {
   const text = useText(SITE_TEXT);
   const language = useUiLanguage();
+  const { search } = useLocation();
+  const site = useSite();
+  const { company, services, social, texts } = site;
+  const core = services.filter(({ availability }) => availability === 'core');
+  const contacts = [
+    company.phone && { href: `tel:${company.phone}`, label: formatPhone(company.phone) },
+    company.whatsapp && {
+      href: whatsappLink(company.whatsapp),
+      label: formatPhone(company.whatsapp),
+    },
+    company.email && { href: `mailto:${company.email}`, label: company.email },
+  ].filter((item) => item !== null && item !== '');
+
   return (
-    <footer className="on-dark bg-background text-steel-200">
-      <div className="page-container grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div>
-          <img
-            src={logo}
-            alt="PRIME IIS"
-            width={206}
-            height={53}
-            loading="lazy"
-            className="h-auto"
-          />
-          <p className="mt-5 max-w-[32ch]">{text.tagline}</p>
+    <footer id="contact" className="on-dark bg-background text-navy-100">
+      <div className="page-container pt-16 pb-10 md:pt-22">
+        <div className="grid grid-cols-1 gap-x-10 gap-y-11 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <img
+              src={company.logoReversed?.url ?? logo}
+              alt={company.name}
+              width={230}
+              height={60}
+              loading="lazy"
+              className="h-auto"
+            />
+            <p className="mt-5.5 max-w-[32ch] text-[16px] text-navy-200">
+              {texts['footer.tagline']}
+            </p>
+          </div>
+          {isShown(site, 'services') && core.length > 0 && (
+            <Column title={text.sections.services}>
+              {core.map(({ id, name }) => (
+                <li key={id}>
+                  <Link to={`/${language}${search}#services`} className={LINK}>
+                    {name}
+                  </Link>
+                </li>
+              ))}
+            </Column>
+          )}
+          <Column title={text.sections.contact}>
+            {contacts.map(({ href, label }) => (
+              <li key={label}>
+                <a href={href} className={LINK}>
+                  <span className="ltr-value">{label}</span>
+                </a>
+              </li>
+            ))}
+            {company.address && <li className="py-2.5">{company.address}</li>}
+          </Column>
+          {social.length > 0 && (
+            <Column title={text.follow}>
+              {social.map(({ platform, label, url }) => (
+                <li key={platform}>
+                  <a href={url} className={LINK} lang="en">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </Column>
+          )}
         </div>
-        <Column title={text.sectionList}>
-          {SECTION_KEYS.filter((key) => key !== 'contact').map((key) => (
-            <li key={key}>
-              <Link to={`/${language}#${key}`} className={LINK}>
-                {text.sections[key]}
-              </Link>
-            </li>
-          ))}
-        </Column>
-        <Column title={text.sections.contact}>
-          <li>
-            <a href={COMPANY.whatsapp.href} className={LINK}>
-              <span className="me-2">{text.whatsapp}</span>
-              <span className="ltr-value">{COMPANY.whatsapp.label}</span>
-            </a>
-          </li>
-        </Column>
-        <Column title={text.follow}>
-          {COMPANY.social.map(({ label, href }) => (
-            <li key={label}>
-              <a href={href} className={LINK} lang="en">
-                {label}
-              </a>
-            </li>
-          ))}
-        </Column>
-      </div>
-      <div className="page-container">
-        <p className="border-t py-6 text-small">
-          <span className="ltr-value">© PRIME IIS</span>
+        <p className="mt-16 border-t pt-6.5 text-[15px] text-navy-300">
+          <span className="ltr-value">© {company.name}</span>
         </p>
       </div>
     </footer>

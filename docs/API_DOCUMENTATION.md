@@ -39,6 +39,8 @@ The name of an uploaded file travels in the header `X-File-Name`, percent-encode
 
 | Route | Access | Does |
 |---|---|---|
+| `GET /site?language=` | Public | Everything the website shows, in one language and in the active template. Published content only |
+| `GET /site/preview?language=&template=` | `templates.activate` | The same in another template. Changes nothing |
 | `POST /auth/login` | Public | Email and password. Sets the cookie |
 | `POST /auth/logout` | Account | Ends the session |
 | `GET /auth/me` | Account | The user, role and permissions |

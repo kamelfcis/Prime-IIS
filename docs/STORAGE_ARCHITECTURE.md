@@ -8,7 +8,7 @@
 | `primeiis-private` | API only | `quotations/ company-profiles/ business-cards/ documents/` |
 | `primeiis-site` | Pages Function only | Rendered website pages |
 
-The first two exist since Phase 05. `primeiis-site` follows in Phase 06, and the same three with `-staging` in Phase 11. Public and private files are in separate buckets, so a wrong key or setting cannot expose a quotation. The website's Pages Function has no access to the private bucket.
+The first two exist since Phase 05. `primeiis-site` follows in Phase 07, and the same three with `-staging` in Phase 11. Public and private files are in separate buckets, so a wrong key or setting cannot expose a quotation. The website's Pages Function has no access to the private bucket.
 
 `R2_BUCKET_NAME` from the specification becomes `R2_PUBLIC_BUCKET`, `R2_PRIVATE_BUCKET` and `R2_SITE_BUCKET`. The access key is limited to these buckets.
 

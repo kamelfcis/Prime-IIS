@@ -7,8 +7,39 @@
 | 02 Design system and responsive shell | PASSED, approved 2026-12-29, with its three new designs |
 | 03 Database | PASSED, approved 2026-12-29 |
 | 04 Sign-in and security | PASSED, approved 2026-12-30, with its new screens |
-| 05 Picture storage and library | **AWAITING APPROVAL.** Three criteria BLOCKED until the R2 key exists |
-| 06 to 12 | NOT STARTED |
+| 05 Picture storage and library | Approved 2026-12-30. Three criteria BLOCKED until the R2 key exists |
+| 06 Website templates A, B and C | **AWAITING APPROVAL** |
+| 07 to 12 | NOT STARTED |
+
+## Phase 06 report
+
+**Summary.** The three approved homepages run as one application, in Arabic and English. All three read the same content from the database. Visitors see A, the active template.
+
+**Built**
+
+| Part | What works |
+|---|---|
+| Content | One checked answer with company, services, categories, brands, links, texts, SEO and pictures: `GET /v1/site` |
+| Templates | A, B and C as separate downloads of 5 to 9 KB, behind one registry with a safe fallback |
+| B | The motor closes and opens once, then follows the slider. Five parts to choose |
+| C | A turning motor drawing that follows the drive frequency, an equipment finder, the service table |
+| Forms | Quotation and company profile are checked and prepared as a WhatsApp message (D-81) |
+| Preview | `/ar?template=b` for signed-in people with the right to activate |
+| Search engines | Title, description, canonical address and hreflang per language. `noindex` stays until launch |
+
+**Files changed in the original design folder:** none.
+
+**Differences from the approved designs, waiting for approval:** D-77 to D-81 in [DECISIONS](DECISIONS.md), and the phone layouts: B's five numbers stand below the motor, and C's service table becomes a list.
+
+**Tests:** see [TEST_REPORT](TEST_REPORT.md).
+
+**Responsive check:** all three templates pass at all 11 widths in both languages, without axe findings.
+
+**Acceptance criteria:** all 5 passed, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md).
+
+**Blockers for Phase 07:** none for building it. The rendered pages need a third bucket, `primeiis-site`, and the R2 key for the real test.
+
+**Next:** Phase 07, switching templates from the dashboard.
 
 ## Phase 05 report
 

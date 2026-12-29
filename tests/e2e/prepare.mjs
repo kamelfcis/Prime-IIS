@@ -15,4 +15,9 @@ function run(command, input) {
   if (status !== 0) process.exit(status ?? 1);
 }
 run('pnpm db setup', '');
+// Small copies of the approved pictures, with the same ids and places as the real ones
+run(
+  'node apps/api/dist/media.js import --source tests/e2e/pictures --list tests/e2e/pictures/list.json --apply',
+  '',
+);
 run(`node apps/api/dist/owner.js create --email ${email} --name "Test Owner"`, `${password}\n`);

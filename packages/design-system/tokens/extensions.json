@@ -4,7 +4,17 @@
     "hero-a": { "$value": [42, 5, 72], "$description": "Headline of template A" },
     "hero-b": { "$value": [46, 6.11, 88], "$description": "Headline of template B" },
     "hero-c": { "$value": [44, 5.83, 84], "$description": "Headline of template C" },
-    "section": { "$value": [32, 3.47, 50], "$description": "Section headlines" }
+    "section": { "$value": [32, 3.47, 50], "$description": "Section headlines" },
+    "statement": { "$value": [36, 4.17, 60], "$description": "B: the statement below the motor" },
+    "strong": { "$value": [36, 3.89, 56], "$description": "Quotation section, and sections of B" },
+    "profile": { "$value": [30, 2.92, 42], "$description": "Company profile section" },
+    "block": {
+      "$value": [28, 2.78, 40],
+      "$description": "A: titles beside a picture. C: equipment panel"
+    },
+    "tile-b": { "$value": [24, 2.08, 30], "$description": "B: names on pictures" },
+    "tile-a": { "$value": [22, 1.74, 25], "$description": "Names of categories and services" },
+    "item": { "$value": [20, 1.53, 22], "$description": "Names in lists" }
   },
   "fluidWideGrowth": {
     "$value": 1.12,

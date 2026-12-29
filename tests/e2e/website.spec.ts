@@ -24,6 +24,8 @@ test('does not download the dashboard or the gallery', async ({ page }) => {
   await page.goto('/ar', { waitUntil: 'networkidle' });
   expect(scripts.length).toBeGreaterThan(0);
   expect(scripts.filter((url) => /AdminApp|Gallery/.test(url))).toEqual([]);
+  // Only the active design
+  expect(scripts.filter((url) => /\/Home[ABC]-/.test(url))).toHaveLength(1);
 
   await page.goto('/admin', { waitUntil: 'networkidle' });
   expect(scripts.filter((url) => url.includes('AdminApp'))).toHaveLength(1);
