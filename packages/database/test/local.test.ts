@@ -25,8 +25,13 @@ import { databaseRules } from './rules';
 
 const folder = mkdtempSync(path.join(tmpdir(), 'prime-db-'));
 const file = (name: string) => pathToFileURL(path.join(folder, `${name}.db`)).href;
-// Windows can hold the files for a moment after closing
-afterAll(() => rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
+afterAll(() => {
+  try {
+    rmSync(folder, { recursive: true, force: true });
+  } catch {
+    // Windows keeps the closed files busy until the process ends. The system clears its temp folder
+  }
+});
 
 databaseRules('local database', () => ({ url: file('rules') }));
 

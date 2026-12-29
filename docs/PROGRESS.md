@@ -4,8 +4,38 @@
 |---|---|
 | 00 Discovery and architecture | PASSED, approved 2026-12-29 |
 | 01 Project foundation | PASSED, approved 2026-12-29 |
-| 02 Design system and responsive shell | **AWAITING APPROVAL** |
-| 03 to 12 | NOT STARTED |
+| 02 Design system and responsive shell | PASSED, approved 2026-12-29, with its three new designs |
+| 03 Database | **AWAITING APPROVAL** |
+| 04 to 12 | NOT STARTED |
+
+## Phase 03 report
+
+**Summary.** The database exists, locally and on Turso. It protects its own data: broken references, values outside the lists and changes to issued quotations are refused by the database itself.
+
+**Built**
+
+| Part | What works |
+|---|---|
+| `packages/database` | 34 tables, two migrations, base data, sample data, content transfer, `pnpm db` commands |
+| `packages/shared` | Value lists, permissions and roles used by both database and API |
+| API | Opens the database at start, stops with a clear reason if it cannot, and reports it in `/ready` |
+| Turso workflow | Creates the test database and runs the rules on it |
+
+**Files changed in the original design folder:** none.
+
+**Decisions:** D-60 to D-66 in [DECISIONS](DECISIONS.md).
+
+**Tests:** 116 unit, component and API tests, 14 tests on real Turso and 60 browser tests passed. Details in [TEST_REPORT](TEST_REPORT.md).
+
+**Responsive check:** no visual change in this phase. The Phase 02 tests passed again.
+
+**Acceptance criteria:** all 6 passed, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md).
+
+**Security.** The Turso account token is a GitHub secret that only one step can read. See K-14 for replacing it. There is still no sign-in, so nothing may go online.
+
+**Blockers for Phase 04:** none. The role table in [SECURITY](SECURITY.md) is used as proposed (M7).
+
+**Next:** Phase 04, sign-in and permissions.
 
 ## Phase 02 report
 
