@@ -12,11 +12,16 @@
 
 | Check | Result |
 |---|---|
-| Unit, component and API tests | 258 of 258 passed |
+| Unit, component and API tests | 262 of 262 passed |
 | **Real Cloudflare R2** | **BLOCKED.** The test and its workflow are ready and wait for the key (K-19) |
 | Browser tests, Chromium | 99 of 99 passed, with a real upload, replacement and deletion on local storage |
 | Import of the owner's 66 files, local storage | 66 uploaded, second run 0, originals unchanged |
 | Types, linting, formatting, secret scan, build | Passed |
+
+**Faults found, now fixed**
+
+- The automatic review (CodeRabbit) found 10 points, all fixed. The important ones: two imports at the same moment, or a clean-up during a replacement, could remove files that were in use. Every save now has its own address.
+- The browser tests could have used the real buckets if a developer had an R2 key in `.env`.
 
 **Were the tests able to fail?** Five protections were removed one at a time: uses before deleting, the right for a document, the end of a link, its signature, and the pixel limit. The tests noticed all five.
 

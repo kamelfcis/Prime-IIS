@@ -71,7 +71,12 @@ export function createLocalStore({ folder, baseUrl }: LocalSettings): ObjectStor
       ),
     async list(visibility) {
       const base = folderOf(visibility);
-      const entries = await readdir(base, { recursive: true, withFileTypes: true }).catch(() => []);
+      const entries = await readdir(base, { recursive: true, withFileTypes: true }).catch(
+        (error: NodeJS.ErrnoException) => {
+          if (error.code === 'ENOENT') return [];
+          throw error;
+        },
+      );
       return Promise.all(
         entries
           .filter((entry) => entry.isFile())
@@ -93,7 +98,10 @@ export function createLocalStore({ folder, baseUrl }: LocalSettings): ObjectStor
       return `${baseUrl}/files/private/${key}?${query}`;
     },
     async check() {
+      const probe = path.join(root, `.check-${randomBytes(4).toString('hex')}`);
       await mkdir(root, { recursive: true });
+      await writeFile(probe, '');
+      await rm(probe);
     },
     router,
   };

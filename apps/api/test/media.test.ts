@@ -173,10 +173,10 @@ describe('uploading', () => {
   });
 
   it('does not read a file from someone who may not upload', async () => {
-    const big = Buffer.alloc(1024 * 1024);
-    expect((await upload(await signedIn('sales'), big)).status).toBe(403);
+    const file = Buffer.from('any content');
+    expect((await upload(await signedIn('sales'), file)).status).toBe(403);
     const visitor = request.agent(app).set(CLIENT_HEADER, 'test') as unknown as Agent;
-    expect((await upload(visitor, big)).status).toBe(401);
+    expect((await upload(visitor, file)).status).toBe(401);
   });
 
   it('leaves no files behind when the row cannot be stored, and no row without files', async () => {
@@ -284,6 +284,26 @@ describe('the library', () => {
     await cleanStorage(place, { apply: true, days: 30 });
     await request(app).get(item.url).expect(404);
     for (const { url } of [changed, other]) await request(app).get(url).expect(200);
+  });
+
+  it('answers clearly when two pictures get the same new content at once', async () => {
+    const agent = await signedIn();
+    const items = [
+      await uploaded(agent, await picture('red')),
+      await uploaded(agent, await picture('blue')),
+    ];
+    const same = await picture('white');
+    const answers = await Promise.all(
+      items.map(({ id }) =>
+        agent.put(`/v1/media/${id}/file`).set('Content-Type', 'image/jpeg').send(same),
+      ),
+    );
+    expect(answers.map(({ status }) => status).sort()).toEqual([200, 409]);
+    // The winner and the untouched one still open
+    for (const { id } of items) {
+      const { body } = await agent.get(`/v1/media/${id}`);
+      await request(app).get(body.url).expect(200);
+    }
   });
 
   it('never cleans with an empty library', async () => {
@@ -433,6 +453,26 @@ describe('importing approved files', () => {
       'changed in the dashboard, left alone',
       'deleted in the dashboard, left alone',
     ]);
+  });
+
+  it('recognises a file that someone uploaded by hand before', async () => {
+    const bytes = await picture('red');
+    const assets = [asset('hand.jpg', bytes, { as: 'picture' })];
+    const agent = await signedIn();
+    const item = await uploaded(agent, bytes);
+    expect(await results(assets)).toEqual(['same']);
+    await store.remove('public', [(await stored('public'))[0]?.key ?? '']);
+    expect(await results(assets)).toEqual(['files restored']);
+    expect(await stored('public')).toHaveLength(4);
+    await agent.delete(`/v1/media/${item.id}`).expect(204);
+    expect(await results(assets)).toEqual(['deleted in the dashboard, left alone']);
+  });
+
+  it('survives two imports at the same moment', async () => {
+    const assets = [asset('both.jpg', await picture('blue'), { as: 'picture' })];
+    await Promise.all([results(assets), results(assets)]);
+    expect(await results(assets)).toEqual(['same']);
+    expect(await stored('public')).toHaveLength(4);
   });
 
   it('refuses a file that is not the approved one', async () => {

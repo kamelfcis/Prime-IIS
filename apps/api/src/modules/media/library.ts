@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { mediaAssets, type Database } from '@prime/database';
 import {
   PUBLIC_FOLDERS,
@@ -41,15 +42,20 @@ export function cleanFilename(name: string): string {
   return visible.slice(-200) || 'picture';
 }
 
-/** The checksum is part of the address, so new content always gets a new address. */
-const keyBase = (folder: string, id: string, sha256: string) =>
-  `${folder}/${id}/${sha256.slice(0, 16)}`;
+/**
+ * A new address for every save, even for the same content. A failed save or a clean-up can then
+ * never remove files that belong to someone else, and caches never show an old picture.
+ */
+export const newBase = (folder: string, id: string) =>
+  `${folder}/${id}/${randomBytes(8).toString('hex')}`;
+/** Where the files of an existing row are. */
+export const baseOf = ({ objectKey }: Pick<MediaRow, 'objectKey'>) =>
+  objectKey.slice(0, objectKey.lastIndexOf('/'));
 
 /** Reads, checks and converts a picture. Nothing is stored yet. */
-export async function preparePicture(bytes: Buffer, folder: string, id: string): Promise<Prepared> {
+export async function preparePicture(bytes: Buffer, base: string): Promise<Prepared> {
   const { width, height, versions, thumbnail } = await processPicture(bytes);
   const sha256 = checksum(bytes);
-  const base = keyBase(folder, id, sha256);
   const file = (name: string | number, body: Buffer): StoredFile => ({
     key: `${base}/${name}.webp`,
     body,
@@ -76,12 +82,11 @@ export async function preparePicture(bytes: Buffer, folder: string, id: string):
 /** Keeps the file as it is. Only for files we know: approved logos and our own PDFs. */
 export function prepareOriginal(
   bytes: Buffer,
-  folder: string,
-  id: string,
+  base: string,
   { filename, contentType }: { filename: string; contentType: string },
 ): Prepared {
   const sha256 = checksum(bytes);
-  const key = `${keyBase(folder, id, sha256)}/${filename.replace(/[^\w.-]/g, '-')}`;
+  const key = `${base}/${filename.replace(/[^\w.-]/g, '-')}`;
   return {
     files: [{ key, body: bytes, contentType }],
     columns: {
@@ -99,7 +104,7 @@ export function prepareOriginal(
 /** Every address that belongs to a row. */
 export function keysOf(row: Pick<MediaRow, 'objectKey' | 'thumbKey' | 'width'>): string[] {
   if (!row.thumbKey) return [row.objectKey];
-  const base = row.objectKey.slice(0, row.objectKey.lastIndexOf('/'));
+  const base = baseOf(row);
   return [...storedWidths(row.width ?? 0).map((width) => `${base}/${width}.webp`), row.thumbKey];
 }
 
@@ -140,13 +145,13 @@ export function createLibrary({ db, store }: { db: Database; store: ObjectStore 
     /** Adds a file, or gives back the one that has the same content. */
     async add(
       { id = ulid(), bytes, filename, folder, altAr = '', altEn = '', uploadedBy = null }: NewFile,
-      prepare: (id: string) => Promise<Prepared> | Prepared,
+      prepare: (base: string) => Promise<Prepared> | Prepared,
       afterwards: (tx: Pick<Database, 'insert' | 'update'>, row: MediaRow) => Promise<unknown>,
     ): Promise<{ row: MediaRow; reused: boolean }> {
       const visibility = visibilityOf(folder);
       const same = await findSame(checksum(bytes), visibility);
       if (same) return { row: same, reused: true };
-      const prepared = await prepare(id);
+      const prepared = await prepare(newBase(folder, id));
       try {
         const row = await save(visibility, prepared, () =>
           db.transaction(async (tx) => {

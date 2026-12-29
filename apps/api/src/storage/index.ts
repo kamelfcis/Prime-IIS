@@ -32,7 +32,7 @@ export type R2Settings = {
 export type LocalSettings = { kind: 'local'; folder: string; baseUrl: string };
 export type StorageSettings = R2Settings | LocalSettings;
 
-/** Keys contain a checksum of the content, so a key never changes its content. */
+/** Every save gets a new key, so a key never changes its content. */
 export const CACHE_FOREVER = 'public, max-age=31536000, immutable';
 
 /** Tells the browser to save the file under this name, in any language. */

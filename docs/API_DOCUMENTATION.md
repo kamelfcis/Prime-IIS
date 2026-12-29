@@ -1,6 +1,6 @@
 # API
 
-All addresses start with `/v1`, and all bodies are JSON. The exact shapes are the Zod schemas in `packages/shared/src/accounts.ts` and `media.ts`; the API and the dashboard use the same ones.
+All addresses start with `/v1`, and bodies are JSON, except uploads: they send the file itself with its own type, such as `image/jpeg`. The exact shapes are the Zod schemas in `packages/shared/src/accounts.ts` and `media.ts`; the API and the dashboard use the same ones.
 
 ## Every request
 

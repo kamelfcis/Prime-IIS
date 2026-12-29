@@ -8,9 +8,15 @@ import {
   type Database,
 } from '@prime/database';
 import type { PrivateFolder, PublicFolder } from '@prime/shared';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import approved from './approved-assets.json';
-import { createLibrary, keysOf, prepareOriginal, preparePicture } from './modules/media/library';
+import {
+  baseOf,
+  createLibrary,
+  keysOf,
+  prepareOriginal,
+  preparePicture,
+} from './modules/media/library';
 import { checksum } from './modules/media/pictures';
 import type { ObjectStore } from './storage';
 
@@ -100,13 +106,19 @@ export async function importAssets(
     }
     const filename = path.basename(asset.path);
     const contentType = TYPES[path.extname(asset.path).toLowerCase()] ?? '';
-    const prepare = async (id: string) =>
+    const prepare = async (base: string) =>
       asset.as === 'picture'
-        ? preparePicture(bytes, asset.folder, id)
-        : prepareOriginal(bytes, asset.folder, id, { filename, contentType });
+        ? preparePicture(bytes, base)
+        : prepareOriginal(bytes, base, { filename, contentType });
 
-    const known = await db.query.mediaAssets.findFirst({ where: eq(mediaAssets.id, asset.id) });
-    let mediaId = asset.id;
+    // Someone may have uploaded the same file by hand, and it then has another id
+    const known =
+      (await db.query.mediaAssets.findFirst({ where: eq(mediaAssets.id, asset.id) })) ??
+      (await db.query.mediaAssets.findFirst({
+        where: eq(mediaAssets.sha256, asset.sha256),
+        orderBy: desc(mediaAssets.createdAt),
+      }));
+    let mediaId = known?.id ?? asset.id;
     if (known?.deletedAt) {
       line('deleted in the dashboard, left alone', bytes.length);
       continue;
@@ -118,7 +130,8 @@ export async function importAssets(
       );
       const complete = present.every(Boolean);
       if (!complete && apply) {
-        for (const item of (await prepare(known.id)).files) await store.put(known.visibility, item);
+        for (const item of (await prepare(baseOf(known))).files)
+          await store.put(known.visibility, item);
       }
       line(
         complete ? 'same' : apply ? 'files restored' : 'files missing',

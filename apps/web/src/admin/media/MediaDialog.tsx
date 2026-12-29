@@ -235,7 +235,7 @@ export function MediaDialog({ item, onClose }: { item: MediaItem | null; onClose
   return (
     <Dialog title={text.details} size="large" open={Boolean(item)} onOpenChange={onClose}>
       {detail.data ? (
-        <Details key={detail.data.url} item={detail.data} onClose={onClose} />
+        <Details key={id} item={detail.data} onClose={onClose} />
       ) : detail.isError ? (
         <ErrorState title={errorText.failed} onRetry={() => void detail.refetch()} />
       ) : (

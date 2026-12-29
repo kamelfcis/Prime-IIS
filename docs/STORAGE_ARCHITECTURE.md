@@ -30,7 +30,7 @@ Other projects' buckets in the same Cloudflare account are not touched.
 4. Pictures are decoded and saved again, which removes location data and hidden content. Sizes: 480, 960, 1600 and 2400 px wide, WebP, never enlarged, plus a thumbnail.
 5. Pictures of more than 100 million pixels are refused, because a small file can hide one that fills the memory. Two are converted at a time.
 6. Same content uploaded twice is found by its SHA-256 and reused.
-7. Key: `services/<media id>/<checksum>/<width>.webp`. A changed picture gets a new key, so it can be cached for a year.
+7. Key: `services/<media id>/<random>/<width>.webp`. Every save gets a new key, so files can be cached for a year, and a failed save or the clean-up never removes files of another save.
 8. The database row is written after storage succeeds. If it fails, the files are removed again.
 
 **SVG uploads are refused in the dashboard**, because an SVG can carry scripts. Approved logo SVGs enter through the migration script.

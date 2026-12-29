@@ -48,7 +48,7 @@ const ar = {
   copied: 'الرابط اتنسخ',
   uses: 'مستخدمة في',
   unused: 'مش مستخدمة في أي مكان',
-  usedNoDelete: 'ما ينفعش تتمسح وهي مستخدمة. استبدلها، أو شيلها من الأماكن دي الأول.',
+  usedNoDelete: 'عشان تمسحها، شيلها من الأماكن دي الأول.',
   replace: 'استبدل الصورة',
   replaceHint: 'الصورة الجديدة هتظهر في كل الأماكن دي.',
   replaced: 'الصورة اتغيرت في كل الأماكن',
@@ -124,8 +124,7 @@ export const MEDIA_TEXT: Texts<typeof ar> = {
     copied: 'Link copied',
     uses: 'Used in',
     unused: 'Not used anywhere',
-    usedNoDelete:
-      'A used picture cannot be deleted. Replace it, or remove it from these places first.',
+    usedNoDelete: 'To delete it, remove it from these places first.',
     replace: 'Replace picture',
     replaceHint: 'The new picture appears in all of these places.',
     replaced: 'The picture was changed everywhere',

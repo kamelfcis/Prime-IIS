@@ -27,6 +27,11 @@ export function MediaScreen() {
   const [opened, setOpened] = useState<MediaItem | null>(null);
   const q = useSettled(search.trim());
   const list = useMediaList({ ...filter, q });
+  // Deleting the only picture of the last page leaves that page empty
+  const lastPage = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : null;
+  if (lastPage && !list.isPlaceholderData && filter.page > lastPage) {
+    setFilter({ ...filter, page: lastPage });
+  }
   const isFiltered = Boolean(q) || filter.folder !== 'all';
 
   return (
@@ -78,7 +83,7 @@ export function MediaScreen() {
               </ul>
               <Pagination
                 page={filter.page}
-                totalPages={Math.ceil(list.data.total / list.data.pageSize)}
+                totalPages={lastPage ?? 1}
                 onPageChange={(page) => setFilter((now) => ({ ...now, page }))}
               />
             </>

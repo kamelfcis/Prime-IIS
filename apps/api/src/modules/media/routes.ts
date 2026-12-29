@@ -17,7 +17,14 @@ import { HttpError } from '../../http/errors';
 import { requireAccess, route, type Route } from '../../http/routes';
 import { auditEntry } from '../audit/write';
 import type { ModuleContext } from '../index';
-import { cleanFilename, keysOf, notDeleted, preparePicture, type MediaRow } from './library';
+import {
+  cleanFilename,
+  keysOf,
+  newBase,
+  notDeleted,
+  preparePicture,
+  type MediaRow,
+} from './library';
 import { checksum } from './pictures';
 import { findUses } from './uses';
 
@@ -97,7 +104,7 @@ export function mediaRoutes({ db, store, library, originOf }: ModuleContext): Ro
         const bytes: Buffer = req.body;
         const { row, reused } = await library.add(
           { bytes, filename: filenameOf(req), folder, uploadedBy: user.id },
-          (id) => preparePicture(bytes, folder, id),
+          (base) => preparePicture(bytes, base),
           (tx, created) =>
             auditEntry(tx, originOf(req, user.id), {
               action: 'media.uploaded',
@@ -135,28 +142,37 @@ export function mediaRoutes({ db, store, library, originOf }: ModuleContext): Ro
       async ({ req, user }) => {
         const bytes: Buffer = req.body;
         const row = await getRow(db, req.params.id, 'public');
-        const same = await library.findSame(checksum(bytes), 'public');
-        if (same?.id === row.id) return detail(row);
-        if (same) {
-          throw new HttpError('conflict', 'This picture is already in the library', {
-            file: 'duplicate',
-          });
-        }
-        const prepared = await preparePicture(bytes, library.folderOf(row), row.id);
+        const findOther = async () => {
+          const same = await library.findSame(checksum(bytes), 'public');
+          if (same && same.id !== row.id) {
+            throw new HttpError('conflict', 'This picture is already in the library', {
+              file: 'duplicate',
+            });
+          }
+          return same;
+        };
+        if (await findOther()) return detail(row);
+        const prepared = await preparePicture(bytes, newBase(library.folderOf(row), row.id));
         const changes = { ...prepared.columns, originalFilename: filenameOf(req) };
         // The old files stay for pages that are already published. "pnpm media clean" removes them
-        await library.save('public', prepared, () =>
-          db.batch([
-            db
-              .update(mediaAssets)
-              .set({ ...changes, updatedAt: new Date() })
-              .where(eq(mediaAssets.id, row.id)),
-            auditEntry(db, originOf(req, user.id), {
-              action: 'media.replaced',
-              ...about({ ...row, ...changes }),
-            }),
-          ]),
-        );
+        try {
+          await library.save('public', prepared, () =>
+            db.batch([
+              db
+                .update(mediaAssets)
+                .set({ ...changes, updatedAt: new Date() })
+                .where(eq(mediaAssets.id, row.id)),
+              auditEntry(db, originOf(req, user.id), {
+                action: 'media.replaced',
+                ...about({ ...row, ...changes }),
+              }),
+            ]),
+          );
+        } catch (error) {
+          // Someone else stored the same picture at the same moment
+          await findOther();
+          throw error;
+        }
         return detail({ ...row, ...changes });
       },
       uploadBody,

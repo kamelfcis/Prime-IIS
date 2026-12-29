@@ -37,6 +37,12 @@ export default defineConfig({
         HOST: '127.0.0.1',
         PORT: '4000',
         WEB_ORIGINS: WEB,
+        // Never the real buckets, even if .env has a key
+        ...Object.fromEntries(
+          ['ACCOUNT_ID', 'ACCESS_KEY_ID', 'SECRET_ACCESS_KEY', 'PUBLIC_BUCKET', 'PRIVATE_BUCKET']
+            .concat('PUBLIC_BASE_URL')
+            .map((name) => [`R2_${name}`, '']),
+        ),
         STORAGE_DIR: `./${STORAGE}`,
         DATABASE_URL: `file:./${DATABASE}`,
       },

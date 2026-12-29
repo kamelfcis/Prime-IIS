@@ -37,6 +37,7 @@ const ITEM: MediaDetail = {
   uses: [],
 };
 let item: MediaDetail;
+let total: number;
 let asked: URL[];
 let sent: { url: string; name: string }[];
 /** Answers of the uploads, in order. */
@@ -72,18 +73,20 @@ class FakeUpload {
 
 beforeEach(() => {
   item = ITEM;
+  total = 50;
   asked = [];
   sent = [];
   uploadAnswers = [];
   vi.stubGlobal('XMLHttpRequest', FakeUpload);
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (address: string) => {
+    vi.fn(async (address: string, init: RequestInit = {}) => {
+      if (init.method === 'DELETE') return new Response(null, { status: 204 });
       const url = new URL(address);
       asked.push(url);
       return Response.json(
         url.pathname === '/v1/media'
-          ? { items: [item], total: 50, page: Number(url.searchParams.get('page')), pageSize: 24 }
+          ? { items: [item], total, page: Number(url.searchParams.get('page')), pageSize: 24 }
           : item,
       );
     }),
@@ -165,6 +168,18 @@ describe('the library', () => {
     await vi.waitFor(() =>
       expect(Object.fromEntries(lastList()?.searchParams ?? [])).toEqual({ page: '1', q: 'محرك' }),
     );
+  });
+
+  it('goes back when the last page is empty', async () => {
+    show(<MediaScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: /التالي/ }));
+    await vi.waitFor(() => expect(lastList()?.searchParams.get('page')).toBe('2'));
+    await userEvent.click(await screen.findByRole('button', { name: 'افتح motor.jpg' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'امسح الصورة' }));
+    total = 24;
+    const question = await screen.findByRole('alertdialog');
+    await userEvent.click(within(question).getByRole('button', { name: 'امسح الصورة' }));
+    await vi.waitFor(() => expect(lastList()?.searchParams.get('page')).toBe('1'));
   });
 
   it('offers no way to delete a picture in use, and names the places', async () => {
