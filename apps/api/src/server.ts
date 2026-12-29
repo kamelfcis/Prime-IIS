@@ -2,6 +2,7 @@ import { connect, pendingMigrations, runMigrations, type Connection } from '@pri
 import { createApp } from './app';
 import { loadConfig, type Config } from './config';
 import { createLogger } from './logger';
+import { createModules } from './modules';
 
 const SHUTDOWN_LIMIT_MS = 10_000;
 
@@ -34,6 +35,11 @@ const database = await openDatabase().catch((err: unknown) => {
 const app = createApp({
   config,
   logger,
+  ...createModules({
+    db: database.db,
+    hashSecret: config.hashSecret,
+    secureCookie: config.env === 'production',
+  }),
   readinessChecks: {
     database: async () => {
       await database.client.execute('select 1');

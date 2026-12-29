@@ -16,7 +16,8 @@ export const PERMISSIONS = {
 export type Permission = keyof typeof PERMISSIONS;
 export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as Permission[];
 
-export type RoleKey = 'owner' | 'manager' | 'sales' | 'editor';
+export const ROLE_KEYS = ['owner', 'manager', 'sales', 'editor'] as const;
+export type RoleKey = (typeof ROLE_KEYS)[number];
 export const ROLES: Record<
   RoleKey,
   { nameEn: string; nameAr: string; permissions: readonly Permission[] }

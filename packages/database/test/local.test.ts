@@ -78,7 +78,11 @@ describe('new database', () => {
   it('knows that it needs migrations', async () => {
     const connection = await connect({ url: file('empty') });
     open.push(connection);
-    expect(await pendingMigrations(connection)).toEqual(['0000_initial', '0001_locks']);
+    expect(await pendingMigrations(connection)).toEqual([
+      '0000_initial',
+      '0001_locks',
+      '0002_temporary_passwords',
+    ]);
   });
 });
 

@@ -1,10 +1,8 @@
-import { PERMISSION_KEYS, PERMISSIONS, ROLES, type RoleKey } from '@prime/shared';
+import { PERMISSION_KEYS, PERMISSIONS, ROLE_KEYS, ROLES } from '@prime/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { Connection } from './client';
 import * as s from './schema/index';
 import { BRANDS, CATEGORIES, COMPANY, SERVICES, SOCIAL_LINKS, TEMPLATES } from './seed-content';
-
-const ROLE_KEYS = Object.keys(ROLES) as RoleKey[];
 
 /**
  * Roles, settings and the approved catalogue. Safe to run again: it adds what is missing

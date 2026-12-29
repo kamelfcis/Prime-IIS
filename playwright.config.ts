@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
+import { OWNER, OWNER_STATE } from './tests/e2e/accounts';
 
 const WEB = 'http://localhost:5173';
 const GALLERY = 'http://localhost:5174';
 const API = 'http://127.0.0.1:4000';
+const DATABASE = 'apps/api/data/e2e.db';
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 
 // "pnpm test:e2e" builds first, then runs this against the built files.
@@ -21,16 +23,20 @@ export default defineConfig({
     trace: 'retain-on-failure',
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
+  projects: [
+    { name: 'sign in', testMatch: 'sign-in.setup.ts' },
+    { name: 'chromium', use: { storageState: OWNER_STATE }, dependencies: ['sign in'] },
+  ],
   webServer: [
     {
-      command: 'pnpm start:api',
+      command: `node tests/e2e/prepare.mjs ${DATABASE} ${OWNER.email} "${OWNER.password}" && pnpm start:api`,
       url: `${API}/health`,
       env: {
         NODE_ENV: 'test',
         HOST: '127.0.0.1',
         PORT: '4000',
         WEB_ORIGINS: WEB,
-        DATABASE_URL: 'file:./apps/api/data/e2e.db',
+        DATABASE_URL: `file:./${DATABASE}`,
       },
       reuseExistingServer: !process.env.CI,
     },

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { DEFAULT_DATABASE_URL } from '@prime/database';
 import { z } from 'zod';
 
@@ -23,6 +24,11 @@ const schema = z
       .regex(/^(file:.+|libsql:\/\/[^/?#]+)$/, 'must be file:… or libsql://…, without options')
       .default(DEFAULT_DATABASE_URL),
     DATABASE_AUTH_TOKEN: z.string().optional(),
+    // An empty line in .env counts as "not set"
+    HASH_SECRET: z.preprocess(
+      (value) => value || undefined,
+      z.string().min(32, 'must have at least 32 characters').optional(),
+    ),
     WEB_ORIGINS: z
       .string()
       .default('')
@@ -51,6 +57,9 @@ const schema = z
         message: 'must be the Turso address in production',
       });
     }
+    if (!env.HASH_SECRET) {
+      ctx.addIssue({ code: 'custom', path: ['HASH_SECRET'], message: 'is required in production' });
+    }
     if (env.WEB_ORIGINS.length === 0) {
       ctx.addIssue({
         code: 'custom',
@@ -73,6 +82,8 @@ export type Config = {
   port: number;
   logLevel: string;
   webOrigins: string[];
+  /** Turns visitor addresses into codes that nobody can turn back. */
+  hashSecret: string;
   database: { url: string; authToken?: string | undefined };
 };
 
@@ -92,6 +103,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     port: data.PORT,
     logLevel: data.LOG_LEVEL,
     webOrigins: data.WEB_ORIGINS,
+    // Without one, a new secret per start is enough for development
+    hashSecret: data.HASH_SECRET ?? randomBytes(32).toString('hex'),
     database: { url: data.DATABASE_URL, authToken: data.DATABASE_AUTH_TOKEN },
   };
 }

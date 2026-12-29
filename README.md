@@ -2,7 +2,7 @@
 
 Public website (templates A, B and C) and admin dashboard for PRIME IIS, in Arabic and English.
 
-**Status: Phase 03, awaiting approval.** The design system, website frame, dashboard shell and database run. Sign-in and page content come in later phases. See [PROGRESS](docs/PROGRESS.md).
+**Status: Phase 04, awaiting approval.** The design system, website frame, database, sign-in, users and audit log run. Page content comes in later phases. See [PROGRESS](docs/PROGRESS.md).
 
 ## Run it
 
@@ -13,6 +13,7 @@ npm install --global pnpm@12.31.0
 pnpm install
 cp .env.example .env
 pnpm db setup
+pnpm owner create --email you@example.com --name "Your Name"
 pnpm dev
 ```
 
@@ -21,13 +22,14 @@ pnpm dev
 - Component gallery: <http://localhost:5173/gallery/ar>
 - API: <http://localhost:4000/health>
 
-The servers read `.env` when they start, so restart them after you change it.
+The owner command asks for a password of at least 12 characters, which you use to sign in to the dashboard. There is no default account. The servers read `.env` when they start, so restart them after you change it.
 
 | Command         | Does                                                                       |
 | --------------- | -------------------------------------------------------------------------- |
 | `pnpm check`    | Every check that CI runs, except browser tests                             |
 | `pnpm test:e2e` | Browser tests. The first time, run `pnpm exec playwright install chromium` |
 | `pnpm db`       | Lists the database commands                                                |
+| `pnpm owner`    | Creates the first owner, or gives an owner a new password                  |
 | `pnpm tokens`   | Rebuilds the design tokens                                                 |
 | `pnpm format`   | Formats the code                                                           |
 
@@ -44,12 +46,13 @@ The servers read `.env` when they start, so restart them after you change it.
 | [STORAGE_ARCHITECTURE](docs/STORAGE_ARCHITECTURE.md) | Cloudflare R2                                     |
 | [TEMPLATE_ENGINE](docs/TEMPLATE_ENGINE.md)           | Switching A, B and C                              |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)               | Token mapping and components                      |
+| [API_DOCUMENTATION](docs/API_DOCUMENTATION.md)       | Routes, access and errors                         |
 | [SECURITY](docs/SECURITY.md)                         | Sign-in, permissions, secrets                     |
 | [DECISIONS](docs/DECISIONS.md)                       | Decisions made and open                           |
 | [RESPONSIVE_REPORT](docs/RESPONSIVE_REPORT.md)       | Measurements of the current designs               |
 | [TEST_REPORT](docs/TEST_REPORT.md)                   | Tests and results                                 |
 | [KNOWN_ISSUES](docs/KNOWN_ISSUES.md)                 | Open issues                                       |
 
-Still to come, each in the phase that produces its content: API_DOCUMENTATION (04), DEPLOYMENT and BACKUP_RECOVERY (11), ADMIN_GUIDE (12).
+Still to come, each in the phase that produces its content: DEPLOYMENT and BACKUP_RECOVERY (11), ADMIN_GUIDE (12).
 
 The original design files stay in the `PrimeIIS` folder and are never edited from this repository.

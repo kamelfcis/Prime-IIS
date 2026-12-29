@@ -8,6 +8,29 @@
 | `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
 
+## Phase 04, 2026-12-30
+
+| Check | Result |
+|---|---|
+| Unit, component and API tests | 209 of 209 passed |
+| **Real Turso database** | 15 of 15 passed, with the new migration |
+| Browser tests, Chromium | 87 of 87 passed |
+| Types, linting, formatting, secret scan, build | Passed |
+| Known faults in product packages (`pnpm audit`) | None |
+
+**Were the tests able to fail?** Six protections were removed one at a time. The tests noticed four. The other two back each other up (the status check and the deleted session of a disabled user), so the test now checks each one alone.
+
+**Faults found, now fixed**
+
+- A failed database query wrote all its values into the log, including password hashes and emails. The log now keeps only the query and the reason.
+- A sign-in that ran at the same moment as a password reset could keep its session.
+- The users table made the page one pixel too wide at 768 px. The fault was in the shared table, so it is fixed for every screen.
+- The logo on the sign-in page was outside the page regions that screen readers use.
+
+**No outside review yet:** the automatic reviewer (CodeRabbit) reached its free limit on this pull request.
+
+**Not tested:** the `__Host-` cookie in a real browser over HTTPS (its content is checked, and Phase 11 tests it on staging), and the visitor's address through the real Cloudflare Tunnel.
+
 ## Phase 03, 2026-12-29
 
 | Check | Result |

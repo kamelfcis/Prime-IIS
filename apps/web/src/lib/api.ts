@@ -1,5 +1,5 @@
-import { apiErrorSchema, type ErrorCode } from '@prime/shared';
-import type { z } from 'zod';
+import { apiErrorSchema, CLIENT_HEADER, type ErrorCode } from '@prime/shared';
+import { z } from 'zod';
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -8,6 +8,9 @@ export class ApiError extends Error {
     readonly code: ErrorCode | 'unreachable' | 'unexpected_answer',
     message: string,
     readonly requestId?: string,
+    /** Which form fields are wrong, and the code of the reason. */
+    readonly fields: Record<string, string> = {},
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -41,8 +44,8 @@ export async function api<T>(
   if (!response.ok) {
     const known = apiErrorSchema.safeParse(body);
     if (known.success) {
-      const { code, message, requestId } = known.data.error;
-      throw new ApiError(code, message, requestId);
+      const { code, message, requestId, fields, retryAfterSeconds } = known.data.error;
+      throw new ApiError(code, message, requestId, fields, retryAfterSeconds);
     }
     throw new ApiError('unexpected_answer', `The API answered with status ${response.status}`);
   }
@@ -51,4 +54,21 @@ export async function api<T>(
     throw new ApiError('unexpected_answer', 'The API answer has an unexpected shape');
   }
   return result.data;
+}
+
+/** For answers without a body. */
+export const noAnswer = z.null();
+
+/** Sends a change to the API. */
+export function send<T>(
+  method: 'POST' | 'PATCH' | 'PUT' | 'DELETE',
+  path: string,
+  schema: z.ZodType<T>,
+  body: unknown = {},
+): Promise<T> {
+  return api(path, schema, {
+    method,
+    headers: { 'Content-Type': 'application/json', [CLIENT_HEADER]: 'web' },
+    body: JSON.stringify(body),
+  });
 }

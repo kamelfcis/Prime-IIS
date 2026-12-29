@@ -5,21 +5,31 @@
 - No secret goes into the repository, the frontend, the dashboard, documents or chat.
 - Local: `.env`, ignored by Git. CI: GitHub secrets. Server: one protected file.
 - Any password or key that was sent in a chat or email counts as exposed and must be changed.
+- Logs and commands never show the values of a failed database query, because Drizzle would list password hashes and customer data.
 - CI scans every push for secrets, and GitHub push protection should be on.
 
 ## Sign-in
 
-- Argon2id password hashes, 12 characters at least, common passwords refused.
+- Argon2id password hashes (64 MB, 3 rounds), 12 characters at least, common and personal words refused.
 - Random session id in a `__Host-` cookie: `HttpOnly`, `Secure`, `SameSite=Strict`. Only its hash is stored. Nothing sensitive goes into localStorage.
-- Sessions end after 12 idle hours, or 7 days. Changing a password or disabling a user ends that user's sessions.
-- Limit: 5 failures per account and 20 per address in 15 minutes. The message is the same whether or not the account exists.
-- First owner: a command on the server asks for the email and password. There is no default account.
+- Sessions end after 12 idle hours, or 7 days. Changing a password ends every other session, and disabling a user ends all of them. Rights are read again on every request, so a change works at once.
+- Limit: 5 failures per account and 20 per address in 15 minutes. The attempt is counted before the password is checked, so many requests at once cannot pass together. The answer and its duration are the same whether or not the account exists.
+- First owner: a command on the server asks for the password. There is no default account.
+- New users get a random temporary password. It is shown once and must be replaced at the first sign-in.
+- The audit log records sign-ins, failed sign-ins of existing accounts, password changes and every change to users, in the same transaction as the change.
+
+```
+node dist/owner.js create --email name@example.com --name "Full Name"
+node dist/owner.js reset --email name@example.com
+```
+
+During development the command is `pnpm owner create …`. The password is typed when asked, never as part of the command.
 
 ## Requests from other sites
 
-The API accepts only the exact website address, checks the `Origin` header on every change, and needs a custom header that a plain form cannot send. Together with `SameSite=Strict` this covers CSRF.
+The API accepts only the exact website address, checks the `Origin` header on every change, and needs the `X-Prime-Client` header, which a plain form cannot send. Together with `SameSite=Strict` this covers CSRF.
 
-## Roles (proposed, see M7)
+## Roles (used as proposed, see M7)
 
 | | Owner | Manager | Sales | Editor |
 |---|---|---|---|---|
@@ -34,7 +44,7 @@ The API accepts only the exact website address, checks the `Origin` header on ev
 | Employees and cards | ✓ | ✓ | | |
 | Audit log | ✓ | ✓ | | |
 
-The API checks a permission on every route. A test lists all routes and fails if one has no declared permission.
+Every route is declared with who may use it; the code does not compile without. A test calls every closed route without a session and with every role. The dashboard hides what a role cannot use, but the protection is in the API.
 
 ## Public forms
 

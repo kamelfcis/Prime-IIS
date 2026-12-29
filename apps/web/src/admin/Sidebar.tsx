@@ -1,7 +1,8 @@
 import { cn, Tooltip, useUiLanguage } from '@prime/design-system';
 import { NavLink } from 'react-router';
 import { useText } from '../lib/i18n';
-import { ADMIN_NAVIGATION } from './navigation';
+import { navigationFor } from './navigation';
+import { useSession } from './session';
 import { ADMIN_TEXT } from './texts';
 
 /** The menu itself. The sidebar and the mobile drawer both use it. */
@@ -14,9 +15,10 @@ export function AdminMenu({
 }) {
   const language = useUiLanguage();
   const text = useText(ADMIN_TEXT);
+  const { permissions } = useSession();
   return (
     <nav aria-label={text.navigation} className="px-3.5 pb-6">
-      {ADMIN_NAVIGATION.map((group, index) => {
+      {navigationFor(permissions).map((group, index) => {
         const label = group.label?.[language];
         const id = `admin-group-${index}`;
         return (

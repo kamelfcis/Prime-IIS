@@ -41,7 +41,8 @@ export function DataTable<Row>({
         // Keyboard users must be able to scroll it
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="overflow-x-auto max-md:hidden"
+        // "relative" keeps the hidden heading of the last column from widening the page
+        className="relative overflow-x-auto max-md:hidden"
       >
         <table className="w-full border-collapse text-small">
           <caption className="sr-only">{caption}</caption>

@@ -9,6 +9,7 @@ describe('loadConfig', () => {
       port: 4000,
       logLevel: 'info',
       webOrigins: [],
+      hashSecret: expect.stringMatching(/^[0-9a-f]{64}$/),
       database: { url: 'file:./apps/api/data/primeiis.db', authToken: undefined },
     });
   });
@@ -25,6 +26,8 @@ describe('loadConfig', () => {
     ['a wildcard origin', { WEB_ORIGINS: '*' }, 'WEB_ORIGINS'],
     ['an origin with a path', { WEB_ORIGINS: 'https://example.com/' }, 'WEB_ORIGINS'],
     ['production without origins', { NODE_ENV: 'production' }, 'WEB_ORIGINS'],
+    ['production without a secret', { NODE_ENV: 'production' }, 'HASH_SECRET'],
+    ['a short secret', { HASH_SECRET: 'too short' }, 'HASH_SECRET'],
     ['production with a local file', { NODE_ENV: 'production' }, 'DATABASE_URL'],
     ['Turso without a token', { DATABASE_URL: 'libsql://x.turso.io' }, 'DATABASE_AUTH_TOKEN'],
     [

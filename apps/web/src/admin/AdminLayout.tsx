@@ -1,5 +1,4 @@
 import { Button, cn, Drawer, Toaster, UiProvider, useMediaQuery } from '@prime/design-system';
-import { DEFAULT_LANGUAGE, LANGUAGES } from '@prime/shared';
 import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, Outlet, ScrollRestoration } from 'react-router';
@@ -8,22 +7,14 @@ import symbol from '../assets/PRIME-IIS_symbol_reversed.svg';
 import { useDocument } from '../lib/i18n';
 import { SkipLink } from '../lib/SkipLink';
 import { useFocusOnNavigation } from '../lib/use-focus-on-navigation';
-import { useStoredChoice } from '../lib/use-stored-choice';
+import { useSavePreferences, useSession } from './session';
 import { AdminMenu } from './Sidebar';
 import { ADMIN_TEXT } from './texts';
+import { UserMenu } from './UserMenu';
 
 export function AdminLayout() {
-  // Phase 04 moves both choices to the user's account
-  const [language, setLanguage] = useStoredChoice(
-    'prime-admin-language',
-    LANGUAGES,
-    DEFAULT_LANGUAGE,
-  );
-  const [sidebar, setSidebar] = useStoredChoice(
-    'prime-admin-sidebar',
-    ['expanded', 'collapsed'],
-    'expanded',
-  );
+  const { language, sidebar } = useSession();
+  const savePreferences = useSavePreferences();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const content = useRef<HTMLElement>(null);
   const isTabletUp = useMediaQuery('(min-width: 768px)');
@@ -76,7 +67,7 @@ export function AdminLayout() {
                 size="icon"
                 aria-label={collapsed ? text.expand : text.collapse}
                 aria-expanded={!collapsed}
-                onClick={() => setSidebar(collapsed ? 'expanded' : 'collapsed')}
+                onClick={() => savePreferences({ sidebar: collapsed ? 'expanded' : 'collapsed' })}
               >
                 <ToggleIcon aria-hidden className="rtl:-scale-x-100" />
               </Button>
@@ -97,9 +88,14 @@ export function AdminLayout() {
                 <AdminMenu onNavigate={() => setDrawerOpen(false)} />
               </Drawer>
             )}
-            <Button lang={other} className="ms-auto" onClick={() => setLanguage(other)}>
+            <Button
+              lang={other}
+              className="ms-auto"
+              onClick={() => savePreferences({ language: other })}
+            >
               {other === 'ar' ? 'العربية' : 'English'}
             </Button>
+            <UserMenu />
           </header>
           <main
             ref={content}

@@ -12,7 +12,10 @@
 | K-09 | Low | The LinkedIn link is a personal profile | Client decides |
 | K-10 | Low | B's motor frames are 1.4 MB | Load on demand, Phase 06 |
 | K-11 | Low | Prices of external services can change | Check again in Phase 11 |
-| K-12 | Medium | The website's shared script is 478 KB (153 KB compressed) before any template | Split and measure in Phase 06 |
+| K-12 | Medium | The website's shared script is 572 KB (180 KB compressed) before any template | Split and measure in Phase 06 |
 | K-13 | Low | Each horizontal logo SVG is 31 KB (11 KB compressed), partly embedded origin data | Serve through R2 with long caching, Phase 05 |
-| K-14 | Medium | The secret `TURSO_API_TOKEN` opens the whole Turso account | Delete the secret, and the token in Turso, after this phase. The Turso job then shows as skipped. Add a new one when the schema changes |
+| K-14 | Medium | The secret `TURSO_API_TOKEN` opens the whole Turso account | Phase 04 changed the schema, so the job ran again. Delete the secret, and the token in Turso, after this phase. The job then shows as skipped. Add a new one when the schema changes |
 | K-15 | Low | Two old packages inside the migration generator are marked as deprecated | Development only, not in the product. Goes away with Drizzle 1.0 |
+| K-16 | Low | A stranger who knows a user's email can pause that account's sign-in for 15 minutes with five wrong passwords | Accepted: the alternative is unlimited guessing. Open sessions keep working, and the audit log shows it. Phase 11 can add a Cloudflare rule in front of the sign-in address |
+| K-17 | Low | A forgotten password needs the owner, or the server command for the owner | Email reset can follow when sending email works, Phase 09 |
+| K-18 | Medium | No second factor at sign-in | Not in the specification. Recommended for owners before launch, as a separate decision |

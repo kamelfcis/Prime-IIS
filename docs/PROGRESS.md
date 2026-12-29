@@ -5,8 +5,40 @@
 | 00 Discovery and architecture | PASSED, approved 2026-12-29 |
 | 01 Project foundation | PASSED, approved 2026-12-29 |
 | 02 Design system and responsive shell | PASSED, approved 2026-12-29, with its three new designs |
-| 03 Database | **AWAITING APPROVAL** |
-| 04 to 12 | NOT STARTED |
+| 03 Database | PASSED, approved 2026-12-29 |
+| 04 Sign-in and security | **AWAITING APPROVAL** |
+| 05 to 12 | NOT STARTED |
+
+## Phase 04 report
+
+**Summary.** The dashboard is closed. Only people with an account get in, each sees what the role allows, and the API checks every request itself.
+
+**Built**
+
+| Part | What works |
+|---|---|
+| API | Sign-in, sign-out, sessions, password change, attempt limits, users, roles, audit log |
+| `pnpm owner` | Creates the first owner, or gives an owner a new password |
+| Dashboard | Sign-in page, first password, own account, users, audit log, menu by role |
+| Database | One new migration: `must_change_password` |
+
+**Files changed in the original design folder:** none.
+
+**New designs, waiting for approval:** the sign-in page, users, audit log and account screens. The prototype had none of them.
+
+**Decisions:** D-67 to D-72 in [DECISIONS](DECISIONS.md).
+
+**Tests:** see [TEST_REPORT](TEST_REPORT.md).
+
+**Responsive check:** the four new screens pass at all 11 widths in both languages, without axe findings.
+
+**Acceptance criteria:** all 4 passed, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md).
+
+**Security.** No second factor yet (K-18). The API may go online only behind HTTPS, in Phase 11.
+
+**Blockers for Phase 05:** approval to create the R2 buckets, and an R2 key as a secret for the real test. Without the key, only that test is blocked.
+
+**Next:** Phase 05, picture storage and library.
 
 ## Phase 03 report
 

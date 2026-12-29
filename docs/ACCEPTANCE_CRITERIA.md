@@ -53,10 +53,10 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P04-01 | Authentication tests pass. | NOT STARTED |  |
-| P04-02 | Authorization tests pass. | NOT STARTED |  |
-| P04-03 | Unauthorized requests are rejected. | NOT STARTED |  |
-| P04-04 | Secure credential handling is verified. | NOT STARTED |  |
+| P04-01 | Authentication tests pass. | PASSED | `accounts.test.ts`, `accounts.spec.ts` |
+| P04-02 | Authorization tests pass. | PASSED | `accounts.test.ts`: every route with every role |
+| P04-03 | Unauthorized requests are rejected. | PASSED | `accounts.test.ts`: every closed route without a session; `accounts.spec.ts` |
+| P04-04 | Secure credential handling is verified. | PASSED | `accounts.test.ts`, `owner.test.ts`, `password.test.ts` |
 
 ### Phase 05: Cloudflare R2 Media Infrastructure
 
@@ -182,10 +182,10 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | RSP-03 | §9 | Sidebar: expanded, collapsed, remembered, tooltips | 02 | `layouts/dashboard` | State kept after reload | sidebar.e2e | PASSED |  |  |
 | RSP-04 | §9 | Mobile drawer: backdrop, close, Escape, focus, scroll lock | 02 | `layouts/dashboard` | Every item tested in RTL and LTR | sidebar.e2e | PASSED |  |  |
 | RSP-05 | §9 | Tables, dialogs, filters and uploads usable on phones | 02, 08, 09 | `design-system` | Main tasks completed at 375 px | mobile.e2e | IN PROGRESS |  |  |
-| SEC-01 | §10 | Sign-in, sign-out, expiry, hashing, rate limit | 04 | `modules/auth` | See SECURITY | auth.int | NOT STARTED |  |  |
-| SEC-02 | §10 | Permission check on every API route | 04 | `modules/auth/permissions` | Test fails for an undeclared route | routes.unit, permissions.int | NOT STARTED |  | M7 |
-| SEC-03 | §10 | Secure cookies across website and API; CSRF protection | 04 | `modules/auth` | Foreign origin refused; nothing in localStorage | csrf.int | NOT STARTED |  |  |
-| SEC-04 | §10 | First owner by command, no default password | 04 | `scripts/create-owner` | Refuses weak passwords and a second first owner | owner.int | NOT STARTED |  |  |
+| SEC-01 | §10 | Sign-in, sign-out, expiry, hashing, rate limit | 04 | `modules/auth` | See SECURITY | `accounts.test.ts` | PASSED |  |  |
+| SEC-02 | §10 | Permission check on every API route | 04 | `http/routes` | Test fails for an undeclared route | `accounts.test.ts` | PASSED |  | M7 |
+| SEC-03 | §10 | Secure cookies across website and API; CSRF protection | 04 | `modules/auth` | Foreign origin refused; nothing in localStorage | `accounts.test.ts`, `app.test.ts`, `accounts.spec.ts` | PASSED |  |  |
+| SEC-04 | §10 | First owner by command, no default password | 04 | `src/owner.ts` | Refuses weak passwords and a second first owner | `owner.test.ts` | PASSED |  |  |
 | SEC-05 | §11 | Audit of sign-in, content, media, templates, quotations, approvals, users | 04 to 09 | `modules/audit` | Each action writes one entry | audit.int | NOT STARTED |  |  |
 | CMS-01 | §11 | Overview from real queries | 08 | `modules/overview` | Numbers equal seeded data | overview.int | NOT STARTED |  |  |
 | CMS-02 | §11 | Company text, sections, order, visibility, header, footer, drafts | 08 | `modules/content` | Draft invisible until published | content.e2e | NOT STARTED |  | M3 |
@@ -217,7 +217,7 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 
 | ID | Journey | Phase | Status |
 |---|---|---|---|
-| E2E-01 | Admin login. | 04 | NOT STARTED |
+| E2E-01 | Admin login. | 04 | PASSED |
 | E2E-02 | Create a service. | 08 | NOT STARTED |
 | E2E-03 | Upload a service image. | 05 | NOT STARTED |
 | E2E-04 | Publish the service. | 08 | NOT STARTED |
@@ -238,4 +238,4 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | E2E-19 | Create a digital business card. | 09 | NOT STARTED |
 | E2E-20 | Verify its QR code destination. | 09 | NOT STARTED |
 | E2E-21 | Verify mobile dashboard navigation. | 02 | PASSED |
-| E2E-22 | Verify unauthorized operations are rejected. | 04 | NOT STARTED |
+| E2E-22 | Verify unauthorized operations are rejected. | 04 | PASSED |
