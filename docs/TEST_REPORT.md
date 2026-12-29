@@ -5,7 +5,30 @@
 | Command | Does |
 |---|---|
 | `pnpm check` | Formatting, linting, types, secret scan, unit and API tests, build |
+| `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
+
+## Phase 03, 2026-12-29
+
+| Check | Result |
+|---|---|
+| Unit, component and API tests | 123 of 123 passed, 30 of them for the database package |
+| **Real Turso database** | 15 of 15 passed |
+| Browser tests, Chromium | 60 of 60 passed |
+| Types, linting, formatting, secret scan, build | Passed |
+
+Fourteen of the Turso tests are the same rules as on the local file: migrations, create, read, change and delete, data kept after closing, rollback, broken references, value lists, locked quotations, the audit log and repeated seeding. The last one moves content from a local file to Turso.
+
+**Faults found, now fixed**
+
+- The Phase 00 draft allowed deleting an issued quotation, or setting it back to draft.
+- The transfer reported untouched base data as newer in the target and refused to work.
+- An automatic review (CodeRabbit) found 10 points, all fixed. The important ones: `INSERT OR REPLACE` got around the locks, the author of an audit entry could be changed, an attached quotation PDF could be swapped, a database address could switch encryption off, and the transfer could overwrite an edit made at the same moment.
+- On Windows, the test clean-up failed after all tests had passed.
+
+**Also tried by hand:** the API on an unreachable database stops with exit code 1, and `/ready` reports the database.
+
+**Not tested:** speed with much data, and restoring a backup (Phase 11).
 
 ## Phase 02, 2026-12-29
 

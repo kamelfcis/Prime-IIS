@@ -1,6 +1,21 @@
 # Database
 
-Draft SQL: [schema/schema-draft.sql](schema/schema-draft.sql). It has 34 tables, 21 indexes and 6 triggers. It was applied to a local libSQL database, and 27 checks of valid and invalid writes passed ([results](evidence/schema-check.txt)). It has not run on Turso.
+The schema is in `packages/database/src/schema`, and the SQL that creates it in `packages/database/migrations`. It has 34 tables and 14 triggers. The same rules are tested on a local file and on a real Turso database ([results](TEST_REPORT.md)).
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `pnpm db setup` | Prepares the local database: migrations, base data and samples |
+| `pnpm db status` | Shows missing migrations |
+| `pnpm db migrate` | Applies them |
+| `pnpm db seed` | Adds roles, settings and the approved catalogue. Never overwrites edits |
+| `pnpm db samples` | Adds invented customers. Refuses a remote database |
+| `pnpm db transfer` | Compares content with `TARGET_DATABASE_URL`. Writes only with `--apply` |
+
+`pnpm db` alone shows this list. Every command uses `DATABASE_URL` and `DATABASE_AUTH_TOKEN`, or the local file `apps/api/data/primeiis.db`.
+
+**Changing the schema:** edit the schema files, run `pnpm --filter @prime/database generate --name what_changed`, read the new SQL, then `pnpm db migrate`. Never edit a migration that has already run somewhere.
 
 ## Tables
 
@@ -25,7 +40,7 @@ Every entity in section 5 of the specification has a table.
 - **Rounding:** each line is rounded half up, then discount and tax are each calculated once from the total. The client's accountant must confirm this (M5).
 - **Languages:** fixed fields have `_en` and `_ar` columns, so a missing translation is easy to see. Free website text uses `content_translations`.
 - **Publishing:** editing changes drafts. Publishing saves the whole public content as one `published_snapshots` row. The website reads only that.
-- **Deletion:** catalogue, media and employees are soft-deleted. Issued quotations cannot be deleted.
+- **Deletion:** catalogue, media and employees are soft-deleted. A deleted service frees its address for a new one. Issued quotations cannot be deleted, replaced or reopened.
 - **Issued quotations** are locked by triggers. The full document is stored as a snapshot, with its PDF. A change means a new revision linked to the old one.
 - **Numbers** come from `document_sequences` inside the issuing transaction, so two people cannot get the same one.
 - **Audit log** entries cannot be changed or deleted through the application. Someone with direct database access can still remove the triggers.
@@ -33,10 +48,26 @@ Every entity in section 5 of the specification has a table.
 
 ## Local and production
 
-`DATABASE_URL` selects the database. Local paths are resolved from the repository root, not the current folder. Migrations are SQL files in the repository, applied by one command, and recorded in a table.
+`DATABASE_URL` selects the database. Local paths start at the repository folder, whatever folder a command runs in.
 
-**To check on Turso in Phase 03:** foreign keys are on by default in the local client, but Turso's documentation says enforcement is off by default for its database. The connection code will switch them on, and an integration test will confirm that a bad reference is refused.
+| | Local file | Turso |
+|---|---|---|
+| Migrations | Applied when the API starts | Only by `pnpm db migrate` |
+| API starts with missing migrations | Not possible | No, it stops and names them |
+| Token | None | Required |
+| Allowed in production | No | Yes |
 
-Local and production data never synchronise. Approved local content moves through an export and import command with a test-run mode. It covers content and media only, not users, sessions or customers.
+The API also refuses a database that does not enforce foreign keys. Turso does enforce them: this was tested, also inside and after transactions.
 
-`drizzle-orm` 0.45 is the stable release; 1.0 is still a release candidate. We start with the stable one.
+The two databases never synchronise. `pnpm db transfer` moves approved content:
+
+1. Prepare a new target first: run `pnpm db migrate` with `DATABASE_URL` and `DATABASE_AUTH_TOKEN` set to the target. Then set them back to the source.
+2. Put the target in `TARGET_DATABASE_URL` and `TARGET_DATABASE_AUTH_TOKEN`.
+3. Run it without options and read the report.
+4. Run it with `--apply`. All changes happen together or not at all.
+
+It adds and updates, and never deletes. If someone edited a row in the target later than in the source, it stops, unless you add `--overwrite-newer`. Users, sessions, customers, quotations, employees and logs never move. Picture files move separately in Phase 05.
+
+## Base data
+
+Four roles with 12 permissions, company settings, social links, three templates, nine services, four categories and four brands. The texts come from the approved designs and wait for the client's confirmation (M3). Unknown phone, email and address stay empty instead of holding placeholders.

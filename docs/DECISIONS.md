@@ -68,3 +68,15 @@
 | D-54 | Screens that do not exist yet say so and name their phase | No fake buttons |
 | D-55 | Language and sidebar choice are stored in the browser until Phase 04 | There are no user accounts yet |
 | D-56 | Comparison pictures are taken on Linux only | Each system draws letters slightly differently |
+
+## Made in Phase 03
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-60 | An issued quotation cannot be deleted or set back to draft | The draft design allowed both. Now the database refuses them |
+| D-61 | Deleted services, categories, brands and products free their address or name | Otherwise a deleted item blocks a new one |
+| D-62 | Locks are database triggers, not only API code | They also hold if the API has a fault |
+| D-63 | The API never migrates Turso by itself | A production change needs a person and a backup |
+| D-64 | Seeded rows have fixed ids and one fixed date | Two databases then agree on them, and an untouched row never looks newer than an edit |
+| D-65 | Default card QR: the employee's own page | D-12, accepted |
+| D-66 | The Turso test workflow creates the database `primeiis-test` and a one-hour token | Nobody copies database tokens by hand. The test erases that database on every run |

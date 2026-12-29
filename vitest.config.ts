@@ -10,6 +10,7 @@ export default defineConfig({
           include: [
             'apps/api/test/**/*.test.ts',
             'packages/*/src/**/*.test.ts',
+            'packages/*/test/**/*.test.ts',
             'packages/design-system/scripts/*.test.mjs',
           ],
         },

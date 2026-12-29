@@ -25,7 +25,13 @@ export default defineConfig({
     {
       command: 'pnpm start:api',
       url: `${API}/health`,
-      env: { NODE_ENV: 'test', HOST: '127.0.0.1', PORT: '4000', WEB_ORIGINS: WEB },
+      env: {
+        NODE_ENV: 'test',
+        HOST: '127.0.0.1',
+        PORT: '4000',
+        WEB_ORIGINS: WEB,
+        DATABASE_URL: 'file:./apps/api/data/e2e.db',
+      },
       reuseExistingServer: !process.env.CI,
     },
     {

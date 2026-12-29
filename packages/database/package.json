@@ -1,0 +1,24 @@
+{
+  "name": "@prime/database",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "db": "tsx --env-file-if-exists=../../.env src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0",
+    "@prime/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "ulid": "3.0.2"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.16"
+  }
+}

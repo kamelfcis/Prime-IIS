@@ -42,12 +42,12 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P03-01 | Local database initializes. | NOT STARTED |  |
-| P03-02 | Migrations pass. | NOT STARTED |  |
-| P03-03 | CRUD persistence works. | NOT STARTED |  |
-| P03-04 | Referential integrity is enforced. | NOT STARTED |  |
-| P03-05 | Turso connectivity is verified when credentials are available. | NOT STARTED |  |
-| P03-06 | No secrets are committed. | NOT STARTED |  |
+| P03-01 | Local database initializes. | PASSED | `pnpm db setup`, `local.test.ts` |
+| P03-02 | Migrations pass. | PASSED | Local and Turso |
+| P03-03 | CRUD persistence works. | PASSED | `rules.ts`, local and Turso |
+| P03-04 | Referential integrity is enforced. | PASSED | `rules.ts`, local and Turso |
+| P03-05 | Turso connectivity is verified when credentials are available. | PASSED | Turso workflow on pull request 3, 15 tests |
+| P03-06 | No secrets are committed. | PASSED | `pnpm secrets` in CI |
 
 ### Phase 04: Authentication and Security
 
@@ -154,11 +154,11 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 |---|---|---|---|---|---|---|---|---|---|
 | STK-01 | §3 | Specified stack: React, Vite, TypeScript, Tailwind, shadcn/ui, Express, Drizzle, libSQL | 01 | `package.json` | Every named library is used; none replaced without approval | Build | IN PROGRESS |  | D-02 |
 | STK-02 | §4 | Monorepo, original design folders unchanged | 01 | `pnpm-workspace.yaml` | Checksums of originals unchanged | Checksum script | PASSED |  |  |
-| DB-01 | §5 | Local database created by migrations from any working directory | 03 | `packages/database` | Works from three different folders | database.int | NOT STARTED |  |  |
-| DB-02 | §5 | Normalised tables for all listed entities | 03 | `packages/database/schema` | Schema review and constraint tests | schema.int | NOT STARTED |  |  |
-| DB-03 | §5 | Turso in production through environment variables | 03 | `packages/database/client` | Same tests pass on a Turso test database | cloud.turso | NOT STARTED |  | Turso test database |
-| DB-04 | §5 | Exact money storage | 03, 09 | `packages/shared/money` | No floating point in totals | money.unit | NOT STARTED |  | D-13 |
-| DB-05 | §5 | Documented import of approved local data | 03 | `scripts/transfer` | Trial run and real run on a test database | transfer.int | NOT STARTED |  |  |
+| DB-01 | §5 | Local database created by migrations from any working directory | 03 | `packages/database` | Works from three different folders | database.int | PASSED |  |  |
+| DB-02 | §5 | Normalised tables for all listed entities | 03 | `packages/database/schema` | Schema review and constraint tests | schema.int | PASSED |  |  |
+| DB-03 | §5 | Turso in production through environment variables | 03 | `packages/database/client` | Same tests pass on a Turso test database | cloud.turso | PASSED |  | Turso test database |
+| DB-04 | §5 | Exact money storage | 03, 09 | `packages/shared/money` | No floating point in totals | money.unit | IN PROGRESS |  | D-13 |
+| DB-05 | §5 | Documented import of approved local data | 03 | `scripts/transfer` | Trial run and real run on a test database | transfer.int | PASSED |  |  |
 | R2-01 | §6 | Pictures in R2, never Base64 or application folder | 05 | `modules/media` | No binary data in the database | media.int, cloud.r2 | NOT STARTED |  | R2 key |
 | R2-02 | §6 | Upload one or many, drag and drop, progress, preview | 05 | `features/dashboard/media` | Works by mouse, keyboard and phone | media.e2e | NOT STARTED |  |  |
 | R2-03 | §6 | Search, filter, picker, copy address, alt text | 05 | `features/dashboard/media` | Each works in both languages | media.e2e | NOT STARTED |  |  |
