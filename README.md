@@ -2,7 +2,7 @@
 
 Public website (templates A, B and C) and admin dashboard for PRIME IIS, in Arabic and English.
 
-**Status: Phase 01, awaiting approval.** The foundation runs. The website design, database and sign-in come in later phases. See [PROGRESS](docs/PROGRESS.md).
+**Status: Phase 02, awaiting approval.** The design system, website frame and dashboard shell run. The database, sign-in and page content come in later phases. See [PROGRESS](docs/PROGRESS.md).
 
 ## Run it
 
@@ -17,15 +17,17 @@ pnpm dev
 
 - Website: <http://localhost:5173>
 - Dashboard: <http://localhost:5173/admin>
+- Component gallery: <http://localhost:5173/gallery/ar>
 - API: <http://localhost:4000/health>
 
 The servers read `.env` when they start, so restart them after you change it.
 
-| Command                            | Does                                                                       |
-| ---------------------------------- | -------------------------------------------------------------------------- |
-| `pnpm check`                       | Every check that CI runs, except browser tests                             |
-| `pnpm build`, then `pnpm test:e2e` | Browser tests. The first time, run `pnpm exec playwright install chromium` |
-| `pnpm format`                      | Formats the code                                                           |
+| Command         | Does                                                                       |
+| --------------- | -------------------------------------------------------------------------- |
+| `pnpm check`    | Every check that CI runs, except browser tests                             |
+| `pnpm test:e2e` | Browser tests. The first time, run `pnpm exec playwright install chromium` |
+| `pnpm tokens`   | Rebuilds the design tokens                                                 |
+| `pnpm format`   | Formats the code                                                           |
 
 ## Documents
 

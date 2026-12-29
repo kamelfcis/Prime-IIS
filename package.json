@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm run build && pnpm --filter @prime/web run build:gallery && playwright test",
+    "tokens": "pnpm --filter @prime/design-system run tokens",
     "secrets": "node scripts/check-secrets.mjs",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run secrets && pnpm run test && pnpm run build"
   },

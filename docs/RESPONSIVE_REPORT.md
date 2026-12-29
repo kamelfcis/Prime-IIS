@@ -1,5 +1,22 @@
 # Responsive report
 
+## Phase 02: website frame, dashboard shell and components
+
+Automated in Chromium on every pull request. Six page types, two languages, 11 widths: 320, 375, 390, 430, 768, 1024, 1280, 1440, 1920, 2560 and 3840 px, so 132 cases.
+
+| Check | Result |
+|---|---|
+| Sideways page scrolling | None |
+| Text cut off, controls outside the window, controls that overlap | None |
+| Stretched pictures | None |
+| Buttons, links and fields under 44 px high | None |
+| axe accessibility scan at 390 and 1440 px, and with each dialog open | No faults |
+| Mobile menus: focus, Escape, backdrop, scroll lock, closing after a choice | Pass, in both directions |
+
+Pictures: [phase-02 folder](evidence/phase-02) and `tests/e2e/__screenshots__`.
+
+Not covered yet: Safari and Firefox (Phase 10), real phones, and the templates themselves (Phase 06).
+
 ## Phase 00 baseline: the existing design files
 
 Measured in Chromium on 2026-12-29. These are measurements of the prototypes, not of the final product.

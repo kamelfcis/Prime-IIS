@@ -5,7 +5,25 @@
 | Command | Does |
 |---|---|
 | `pnpm check` | Formatting, linting, types, secret scan, unit and API tests, build |
-| `pnpm test:e2e` | Browser tests against the built website and API. Run `pnpm build` first |
+| `pnpm test:e2e` | Builds everything, then runs the browser tests |
+
+## Phase 02, 2026-12-29
+
+| Check | Result |
+|---|---|
+| Unit, component and API tests | 89 of 89 passed |
+| Browser tests, Chromium | 60 of 60 passed |
+| Types, linting, formatting, secret scan, build | Passed |
+| Colour contrast of 16 token pairs | All pass WCAG AA |
+
+**Faults that the browser tests found, now fixed**
+
+- Choosing a section in the mobile menu could scroll the page back to the top, because focus returned to the menu button.
+- After a choice in the dashboard drawer, focus stayed on the menu button instead of the new screen.
+- The logo in the collapsed sidebar was stretched by 4%.
+- The logo link on phones was 40 px high instead of 44.
+
+The media picker was tested with sample pictures, not with real storage.
 
 ## Phase 01, 2026-12-29
 
