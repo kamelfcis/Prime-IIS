@@ -34,8 +34,12 @@ describe('routes', () => {
   });
 
   it('does not treat an unknown language as a page', async () => {
+    html.lang = 'en';
+    html.dir = 'ltr';
     open('/fr');
     expect(await screen.findByRole('heading', { name: 'الصفحة غير موجودة' })).toBeVisible();
+    expect(html).toHaveAttribute('lang', 'ar');
+    expect(html).toHaveAttribute('dir', 'rtl');
   });
 
   it('shows the API version on the dashboard', async () => {

@@ -1,4 +1,4 @@
-import { directionOf, isLanguage } from '@prime/shared';
+import { DEFAULT_LANGUAGE, directionOf, isLanguage } from '@prime/shared';
 import { useLayoutEffect } from 'react';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
 import { LanguageContext } from '../lib/language';
@@ -10,9 +10,10 @@ export function LanguageLayout() {
   const language = isLanguage(lang) ? lang : null;
 
   useLayoutEffect(() => {
-    if (!language) return;
-    document.documentElement.lang = language;
-    document.documentElement.dir = directionOf(language);
+    // The page for an unknown language is shown in the default one
+    const shown = language ?? DEFAULT_LANGUAGE;
+    document.documentElement.lang = shown;
+    document.documentElement.dir = directionOf(shown);
   }, [language]);
 
   if (!language) return <NotFoundPage />;

@@ -11,7 +11,7 @@ const RULES = [
   ['signed token', /\beyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}/],
   [
     'secret setting with a value',
-    /^\s*[A-Z0-9_]*(SECRET|TOKEN|PASSWORD|ACCESS_KEY|API_KEY)[A-Z0-9_]*\s*=\s*['"]?[^\s'"<$#]{8,}/m,
+    /^\s*[A-Z0-9_]*(SECRET|TOKEN|PASSWORD|ACCESS_KEY|API_KEY)[A-Z0-9_]*[ \t]*=[ \t]*['"]?[^\s'"<$#]{8,}/m,
   ],
 ];
 

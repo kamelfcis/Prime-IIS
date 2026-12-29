@@ -24,7 +24,7 @@
 
 **Decisions:** D-40 to D-45 in [DECISIONS](DECISIONS.md).
 
-**Tests:** 34 unit and API tests and 7 browser tests passed. Details in [TEST_REPORT](TEST_REPORT.md).
+**Tests:** 36 unit and API tests and 7 browser tests passed. Details in [TEST_REPORT](TEST_REPORT.md).
 
 **Responsive check:** the three placeholder pages have no sideways scrolling and no axe findings at 320 px. The full 11 widths start in Phase 02, when there is a layout to test.
 

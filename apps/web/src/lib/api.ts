@@ -14,6 +14,14 @@ export class ApiError extends Error {
   }
 }
 
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 /** Calls the API and checks that the answer has the expected shape. */
 export async function api<T>(
   path: string,
@@ -21,13 +29,15 @@ export async function api<T>(
   init: RequestInit = {},
 ): Promise<T> {
   let response: Response;
+  let text: string;
   try {
     response = await fetch(`${BASE_URL}${path}`, { credentials: 'include', ...init });
+    text = await response.text();
   } catch (cause) {
     if (init.signal?.aborted) throw cause;
     throw new ApiError('unreachable', 'The API cannot be reached');
   }
-  const body: unknown = await response.json().catch(() => null);
+  const body = parseJson(text);
   if (!response.ok) {
     const known = apiErrorSchema.safeParse(body);
     if (known.success) {

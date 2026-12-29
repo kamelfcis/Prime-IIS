@@ -25,6 +25,28 @@ describe('api', () => {
     await expect(api('/x', healthSchema)).rejects.toMatchObject({ code: 'unexpected_answer' });
   });
 
+  it('reports a connection that breaks halfway', async () => {
+    const stream = new ReadableStream({
+      start: (controller) => controller.error(new TypeError('connection lost')),
+    });
+    answer(stream, 200);
+    await expect(api('/x', healthSchema)).rejects.toMatchObject({ code: 'unreachable' });
+  });
+
+  it('keeps a cancellation as a cancellation', async () => {
+    const abort = new AbortController();
+    const stream = new ReadableStream({
+      start(controller) {
+        abort.abort();
+        controller.error(abort.signal.reason);
+      },
+    });
+    answer(stream, 200);
+    await expect(api('/x', healthSchema, { signal: abort.signal })).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+  });
+
   it('reports an API that cannot be reached', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('failed')));
     await expect(api('/x', healthSchema)).rejects.toMatchObject({ code: 'unreachable' });

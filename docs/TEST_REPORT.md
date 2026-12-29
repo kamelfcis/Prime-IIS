@@ -11,7 +11,7 @@
 
 | Check | Result |
 |---|---|
-| Unit and API tests | 34 of 34 passed |
+| Unit and API tests | 36 of 36 passed |
 | Browser tests, Chromium | 7 of 7 passed |
 | Types, linting, formatting, build | Passed |
 | Known vulnerabilities in production packages | None reported |
@@ -28,6 +28,10 @@ Everything above uses the real API and website builds. No database, storage or e
 | API started from another folder | Works |
 | `pnpm dev` | Website and API both answer |
 | A planted key in a file | Secret scan fails and does not print the key |
+
+GitHub Actions: Linux, Windows and browser jobs passed on [pull request 1](https://github.com/kamelfcis/Prime-IIS/pull/1).
+
+An automatic review of that pull request (CodeRabbit) found five small faults: the example settings file made the website build use React's development version, an unknown language kept the previous reading direction, a broken connection was reported as a wrong answer, the README steps were in the wrong order, and the secret scan gave a false alarm on empty settings. All are fixed.
 
 A test found one fault, now fixed: a wildcard in `WEB_ORIGINS` gave an unclear crash message instead of naming the setting.
 

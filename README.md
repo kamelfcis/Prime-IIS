@@ -11,6 +11,7 @@ You need Node.js 24 (or 22.12 and later).
 ```
 npm install --global pnpm@12.31.0
 pnpm install
+cp .env.example .env
 pnpm dev
 ```
 
@@ -18,7 +19,7 @@ pnpm dev
 - Dashboard: <http://localhost:5173/admin>
 - API: <http://localhost:4000/health>
 
-The defaults work without a settings file, except that the API then accepts no calls from the website. Copy `.env.example` to `.env` before you open the dashboard.
+The servers read `.env` when they start, so restart them after you change it.
 
 | Command                            | Does                                                                       |
 | ---------------------------------- | -------------------------------------------------------------------------- |
