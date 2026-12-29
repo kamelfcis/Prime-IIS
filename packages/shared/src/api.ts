@@ -4,10 +4,19 @@ export const ERROR_CODES = [
   'bad_request',
   'validation_failed',
   'origin_not_allowed',
+  'unauthenticated',
+  'invalid_credentials',
+  'too_many_attempts',
+  'password_change_required',
+  'forbidden',
+  'conflict',
   'not_found',
   'payload_too_large',
   'internal_error',
 ] as const;
+
+/** Sent with every change. A plain form on another site cannot add it. */
+export const CLIENT_HEADER = 'X-Prime-Client';
 
 export const apiErrorSchema = z.object({
   error: z.object({
@@ -15,6 +24,7 @@ export const apiErrorSchema = z.object({
     message: z.string(),
     /** Field path to message, for forms. */
     fields: z.record(z.string(), z.string()).optional(),
+    retryAfterSeconds: z.number().optional(),
     requestId: z.string(),
   }),
 });

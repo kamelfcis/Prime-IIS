@@ -80,3 +80,9 @@
 | D-64 | Seeded rows have fixed ids and one fixed date | Two databases then agree on them, and an untouched row never looks newer than an edit |
 | D-65 | Default card QR: the employee's own page | D-12, accepted |
 | D-66 | The Turso test workflow creates the database `primeiis-test` and a one-hour token | Nobody copies database tokens by hand. The test erases that database on every run |
+| D-67 | A new user gets a random temporary password, shown once | No email sending yet. The first sign-in demands a new password, and until then the API refuses everything else |
+| D-68 | Users are disabled, not deleted | The audit log and quotations keep a name |
+| D-69 | Nobody changes their own role or disables themselves, and one active owner always remains | Otherwise a wrong click locks everyone out |
+| D-70 | Passwords: 12 characters, common and personal words refused, no forced symbols and no expiry | Length protects better than symbols, which people write down |
+| D-71 | Visitor addresses are stored only as keyed codes, made with `HASH_SECRET` | Limits and the audit log can recognise an address without storing it |
+| D-72 | The audit log is read by position ("older than this entry"), not by page number | New entries do not shift the pages |

@@ -1,27 +1,30 @@
 import { randomUUID } from 'node:crypto';
 import cors from 'cors';
-import express, { type Express, type Router } from 'express';
+import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config';
 import { errorHandler, notFound } from './http/errors';
 import { checkOrigin } from './http/origin';
+import { createRouter, type FindUser, type Route } from './http/routes';
 import { healthRoutes, type ReadinessCheck } from './modules/health/routes';
 
 export type AppDependencies = {
   config: Pick<Config, 'webOrigins'>;
   logger: Logger;
   readinessChecks?: Record<string, ReadinessCheck>;
-  /** Routes under /v1. Each module adds its own from Phase 04 on. */
-  v1?: Router;
+  /** Everything under /v1. Each route states who may use it. */
+  routes?: readonly Route[];
+  findUser?: FindUser;
 };
 
 export function createApp({
   config,
   logger,
   readinessChecks = {},
-  v1 = express.Router(),
+  routes = [],
+  findUser = async () => null,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -51,12 +54,19 @@ export function createApp({
     }),
   );
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
-  app.use(cors({ origin: config.webOrigins, credentials: true, exposedHeaders: ['X-Request-Id'] }));
+  app.use(
+    cors({
+      origin: config.webOrigins,
+      credentials: true,
+      exposedHeaders: ['X-Request-Id'],
+      maxAge: 600,
+    }),
+  );
   app.use(checkOrigin(config.webOrigins));
   app.use(express.json({ limit: '100kb' }));
 
   app.use(healthRoutes(readinessChecks));
-  app.use('/v1', v1);
+  app.use('/v1', createRouter(routes, findUser));
   app.use(notFound);
   app.use(errorHandler);
   return app;

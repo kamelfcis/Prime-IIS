@@ -15,6 +15,13 @@
       "when": 1798579741052,
       "tag": "0001_locks",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798580488021,
+      "tag": "0002_temporary_passwords",
+      "breakpoints": true
     }
   ]
 }

@@ -1,9 +1,9 @@
-import { apiErrorSchema, healthSchema, readinessSchema } from '@prime/shared';
-import { Router } from 'express';
+import { apiErrorSchema, CLIENT_HEADER, healthSchema, readinessSchema } from '@prime/shared';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createApp } from '../src/app';
+import { route } from '../src/http/routes';
 import { createLogger } from '../src/logger';
 import type { ReadinessCheck } from '../src/modules/health/routes';
 
@@ -11,18 +11,17 @@ const WEB = 'https://www.example.com';
 
 function setup(readinessChecks: Record<string, ReadinessCheck> = {}) {
   const lines: string[] = [];
-  const v1 = Router();
-  v1.post('/echo', (req, res) => {
-    res.json(z.object({ name: z.string().min(2) }).parse(req.body));
-  });
-  v1.get('/crash', () => {
-    throw new Error('database password is hunter2');
-  });
-  v1.get('/crash-later', async () => {
-    await Promise.reject(new Error('async failure'));
-  });
+  const routes = [
+    route('public', 'post', '/echo', ({ req }) =>
+      z.object({ name: z.string().min(2) }).parse(req.body),
+    ),
+    route('public', 'get', '/crash', () => {
+      throw new Error('database password is hunter2');
+    }),
+    route('public', 'get', '/crash-later', () => Promise.reject(new Error('async failure'))),
+  ];
   const logger = createLogger('info', { write: (line) => void lines.push(line) });
-  const app = createApp({ config: { webOrigins: [WEB] }, logger, readinessChecks, v1 });
+  const app = createApp({ config: { webOrigins: [WEB] }, logger, readinessChecks, routes });
   return { api: request(app), logs: () => lines.join('') };
 }
 
@@ -66,13 +65,18 @@ describe('errors', () => {
   });
 
   it('names the fields that are not valid', async () => {
-    const res = await setup().api.post('/v1/echo').send({ name: 'a' }).expect(422);
+    const res = await setup()
+      .api.post('/v1/echo')
+      .set(CLIENT_HEADER, 'test')
+      .send({ name: 'a' })
+      .expect(422);
     expect(apiErrorSchema.parse(res.body).error.fields).toHaveProperty('name');
   });
 
   it('refuses broken JSON', async () => {
     const res = await setup()
       .api.post('/v1/echo')
+      .set(CLIENT_HEADER, 'test')
       .set('Content-Type', 'application/json')
       .send('{"name":')
       .expect(400);
@@ -82,6 +86,7 @@ describe('errors', () => {
   it('refuses a body that is too large', async () => {
     const res = await setup()
       .api.post('/v1/echo')
+      .set(CLIENT_HEADER, 'test')
       .send({ name: 'x'.repeat(200_000) })
       .expect(413);
     expect(apiErrorSchema.parse(res.body).error.code).toBe('payload_too_large');
@@ -112,14 +117,25 @@ describe('other websites', () => {
   it('refuses changes from other websites', async () => {
     const res = await setup()
       .api.post('/v1/echo')
+      .set(CLIENT_HEADER, 'test')
       .set('Origin', 'https://other.example')
       .send({ name: 'Mona' })
       .expect(403);
     expect(apiErrorSchema.parse(res.body).error.code).toBe('origin_not_allowed');
   });
 
+  it('refuses a change without our own header', async () => {
+    const res = await setup().api.post('/v1/echo').send({ name: 'Mona' }).expect(403);
+    expect(apiErrorSchema.parse(res.body).error.code).toBe('origin_not_allowed');
+  });
+
   it('accepts changes from the approved website', async () => {
-    await setup().api.post('/v1/echo').set('Origin', WEB).send({ name: 'Mona' }).expect(200);
+    await setup()
+      .api.post('/v1/echo')
+      .set(CLIENT_HEADER, 'test')
+      .set('Origin', WEB)
+      .send({ name: 'Mona' })
+      .expect(200);
   });
 });
 

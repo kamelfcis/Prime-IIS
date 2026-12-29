@@ -1,4 +1,4 @@
-import { LANGUAGES, type Permission, type RoleKey } from '@prime/shared';
+import { LANGUAGES, USER_STATUSES, type Permission, type RoleKey } from '@prime/shared';
 import { sql } from 'drizzle-orm';
 import { index, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import {
@@ -45,7 +45,6 @@ export const rolePermissions = sqliteTable(
   (t) => [primaryKey({ columns: [t.roleId, t.permissionKey] })],
 );
 
-const USER_STATUSES = ['active', 'disabled'] as const;
 export const adminUsers = sqliteTable(
   'admin_users',
   {
@@ -59,6 +58,8 @@ export const adminUsers = sqliteTable(
     status: text('status', { enum: USER_STATUSES }).notNull().default('active'),
     uiLanguage: text('ui_language', { enum: LANGUAGES }).notNull().default('ar'),
     uiPreferences: json<JsonObject>('ui_preferences').notNull().default({}),
+    /** Set when someone else chose the password. */
+    mustChangePassword: flag('must_change_password').notNull().default(false),
     lastLoginAt: time('last_login_at'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

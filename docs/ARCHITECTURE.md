@@ -62,7 +62,7 @@ A new frontend deployment also triggers a render, because file names change. The
 
 - REST under `/v1`. Public routes: published content, inquiry, profile request, digital card, document link. All others need a session.
 - Every request is validated with Zod schemas from `packages/shared`, which the forms use too.
-- Errors: `{ error: { code, message, fields?, requestId } }`. Stack traces are only logged.
+- Errors: see [API_DOCUMENTATION](API_DOCUMENTATION.md). Stack traces are only logged.
 - Lists: `page`, `pageSize` (100 at most), `q`, `sort`, and filters.
 - Logs are JSON (Pino) with a request id. Passwords, cookies, tokens and message bodies are redacted.
 - `/health` reports that the process runs. `/ready` checks the database and storage.

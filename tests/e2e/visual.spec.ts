@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GALLERY, open, openAdmin } from './helpers';
+import { GALLERY, open, openAdmin, openLogin } from './helpers';
 
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
@@ -27,6 +27,53 @@ for (const language of ['ar', 'en'] as const) {
     await page.setViewportSize(PHONE);
     await page.getByRole('banner').getByRole('button').first().click();
     await expect(page).toHaveScreenshot(`admin-${language}-390-menu.png`);
+  });
+
+  test(`sign-in, ${language}`, async ({ page }) => {
+    for (const size of [DESKTOP, PHONE]) {
+      await page.setViewportSize(size);
+      await openLogin(page, language);
+      await expect(page).toHaveScreenshot(`login-${language}-${size.width}.png`);
+    }
+  });
+
+  test(`users, ${language}`, async ({ page }) => {
+    // The list changes while other tests run, so this one is invented
+    const user = { mustChangePassword: false, status: 'active', lastLoginAt: null };
+    await page.route('**/v1/users', (route) =>
+      route.fulfill({
+        headers: {
+          'Access-Control-Allow-Origin': 'http://localhost:5173',
+          'Access-Control-Allow-Credentials': 'true',
+        },
+        json: {
+          users: [
+            { ...user, id: '1', name: 'Test Owner', email: 'owner@example.com', role: 'owner' },
+            {
+              ...user,
+              id: '2',
+              name: 'منى سمير',
+              email: 'mona@example.com',
+              role: 'sales',
+              mustChangePassword: true,
+            },
+            {
+              ...user,
+              id: '3',
+              name: 'Karim Adel',
+              email: 'karim@example.com',
+              role: 'editor',
+              status: 'disabled',
+            },
+          ],
+        },
+      }),
+    );
+    for (const size of [DESKTOP, PHONE]) {
+      await page.setViewportSize(size);
+      await openAdmin(page, '/users', language);
+      await expect(page).toHaveScreenshot(`users-${language}-${size.width}.png`);
+    }
   });
 
   test(`components, ${language}`, async ({ page }) => {

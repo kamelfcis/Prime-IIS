@@ -6,6 +6,12 @@ const STATUS: Record<ErrorCode, number> = {
   bad_request: 400,
   validation_failed: 422,
   origin_not_allowed: 403,
+  unauthenticated: 401,
+  invalid_credentials: 401,
+  too_many_attempts: 429,
+  password_change_required: 403,
+  forbidden: 403,
+  conflict: 409,
   not_found: 404,
   payload_too_large: 413,
   internal_error: 500,
@@ -17,6 +23,7 @@ export class HttpError extends Error {
     readonly code: ErrorCode,
     message: string,
     readonly fields?: Record<string, string>,
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = 'HttpError';
@@ -57,11 +64,13 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   const known = toHttpError(error);
   if (known.status >= 500) req.log.error({ err: error }, 'request failed');
 
+  if (known.retryAfterSeconds) res.setHeader('Retry-After', known.retryAfterSeconds);
   const body: ApiErrorBody = {
     error: {
       code: known.code,
       message: known.message,
       ...(known.fields ? { fields: known.fields } : {}),
+      ...(known.retryAfterSeconds ? { retryAfterSeconds: known.retryAfterSeconds } : {}),
       requestId: String(req.id),
     },
   };

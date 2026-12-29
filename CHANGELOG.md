@@ -6,3 +6,4 @@
 - Phase 01: monorepo, Express API with health checks, React shell in Arabic and English, tests and CI.
 - Phase 02: design system, website header, mobile menu and footer, dashboard shell, responsive and visual tests.
 - Phase 03: database schema, migrations, base data, content transfer, tests on Turso.
+- Phase 04: sign-in, sessions, attempt limits, roles, users, audit log, first-owner command.

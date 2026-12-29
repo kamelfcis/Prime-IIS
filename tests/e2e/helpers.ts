@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type APIResponse, type Locator, type Page } from '@playwright/test';
 
 export const GALLERY = 'http://localhost:5174/gallery';
 export const WIDTHS = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920, 2560, 3840];
@@ -9,22 +9,55 @@ export async function open(page: Page, url: string): Promise<void> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
-/** Opens a dashboard page in the given language and sidebar state. */
+/** Signs in through the page, like a person. The page is in Arabic until someone changes it. */
+export async function signIn(
+  page: Page,
+  { email, password }: { email: string; password: string },
+): Promise<void> {
+  await open(page, '/admin/login');
+  await page.getByLabel('الإيميل').fill(email);
+  await page.getByLabel('كلمة المرور', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'دخول', exact: true }).click();
+  await expect(page).not.toHaveURL(/login/);
+}
+
+/** The sign-in page, as a visitor without a session. */
+export async function openLogin(page: Page, language: 'ar' | 'en'): Promise<void> {
+  await page.context().clearCookies();
+  await page.addInitScript(
+    (value) => localStorage.setItem('prime-admin-language', value),
+    language,
+  );
+  await open(page, '/admin/login');
+  await expect(page.getByRole('button', { name: /^(دخول|Sign in)$/ })).toBeVisible();
+}
+
+/**
+ * Opens a dashboard page in the given language and sidebar state. All tests share one owner,
+ * so these two choices stay inside the test instead of going to the account.
+ */
 export async function openAdmin(
   page: Page,
   path: string,
   language: 'ar' | 'en',
   sidebar: 'expanded' | 'collapsed' = 'expanded',
 ): Promise<void> {
-  await page.addInitScript(
-    ([lang, state]) => {
-      // Only the first time, so the page's own changes survive a reload
-      if (localStorage.getItem('prime-admin-language')) return;
-      localStorage.setItem('prime-admin-language', lang);
-      localStorage.setItem('prime-admin-sidebar', state);
-    },
-    [language, sidebar] as const,
-  );
+  let choices = { language, sidebar };
+  let account: { response: APIResponse; json: object } | undefined;
+  await page.route('**/v1/auth/me', async (route) => {
+    const request = route.request();
+    if (request.method() === 'PATCH') {
+      choices = { ...choices, ...request.postDataJSON() };
+    } else {
+      const response = await route.fetch();
+      account = { response, json: await response.json() };
+    }
+    if (!account) return route.continue();
+    return route.fulfill({
+      response: account.response,
+      json: { ...account.json, ...choices },
+    });
+  });
   await open(page, `/admin${path}`);
 }
 
