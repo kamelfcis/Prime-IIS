@@ -1,0 +1,31 @@
+fk default { foreign_keys: 1 }
+index:21 table:34 trigger:6
+PASS accepts role
+PASS accepts user
+PASS rejects duplicate email, other case | SQLITE_CONSTRAINT: UNIQUE constraint failed: admin_users.email
+PASS rejects user with unknown role | SQLITE_CONSTRAINT: FOREIGN KEY constraint failed
+PASS rejects unknown template d | SQLITE_CONSTRAINT: CHECK constraint failed: template_id IN ('a','b','c
+PASS accepts active template a
+PASS rejects active template d | SQLITE_CONSTRAINT: FOREIGN KEY constraint failed
+PASS accepts switch to b
+PASS accepts switch to c
+PASS accepts switch to a
+PASS accepts media
+PASS rejects same file twice | SQLITE_CONSTRAINT: UNIQUE constraint failed: media_assets.sha256, medi
+PASS accepts service with picture
+PASS rejects deleting a picture in use | SQLITE_CONSTRAINT: FOREIGN KEY constraint failed
+PASS rejects brand logo without permission reference | SQLITE_CONSTRAINT: CHECK constraint failed: logo_media_id IS NULL OR l
+PASS rejects approved profile request with no document | SQLITE_CONSTRAINT: CHECK constraint failed: status <> 'approved' OR pr
+PASS accepts draft quotation
+PASS accepts item
+PASS rejects totals that do not add up | SQLITE_CONSTRAINT: CHECK constraint failed: total_minor = subtotal_min
+PASS rejects issuing without a snapshot | SQLITE_CONSTRAINT: CHECK constraint failed: status IN ('draft','cancel
+PASS accepts issue
+PASS rejects changing an issued total | SQLITE_CONSTRAINT: issued quotation is locked
+PASS rejects changing an issued item | SQLITE_CONSTRAINT: issued quotation is locked
+PASS rejects deleting an issued item | SQLITE_CONSTRAINT: issued quotation is locked
+PASS accepts issued to sent
+PASS accepts audit entry
+PASS rejects deleting an audit entry | SQLITE_CONSTRAINT: audit log is append-only
+foreign_key_check rows 0
+passed 27 failed 0

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.pem
+*.key
+.DS_Store
+Thumbs.db

@@ -1,0 +1,241 @@
+# Acceptance criteria and traceability
+
+Statuses: NOT STARTED, IN PROGRESS, PASSED, FAILED, BLOCKED, AWAITING APPROVAL.
+
+## Part 1. Phase criteria
+
+Taken from section 16 of the specification.
+
+### Phase 00: Discovery and Architecture
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P00-01 | Existing assets are inventoried. | PASSED | [DISCOVERY](DISCOVERY.md) |
+| P00-02 | All three template references are identified. | PASSED | [DISCOVERY](DISCOVERY.md), website templates |
+| P00-03 | Dashboard functionality is inventoried. | PASSED | [DISCOVERY](DISCOVERY.md), dashboard |
+| P00-04 | Missing requirements are documented. | PASSED | [DISCOVERY](DISCOVERY.md), M1 to M10 |
+| P00-05 | Architecture is documented. | PASSED | [ARCHITECTURE](ARCHITECTURE.md) and linked documents |
+| P00-06 | No original files are modified. | PASSED | Files were only read; dates and sizes in Website, Design-Tokens and Dashboard are unchanged |
+
+### Phase 01: Project Foundation
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P01-01 | Frontend runs. | NOT STARTED |  |
+| P01-02 | Backend runs. | NOT STARTED |  |
+| P01-03 | Health endpoint works. | NOT STARTED |  |
+| P01-04 | Type checking passes. | NOT STARTED |  |
+| P01-05 | Linting passes. | NOT STARTED |  |
+| P01-06 | Production builds pass. | NOT STARTED |  |
+
+### Phase 02: Design System and Responsive Shell
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P02-01 | Approved tokens are used. | NOT STARTED |  |
+| P02-02 | Sidebar works on desktop, tablet and mobile. | NOT STARTED |  |
+| P02-03 | RTL and LTR work. | NOT STARTED |  |
+| P02-04 | Components pass responsive checks. | NOT STARTED |  |
+| P02-05 | Visual references are preserved. | NOT STARTED |  |
+
+### Phase 03: SQLite, Drizzle and Turso
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P03-01 | Local database initializes. | NOT STARTED |  |
+| P03-02 | Migrations pass. | NOT STARTED |  |
+| P03-03 | CRUD persistence works. | NOT STARTED |  |
+| P03-04 | Referential integrity is enforced. | NOT STARTED |  |
+| P03-05 | Turso connectivity is verified when credentials are available. | NOT STARTED |  |
+| P03-06 | No secrets are committed. | NOT STARTED |  |
+
+### Phase 04: Authentication and Security
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P04-01 | Authentication tests pass. | NOT STARTED |  |
+| P04-02 | Authorization tests pass. | NOT STARTED |  |
+| P04-03 | Unauthorized requests are rejected. | NOT STARTED |  |
+| P04-04 | Secure credential handling is verified. | NOT STARTED |  |
+
+### Phase 05: Cloudflare R2 Media Infrastructure
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P05-01 | Real R2 upload works when credentials are available. | NOT STARTED |  |
+| P05-02 | Database media references are correct. | NOT STARTED |  |
+| P05-03 | Public images load correctly. | NOT STARTED |  |
+| P05-04 | Private documents remain protected. | NOT STARTED |  |
+| P05-05 | Media replacement works. | NOT STARTED |  |
+| P05-06 | Unsafe deletion is prevented. | NOT STARTED |  |
+| P05-07 | Original files remain unchanged. | NOT STARTED |  |
+
+### Phase 06: Website Templates A, B and C
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P06-01 | All three templates render correctly. | NOT STARTED |  |
+| P06-02 | All three use the same content. | NOT STARTED |  |
+| P06-03 | Visual comparisons pass. | NOT STARTED |  |
+| P06-04 | Responsive tests pass. | NOT STARTED |  |
+| P06-05 | No duplicated business data. | NOT STARTED |  |
+
+### Phase 07: Dynamic Template Management
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P07-01 | A, B and C can be previewed. | NOT STARTED |  |
+| P07-02 | Template activation persists. | NOT STARTED |  |
+| P07-03 | Public website updates without redeployment. | NOT STARTED |  |
+| P07-04 | Content remains unchanged. | NOT STARTED |  |
+| P07-05 | Switching tests pass. | NOT STARTED |  |
+
+### Phase 08: Dashboard Content Management
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P08-01 | All CRUD operations work. | NOT STARTED |  |
+| P08-02 | Published changes appear on all templates. | NOT STARTED |  |
+| P08-03 | Data persists. | NOT STARTED |  |
+| P08-04 | Media selection works. | NOT STARTED |  |
+| P08-05 | Responsive and localization tests pass. | NOT STARTED |  |
+
+### Phase 09: Business Operations and Automation
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P09-01 | All approved business workflows work end to end. | NOT STARTED |  |
+| P09-02 | PDF outputs match approved branding. | NOT STARTED |  |
+| P09-03 | Arabic PDF rendering works. | NOT STARTED |  |
+| P09-04 | Quotation totals are accurate. | NOT STARTED |  |
+| P09-05 | QR codes resolve correctly. | NOT STARTED |  |
+| P09-06 | Email integration is verified or explicitly blocked by missing credentials. | NOT STARTED |  |
+
+### Phase 10: Comprehensive QA
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P10-01 | All mandatory automated tests pass. | NOT STARTED |  |
+| P10-02 | No unresolved critical or high-severity defects. | NOT STARTED |  |
+| P10-03 | No broken critical workflows. | NOT STARTED |  |
+| P10-04 | Responsive evidence is available. | NOT STARTED |  |
+| P10-05 | Known limitations are documented. | NOT STARTED |  |
+
+### Phase 11: Production Deployment
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P11-01 | Website works on the approved production domain. | NOT STARTED |  |
+| P11-02 | Dashboard works in production. | NOT STARTED |  |
+| P11-03 | Production API works. | NOT STARTED |  |
+| P11-04 | Turso connectivity works. | NOT STARTED |  |
+| P11-05 | R2 media delivery works. | NOT STARTED |  |
+| P11-06 | Private document access is protected. | NOT STARTED |  |
+| P11-07 | Template switching works in production. | NOT STARTED |  |
+| P11-08 | Critical business workflows pass production smoke tests. | NOT STARTED |  |
+| P11-09 | Deployment and rollback procedures are documented. | NOT STARTED |  |
+
+### Phase 12: Final Delivery
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| P12-01 | All mandatory requirements are traceable to implementation. | NOT STARTED |  |
+| P12-02 | All mandatory acceptance criteria pass. | NOT STARTED |  |
+| P12-03 | Original assets remain preserved. | NOT STARTED |  |
+| P12-04 | Production URLs are verified. | NOT STARTED |  |
+| P12-05 | Admin can manage the website without developer assistance for approved routine operations. | NOT STARTED |  |
+| P12-06 | Remaining limitations are explicitly disclosed. | NOT STARTED |  |
+
+## Part 2. Requirements traceability
+
+File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/` and `layouts/` in `apps/web/src`. They are planned locations until the phase is done. All are NOT STARTED unless noted.
+
+| ID | Spec | Requirement | Phase | Files | Accepted when | Tests | Status | Evidence | Waiting for |
+|---|---|---|---|---|---|---|---|---|---|
+| STK-01 | §3 | Specified stack: React, Vite, TypeScript, Tailwind, shadcn/ui, Express, Drizzle, libSQL | 01 | `package.json` | Every named library is used; none replaced without approval | Build | NOT STARTED |  | D-02 |
+| STK-02 | §4 | Monorepo, original design folders unchanged | 01 | `pnpm-workspace.yaml` | Checksums of originals unchanged | Checksum script | NOT STARTED |  |  |
+| DB-01 | §5 | Local database created by migrations from any working directory | 03 | `packages/database` | Works from three different folders | database.int | NOT STARTED |  |  |
+| DB-02 | §5 | Normalised tables for all listed entities | 03 | `packages/database/schema` | Schema review and constraint tests | schema.int | NOT STARTED |  |  |
+| DB-03 | §5 | Turso in production through environment variables | 03 | `packages/database/client` | Same tests pass on a Turso test database | cloud.turso | NOT STARTED |  | Turso test database |
+| DB-04 | §5 | Exact money storage | 03, 09 | `packages/shared/money` | No floating point in totals | money.unit | NOT STARTED |  | D-13 |
+| DB-05 | §5 | Documented import of approved local data | 03 | `scripts/transfer` | Trial run and real run on a test database | transfer.int | NOT STARTED |  |  |
+| R2-01 | §6 | Pictures in R2, never Base64 or application folder | 05 | `modules/media` | No binary data in the database | media.int, cloud.r2 | NOT STARTED |  | R2 key |
+| R2-02 | §6 | Upload one or many, drag and drop, progress, preview | 05 | `features/dashboard/media` | Works by mouse, keyboard and phone | media.e2e | NOT STARTED |  |  |
+| R2-03 | §6 | Search, filter, picker, copy address, alt text | 05 | `features/dashboard/media` | Each works in both languages | media.e2e | NOT STARTED |  |  |
+| R2-04 | §6 | Check type, content and size | 05 | `modules/media/validate` | Renamed and damaged files are refused | validate.unit | NOT STARTED |  |  |
+| R2-05 | §6 | Picture sizes and thumbnails | 05 | `modules/media/process` | Never enlarged; location data removed | process.unit | NOT STARTED |  |  |
+| R2-06 | §6 | Used pictures cannot be deleted; replacement updates every use | 05 | `modules/media/usage` | 409 with a list of uses | usage.int | NOT STARTED |  |  |
+| R2-07 | §6 | Private files need permission or an expiring link | 05 | `modules/documents` | Direct address refused; expired link refused | private.int, cloud.r2 | NOT STARTED |  | R2 key |
+| R2-08 | §6 | Repeatable migration of approved files with a report | 05 | `scripts/migrate-assets` | Second run uploads nothing | migrate.int | NOT STARTED |  |  |
+| TPL-01 | §7 | All three templates in one application on the same content | 06 | `templates/a, b, c` | Same facts in all three | templates.unit, visual | NOT STARTED |  |  |
+| TPL-02 | §7 | Central registry with safe fallback | 06 | `templates/registry` | Unknown id shows A and logs an error | registry.unit | NOT STARTED |  |  |
+| TPL-03 | §7 | Existing addresses stay valid; SEO data stays correct | 07 | `modules/publishing` | Address list and metadata equal before and after | switch.e2e | NOT STARTED |  |  |
+| TPL-04 | §7 | Preview without publishing, at three widths, both languages | 07 | `features/dashboard/appearance` | Public site unchanged; link expires | preview.e2e | NOT STARTED |  |  |
+| TPL-05 | §7 | Activate with confirmation, no deployment | 07 | `modules/templates` | Public site changes within a minute | switch.e2e | NOT STARTED |  |  |
+| TPL-06 | §7 | Restore, history, audit | 07 | `modules/templates` | Previous template returns; rows written | switch.e2e | NOT STARTED |  |  |
+| TPL-07 | §7 | No permission, no activation | 07 | `modules/templates` | 403 | permissions.int | NOT STARTED |  |  |
+| TPL-08 | §7 | A, B, C, A without losing content; survives restart | 07 | `modules/templates` | Content checksum equal | switch.e2e | NOT STARTED |  |  |
+| DS-01 | §8 | Central tokens from the approved files | 02 | `packages/design-system` | Generated file matches tokens.json | tokens.unit | NOT STARTED |  |  |
+| DS-02 | §8 | All listed components in RTL and LTR | 02 | `packages/design-system` | Gallery screenshots in both | gallery.visual | NOT STARTED |  |  |
+| RSP-01 | §9 | 11 widths, both languages | 02, 06, 08, 10 | `tests/responsive` | No sideways scroll, clipping or overlap | responsive | NOT STARTED |  |  |
+| RSP-02 | §9 | Mobile menu and reduced motion on the website | 02 | `layouts/public` | Works by keyboard; animation stops when asked | nav.e2e | NOT STARTED |  |  |
+| RSP-03 | §9 | Sidebar: expanded, collapsed, remembered, tooltips | 02 | `layouts/dashboard` | State kept after reload | sidebar.e2e | NOT STARTED |  |  |
+| RSP-04 | §9 | Mobile drawer: backdrop, close, Escape, focus, scroll lock | 02 | `layouts/dashboard` | Every item tested in RTL and LTR | sidebar.e2e | NOT STARTED |  |  |
+| RSP-05 | §9 | Tables, dialogs, filters and uploads usable on phones | 02, 08, 09 | `design-system` | Main tasks completed at 375 px | mobile.e2e | NOT STARTED |  |  |
+| SEC-01 | §10 | Sign-in, sign-out, expiry, hashing, rate limit | 04 | `modules/auth` | See SECURITY | auth.int | NOT STARTED |  |  |
+| SEC-02 | §10 | Permission check on every API route | 04 | `modules/auth/permissions` | Test fails for an undeclared route | routes.unit, permissions.int | NOT STARTED |  | M7 |
+| SEC-03 | §10 | Secure cookies across website and API; CSRF protection | 04 | `modules/auth` | Foreign origin refused; nothing in localStorage | csrf.int | NOT STARTED |  |  |
+| SEC-04 | §10 | First owner by command, no default password | 04 | `scripts/create-owner` | Refuses weak passwords and a second first owner | owner.int | NOT STARTED |  |  |
+| SEC-05 | §11 | Audit of sign-in, content, media, templates, quotations, approvals, users | 04 to 09 | `modules/audit` | Each action writes one entry | audit.int | NOT STARTED |  |  |
+| CMS-01 | §11 | Overview from real queries | 08 | `modules/overview` | Numbers equal seeded data | overview.int | NOT STARTED |  |  |
+| CMS-02 | §11 | Company text, sections, order, visibility, header, footer, drafts | 08 | `modules/content` | Draft invisible until published | content.e2e | NOT STARTED |  | M3 |
+| CMS-03 | §11 | Services: full management, publish, order, search | 08 | `modules/services` | Appears on A, B and C | services.e2e | NOT STARTED |  |  |
+| CMS-04 | §11 | Categories, brands, products, specifications | 08 | `modules/catalog` | No partnership or stock claims | catalog.e2e | NOT STARTED |  | D-09 |
+| CMS-05 | §11 | Settings, social links, SEO defaults; no secrets shown | 08 | `modules/settings` | No key in any response | settings.int | NOT STARTED |  | M1 |
+| OPS-01 | §11 | Inquiries: list, status, notes, reply, history | 09 | `modules/inquiries` | Public form to closed request | inquiry.e2e | NOT STARTED |  |  |
+| OPS-02 | §11 | Profile requests: pending, approve, reject, deliver | 09 | `modules/profile-requests` | No access before approval | profile.e2e | NOT STARTED |  |  |
+| OPS-03 | §11 | Profile content, versions, preview, PDF, active version | 09 | `modules/profiles` | 16 pages in both languages match the approved PDF | profile-pdf.visual | NOT STARTED |  | M1 |
+| OPS-04 | §11 | Quotations: create, edit draft, duplicate, items, discount, tax, terms | 09 | `modules/quotations` | Totals equal hand-checked cases | quote.int | NOT STARTED |  | D-13 |
+| OPS-05 | §11 | Issued quotations are frozen | 09 | `modules/quotations` | Later price change has no effect | snapshot.int | NOT STARTED |  |  |
+| OPS-06 | §11 | Quotation PDF, email, status history | 09 | `modules/quotations` | Arabic is correct and selectable | quote-pdf.visual | NOT STARTED |  |  |
+| OPS-07 | §11 | Employees, photos, digital cards, QR, print PDF | 09 | `modules/employees` | QR opens the right page; 96 x 61 mm with bleed | card.e2e | NOT STARTED |  | M4, D-12 |
+| UX-01 | §12 | Loading, empty, error, success, confirm, pages in every module | 08, 09 | `features/dashboard` | Checklist per screen | states.e2e | NOT STARTED |  |  |
+| UX-02 | §12 | No fake buttons, browser-only data or silent failures | 10 | `all` | Every button tested or removed | review | NOT STARTED |  |  |
+| EML-01 | §13 | Branded Arabic and English emails with preview | 09 | `modules/email` | Screenshots of each | email.visual | NOT STARTED |  |  |
+| EML-02 | §13 | Delivery log, safe retry, no duplicates | 09 | `modules/email` | Same key never sends twice | email.int | NOT STARTED |  |  |
+| EML-03 | §13 | No real customer emails in tests | 09 | `modules/email` | Test mode refuses unknown addresses | email.int | NOT STARTED |  |  |
+| EML-04 | §13 | MX, SPF, DKIM, DMARC documented and verified | 11 | `docs/DEPLOYMENT` | Domain verified in Resend | manual | NOT STARTED |  | M10, D-14 |
+| SEO-01 | §14 | Titles, descriptions, canonical, Open Graph, sitemap, robots, structured data | 06, 08 | `modules/publishing` | Present in HTML without JavaScript | seo.e2e | NOT STARTED |  |  |
+| SEO-02 | §14 | Language addresses and hreflang | 06 | `modules/publishing` | Each page links to the other language | seo.e2e | NOT STARTED |  | D-10 |
+| PRF-01 | §14 | Lighthouse mobile: speed 90, accessibility 95, practices 95, SEO 95 | 10 | `apps/web` | Median of five runs per template and language | lighthouse | NOT STARTED |  |  |
+| TST-01 | §15 | Unit, API, cloud, end-to-end and visual tests; stand-ins labelled | 01 to 10 | `tests` | 22 listed journeys automated | all | NOT STARTED |  | Test keys |
+| OPR-01 | §16 | Launch: Pages, VPS, Turso, R2, Resend, domain | 11 | `docs/DEPLOYMENT` | Smoke test on the live address | smoke.e2e | NOT STARTED |  | D-05, M10 |
+| OPR-02 | §16 | Monitoring, backup, rollback | 11 | `docs/BACKUP_RECOVERY` | A real restore and a real rollback | manual | NOT STARTED |  |  |
+| DOC-01 | §18 | All listed documents kept current | 00 to 12 | `docs` | Reviewed at every gate | review | IN PROGRESS | [docs](../README.md) |  |
+
+## Part 3. End-to-end journeys
+
+| ID | Journey | Phase | Status |
+|---|---|---|---|
+| E2E-01 | Admin login. | 04 | NOT STARTED |
+| E2E-02 | Create a service. | 08 | NOT STARTED |
+| E2E-03 | Upload a service image. | 05 | NOT STARTED |
+| E2E-04 | Publish the service. | 08 | NOT STARTED |
+| E2E-05 | Verify it appears on the public website. | 08 | NOT STARTED |
+| E2E-06 | Preview Template B. | 07 | NOT STARTED |
+| E2E-07 | Verify public website remains on Template A. | 07 | NOT STARTED |
+| E2E-08 | Activate Template B. | 07 | NOT STARTED |
+| E2E-09 | Verify published service remains visible. | 07 | NOT STARTED |
+| E2E-10 | Activate Template C. | 07 | NOT STARTED |
+| E2E-11 | Restore Template A. | 07 | NOT STARTED |
+| E2E-12 | Switch between Arabic and English. | 06 | NOT STARTED |
+| E2E-13 | Submit a customer inquiry. | 09 | NOT STARTED |
+| E2E-14 | Submit a company profile request. | 09 | NOT STARTED |
+| E2E-15 | Approve the profile request. | 09 | NOT STARTED |
+| E2E-16 | Create a quotation. | 09 | NOT STARTED |
+| E2E-17 | Generate quotation PDF. | 09 | NOT STARTED |
+| E2E-18 | Test authorized email delivery. | 09 | NOT STARTED |
+| E2E-19 | Create a digital business card. | 09 | NOT STARTED |
+| E2E-20 | Verify its QR code destination. | 09 | NOT STARTED |
+| E2E-21 | Verify mobile dashboard navigation. | 02 | NOT STARTED |
+| E2E-22 | Verify unauthorized operations are rejected. | 04 | NOT STARTED |
