@@ -21,12 +21,12 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P01-01 | Frontend runs. | NOT STARTED |  |
-| P01-02 | Backend runs. | NOT STARTED |  |
-| P01-03 | Health endpoint works. | NOT STARTED |  |
-| P01-04 | Type checking passes. | NOT STARTED |  |
-| P01-05 | Linting passes. | NOT STARTED |  |
-| P01-06 | Production builds pass. | NOT STARTED |  |
+| P01-01 | Frontend runs. | PASSED | E2E and [TEST_REPORT](TEST_REPORT.md) |
+| P01-02 | Backend runs. | PASSED | [TEST_REPORT](TEST_REPORT.md) |
+| P01-03 | Health endpoint works. | PASSED | `apps/api/test/app.test.ts` |
+| P01-04 | Type checking passes. | PASSED | `pnpm typecheck` |
+| P01-05 | Linting passes. | PASSED | `pnpm lint`, no warnings allowed |
+| P01-06 | Production builds pass. | PASSED | `pnpm build` |
 
 ### Phase 02: Design System and Responsive Shell
 
@@ -152,8 +152,8 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 
 | ID | Spec | Requirement | Phase | Files | Accepted when | Tests | Status | Evidence | Waiting for |
 |---|---|---|---|---|---|---|---|---|---|
-| STK-01 | §3 | Specified stack: React, Vite, TypeScript, Tailwind, shadcn/ui, Express, Drizzle, libSQL | 01 | `package.json` | Every named library is used; none replaced without approval | Build | NOT STARTED |  | D-02 |
-| STK-02 | §4 | Monorepo, original design folders unchanged | 01 | `pnpm-workspace.yaml` | Checksums of originals unchanged | Checksum script | NOT STARTED |  |  |
+| STK-01 | §3 | Specified stack: React, Vite, TypeScript, Tailwind, shadcn/ui, Express, Drizzle, libSQL | 01 | `package.json` | Every named library is used; none replaced without approval | Build | IN PROGRESS |  | D-02 |
+| STK-02 | §4 | Monorepo, original design folders unchanged | 01 | `pnpm-workspace.yaml` | Checksums of originals unchanged | Checksum script | PASSED |  |  |
 | DB-01 | §5 | Local database created by migrations from any working directory | 03 | `packages/database` | Works from three different folders | database.int | NOT STARTED |  |  |
 | DB-02 | §5 | Normalised tables for all listed entities | 03 | `packages/database/schema` | Schema review and constraint tests | schema.int | NOT STARTED |  |  |
 | DB-03 | §5 | Turso in production through environment variables | 03 | `packages/database/client` | Same tests pass on a Turso test database | cloud.turso | NOT STARTED |  | Turso test database |
