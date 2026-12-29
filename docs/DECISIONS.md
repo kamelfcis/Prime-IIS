@@ -56,3 +56,15 @@
 | D-43 | CI runs on Linux and Windows | Development and the expected server are on Windows |
 | D-44 | The accessibility lint plugin runs on ESLint 10 although it only declares support up to 9 | It works; ESLint 9 is no longer supported. pnpm shows one peer warning because of it |
 | D-45 | No source maps in the website build | Everything in it is public |
+
+## Made in Phase 02
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-50 | The website menu becomes a button below 1280 px | The approved header needs that width for logo, five links, language and button |
+| D-51 | Mobile menu opens from the side of its button, with the quotation button and WhatsApp inside | New design, needs approval |
+| D-52 | Dashboard menu: drawer below 768 px, icons with a drawer up to 1024 px, the user's choice above | New design, needs approval |
+| D-53 | Dashboard search bar left out for now | It has nothing to search yet. Each list gets its own search in Phases 08 and 09 |
+| D-54 | Screens that do not exist yet say so and name their phase | No fake buttons |
+| D-55 | Language and sidebar choice are stored in the browser until Phase 04 | There are no user accounts yet |
+| D-56 | Comparison pictures are taken on Linux only | Each system draws letters slightly differently |

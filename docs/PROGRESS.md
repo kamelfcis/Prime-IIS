@@ -3,8 +3,44 @@
 | Phase | Status |
 |---|---|
 | 00 Discovery and architecture | PASSED, approved 2026-12-29 |
-| 01 Project foundation | **AWAITING APPROVAL** |
-| 02 to 12 | NOT STARTED |
+| 01 Project foundation | PASSED, approved 2026-12-29 |
+| 02 Design system and responsive shell | **AWAITING APPROVAL** |
+| 03 to 12 | NOT STARTED |
+
+## Phase 02 report
+
+**Summary.** The approved tokens, fonts and logo now drive the product. The website has its header, mobile menu and footer. The dashboard has its full menu for every screen size, in Arabic and English. The page content itself comes later.
+
+**Built**
+
+| Part | What works |
+|---|---|
+| `packages/design-system` | Tokens built from the approved files, fonts served with the site, and the components listed in [DESIGN_SYSTEM](DESIGN_SYSTEM.md) |
+| Website frame | Header in light and dark, mobile menu, footer, language switch, skip link |
+| Dashboard shell | Sidebar open and collapsed, tablet icons, phone drawer, 15 screens in the menu, remembered choices |
+| Rules | Linting refuses colours outside the tokens and left/right positioning |
+
+**Needs your approval:** three designs that did not exist before. Pictures are in [evidence/phase-02](evidence/phase-02).
+
+1. Mobile menu of the website (D-51)
+2. Collapsed sidebar, tablet and phone menu of the dashboard (D-52)
+3. Layout above 1536 px (D-11)
+
+**Left out on purpose:** the dashboard search bar (D-53), the privacy policy link (no text yet, M6), and the phone, email and address in the footer (M1).
+
+**Files changed in the original design folder:** none.
+
+**Decisions:** D-50 to D-56 in [DECISIONS](DECISIONS.md).
+
+**Tests:** 89 unit, component and API tests, and 60 browser tests passed. Details in [TEST_REPORT](TEST_REPORT.md) and [RESPONSIVE_REPORT](RESPONSIVE_REPORT.md).
+
+**Acceptance criteria:** all 5 passed, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md).
+
+**Security.** No change: there is still no sign-in, so nothing may go online.
+
+**Blockers for Phase 03:** none for the local database. The Turso check needs a test database.
+
+**Next:** Phase 03, database.
 
 ## Phase 01 report
 

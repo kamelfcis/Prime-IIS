@@ -1,0 +1,26 @@
+{
+  "$description": "Values that the approved designs use but tokens.json does not hold. fluid = [smallest px, share of the window width in %, largest px]. Arabic headlines are 0.86 of the Latin size, as in the approved pages.",
+  "fluid": {
+    "hero-a": { "$value": [42, 5, 72], "$description": "Headline of template A" },
+    "hero-b": { "$value": [46, 6.11, 88], "$description": "Headline of template B" },
+    "hero-c": { "$value": [44, 5.83, 84], "$description": "Headline of template C" },
+    "section": { "$value": [32, 3.47, 50], "$description": "Section headlines" }
+  },
+  "fluidWideGrowth": {
+    "$value": 1.12,
+    "$description": "Headlines grow this much between 1536 and 1920 px (decision D-11)"
+  },
+  "arabicScale": { "$value": 0.86 },
+  "containerWide": { "$value": "1600px", "$description": "Above 1536 px (decision D-11)" },
+  "dashboardContent": { "$value": "1480px" },
+  "sidebarRail": { "$value": "76px", "$description": "Collapsed sidebar" },
+  "touchTarget": { "$value": "44px" },
+  "layer": {
+    "sticky": { "$value": 10 },
+    "sidebar": { "$value": 20 },
+    "overlay": { "$value": 40 },
+    "dialog": { "$value": 50 },
+    "popover": { "$value": 60 },
+    "toast": { "$value": 70 }
+  }
+}

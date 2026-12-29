@@ -1,0 +1,116 @@
+import { Button, cn, Drawer, useMediaQuery, useUiLanguage } from '@prime/design-system';
+import { Menu, MessageCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import logoReversed from '../assets/PRIME-IIS_horizontal_reversed.svg';
+import logo from '../assets/PRIME-IIS_horizontal_color.svg';
+import { useText } from '../lib/i18n';
+import { COMPANY } from './company';
+import { SECTION_KEYS, SITE_TEXT } from './texts';
+
+/** Continues at the section that the address names, for keyboards and screen readers too. */
+function focusSection(): void {
+  const section = document.getElementById(window.location.hash.slice(1));
+  if (!section) return;
+  section.tabIndex = -1;
+  section.focus({ preventScroll: true });
+  section.scrollIntoView();
+}
+
+/** The header of all three templates. Template B uses the dark tone. */
+export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+  const text = useText(SITE_TEXT);
+  const language = useUiLanguage();
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  // A window that grows past the menu's width must not keep an invisible page lock
+  const inline = useMediaQuery('(min-width: 1280px)');
+
+  const other = language === 'ar' ? 'en' : 'ar';
+  const home = `/${language}`;
+
+  return (
+    <header
+      className={cn('text-foreground', tone === 'dark' ? 'on-dark' : 'border-b bg-background')}
+    >
+      <div className="page-container flex min-h-22 items-center gap-3 xl:gap-8">
+        <Link
+          to={home}
+          aria-label={text.home}
+          className="me-auto flex min-h-(--touch) min-w-0 items-center xl:me-0 xl:shrink-0"
+        >
+          <img
+            src={tone === 'dark' ? logoReversed : logo}
+            alt=""
+            width={206}
+            height={53}
+            className="h-auto w-37.5 sm:w-51.5"
+          />
+        </Link>
+
+        <nav aria-label={text.mainNav} className="hidden flex-1 justify-center gap-7 xl:flex">
+          {SECTION_KEYS.map((key) => (
+            <Link
+              key={key}
+              to={`${home}#${key}`}
+              className="flex min-h-(--touch) items-center text-[16px] font-medium underline-offset-6 hover:underline"
+            >
+              {text.sections[key]}
+            </Link>
+          ))}
+        </nav>
+
+        <Link
+          to={pathname.replace(/^\/[^/]+/, `/${other}`)}
+          lang={other}
+          hrefLang={other}
+          className="flex min-h-(--touch) items-center px-2 text-[16px] font-medium underline-offset-6 hover:underline"
+        >
+          {other === 'ar' ? 'العربية' : 'English'}
+        </Link>
+        <Button asChild variant="primary" size="large" className="hidden sm:inline-flex">
+          <Link to={`${home}#quote`}>{text.quote}</Link>
+        </Button>
+
+        <Drawer
+          side="end"
+          title={text.menu}
+          open={menuOpen && !inline}
+          onOpenChange={setMenuOpen}
+          onNavigated={focusSection}
+          trigger={
+            <Button size="icon" aria-label={text.menu} className="xl:hidden">
+              <Menu aria-hidden />
+            </Button>
+          }
+        >
+          <nav aria-label={text.mainNav} className="border-y">
+            {SECTION_KEYS.map((key) => (
+              <Link
+                key={key}
+                to={`${home}#${key}`}
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-15 items-center border-b px-5 text-lead font-medium -outline-offset-3 last:border-b-0 hover:bg-row-hover"
+              >
+                {text.sections[key]}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-col gap-3 p-5">
+            <Button asChild variant="primary" size="large">
+              <Link to={`${home}#quote`} onClick={() => setMenuOpen(false)}>
+                {text.quote}
+              </Link>
+            </Button>
+            <Button asChild size="large">
+              <a href={COMPANY.whatsapp.href}>
+                <MessageCircle aria-hidden />
+                {text.whatsapp}
+              </a>
+            </Button>
+          </div>
+        </Drawer>
+      </div>
+    </header>
+  );
+}

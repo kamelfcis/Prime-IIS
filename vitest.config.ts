@@ -7,7 +7,20 @@ export default defineConfig({
         test: {
           name: 'node',
           environment: 'node',
-          include: ['apps/api/test/**/*.test.ts', 'packages/*/src/**/*.test.ts'],
+          include: [
+            'apps/api/test/**/*.test.ts',
+            'packages/*/src/**/*.test.ts',
+            'packages/design-system/scripts/*.test.mjs',
+          ],
+        },
+      },
+      {
+        test: {
+          name: 'design-system',
+          root: './packages/design-system',
+          environment: 'jsdom',
+          include: ['src/**/*.test.tsx'],
+          setupFiles: ['./src/test-setup.ts'],
         },
       },
       {

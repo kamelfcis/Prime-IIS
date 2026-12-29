@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import './fonts.css';
+@import './tokens.css';
+
+@source '../';
+
+@custom-variant dark (&:is(.on-dark, .on-dark *));
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--bar-height) + 16px);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body-stack);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  [data-surface='dashboard'] body {
+    font-size: var(--text-small);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display-stack);
+    text-wrap: balance;
+  }
+  /* Arabic letters need more room between lines */
+  :is(h1, h2, h3, h4):lang(ar) {
+    line-height: 1.35;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility page-container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * clamp(20px, 5vw, 80px));
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 80px);
+}
+
+/* Phones, part numbers, prices and emails read left to right in both languages */
+@utility ltr-value {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+/* --from is set per side, so the drawer follows the reading direction */
+@keyframes drawer-in {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+@keyframes drawer-out {
+  to {
+    transform: translateX(var(--from));
+  }
+}
+
+@theme inline {
+  --animate-fade-in: fade-in var(--duration-base) var(--easing);
+  --animate-fade-out: fade-out var(--duration-base) var(--easing);
+  --animate-rise-in: rise-in var(--duration-base) var(--easing);
+  --animate-drawer-in: drawer-in var(--duration-base) var(--easing);
+  --animate-drawer-out: drawer-out var(--duration-base) var(--easing);
+}

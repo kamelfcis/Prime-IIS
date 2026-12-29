@@ -3,28 +3,40 @@ import { Navigate, type RouteObject } from 'react-router';
 import { ErrorPage } from '../pages/ErrorPage';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { LanguageLayout } from './LanguageLayout';
+import { SiteLayout } from '../site/SiteLayout';
+
+// The component gallery is for us. Production builds leave it out.
+const withGallery = import.meta.env.DEV || import.meta.env.MODE === 'gallery';
+
+const galleryRoutes: RouteObject[] = withGallery
+  ? [
+      {
+        path: 'gallery/:lang',
+        lazy: async () => ({ Component: (await import('../gallery/Gallery')).Gallery }),
+      },
+    ]
+  : [];
 
 export const routes: RouteObject[] = [
   {
     errorElement: <ErrorPage />,
+    HydrateFallback: () => null,
     children: [
       { index: true, element: <Navigate to={`/${DEFAULT_LANGUAGE}`} replace /> },
+      ...galleryRoutes,
       {
-        path: 'admin',
+        path: 'admin/*',
         // Loaded only when someone opens the dashboard
-        lazy: async () => ({ Component: (await import('../pages/AdminPage')).AdminPage }),
-        HydrateFallback: () => null,
+        lazy: async () => ({ Component: (await import('../admin/AdminApp')).AdminApp }),
       },
       {
         path: ':lang',
-        element: <LanguageLayout />,
+        element: <SiteLayout />,
         children: [
           { index: true, element: <HomePage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ];

@@ -32,11 +32,11 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P02-01 | Approved tokens are used. | NOT STARTED |  |
-| P02-02 | Sidebar works on desktop, tablet and mobile. | NOT STARTED |  |
-| P02-03 | RTL and LTR work. | NOT STARTED |  |
-| P02-04 | Components pass responsive checks. | NOT STARTED |  |
-| P02-05 | Visual references are preserved. | NOT STARTED |  |
+| P02-01 | Approved tokens are used. | PASSED | Checksum test in `build-tokens.test.mjs` |
+| P02-02 | Sidebar works on desktop, tablet and mobile. | PASSED | `tests/e2e/dashboard.spec.ts` |
+| P02-03 | RTL and LTR work. | PASSED | `website.spec.ts`, `dashboard.spec.ts` |
+| P02-04 | Components pass responsive checks. | PASSED | `responsive.spec.ts`, `components.spec.ts` |
+| P02-05 | Visual references are preserved. | PASSED | [Pictures](evidence/phase-02), sizes and colours from the approved files |
 
 ### Phase 03: SQLite, Drizzle and Turso
 
@@ -175,13 +175,13 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | TPL-06 | §7 | Restore, history, audit | 07 | `modules/templates` | Previous template returns; rows written | switch.e2e | NOT STARTED |  |  |
 | TPL-07 | §7 | No permission, no activation | 07 | `modules/templates` | 403 | permissions.int | NOT STARTED |  |  |
 | TPL-08 | §7 | A, B, C, A without losing content; survives restart | 07 | `modules/templates` | Content checksum equal | switch.e2e | NOT STARTED |  |  |
-| DS-01 | §8 | Central tokens from the approved files | 02 | `packages/design-system` | Generated file matches tokens.json | tokens.unit | NOT STARTED |  |  |
-| DS-02 | §8 | All listed components in RTL and LTR | 02 | `packages/design-system` | Gallery screenshots in both | gallery.visual | NOT STARTED |  |  |
-| RSP-01 | §9 | 11 widths, both languages | 02, 06, 08, 10 | `tests/responsive` | No sideways scroll, clipping or overlap | responsive | NOT STARTED |  |  |
-| RSP-02 | §9 | Mobile menu and reduced motion on the website | 02 | `layouts/public` | Works by keyboard; animation stops when asked | nav.e2e | NOT STARTED |  |  |
-| RSP-03 | §9 | Sidebar: expanded, collapsed, remembered, tooltips | 02 | `layouts/dashboard` | State kept after reload | sidebar.e2e | NOT STARTED |  |  |
-| RSP-04 | §9 | Mobile drawer: backdrop, close, Escape, focus, scroll lock | 02 | `layouts/dashboard` | Every item tested in RTL and LTR | sidebar.e2e | NOT STARTED |  |  |
-| RSP-05 | §9 | Tables, dialogs, filters and uploads usable on phones | 02, 08, 09 | `design-system` | Main tasks completed at 375 px | mobile.e2e | NOT STARTED |  |  |
+| DS-01 | §8 | Central tokens from the approved files | 02 | `packages/design-system` | Generated file matches tokens.json | tokens.unit | PASSED |  |  |
+| DS-02 | §8 | All listed components in RTL and LTR | 02 | `packages/design-system` | Gallery screenshots in both | gallery.visual | PASSED |  |  |
+| RSP-01 | §9 | 11 widths, both languages | 02, 06, 08, 10 | `tests/responsive` | No sideways scroll, clipping or overlap | responsive | IN PROGRESS |  |  |
+| RSP-02 | §9 | Mobile menu and reduced motion on the website | 02 | `layouts/public` | Works by keyboard; animation stops when asked | nav.e2e | PASSED |  |  |
+| RSP-03 | §9 | Sidebar: expanded, collapsed, remembered, tooltips | 02 | `layouts/dashboard` | State kept after reload | sidebar.e2e | PASSED |  |  |
+| RSP-04 | §9 | Mobile drawer: backdrop, close, Escape, focus, scroll lock | 02 | `layouts/dashboard` | Every item tested in RTL and LTR | sidebar.e2e | PASSED |  |  |
+| RSP-05 | §9 | Tables, dialogs, filters and uploads usable on phones | 02, 08, 09 | `design-system` | Main tasks completed at 375 px | mobile.e2e | IN PROGRESS |  |  |
 | SEC-01 | §10 | Sign-in, sign-out, expiry, hashing, rate limit | 04 | `modules/auth` | See SECURITY | auth.int | NOT STARTED |  |  |
 | SEC-02 | §10 | Permission check on every API route | 04 | `modules/auth/permissions` | Test fails for an undeclared route | routes.unit, permissions.int | NOT STARTED |  | M7 |
 | SEC-03 | §10 | Secure cookies across website and API; CSRF protection | 04 | `modules/auth` | Foreign origin refused; nothing in localStorage | csrf.int | NOT STARTED |  |  |
@@ -237,5 +237,5 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | E2E-18 | Test authorized email delivery. | 09 | NOT STARTED |
 | E2E-19 | Create a digital business card. | 09 | NOT STARTED |
 | E2E-20 | Verify its QR code destination. | 09 | NOT STARTED |
-| E2E-21 | Verify mobile dashboard navigation. | 02 | NOT STARTED |
+| E2E-21 | Verify mobile dashboard navigation. | 02 | PASSED |
 | E2E-22 | Verify unauthorized operations are rejected. | 04 | NOT STARTED |
