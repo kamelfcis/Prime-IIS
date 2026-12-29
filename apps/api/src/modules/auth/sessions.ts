@@ -52,6 +52,7 @@ export function createSessions({ db, secureCookie }: { db: Database; secureCooki
           ipHash,
           userAgent: req.get('user-agent')?.slice(0, 200) ?? null,
         }),
+        cancel: () => db.delete(sessions).where(eq(sessions.idHash, hashToken(token))),
         send: (res: Response) => void res.cookie(name, token, { ...cookie, maxAge: LIFETIME_MS }),
       };
     },

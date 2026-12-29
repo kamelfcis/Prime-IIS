@@ -5,7 +5,9 @@ import {
   adminUsers,
   auditLogs,
   connect,
+  errorLine,
   pendingMigrations,
+  roles,
   sessions,
   type Database,
 } from '@prime/database';
@@ -119,8 +121,10 @@ async function main(): Promise<void> {
   const connection = await connect(loadConfig(process.env).database);
   try {
     const pending = await pendingMigrations(connection);
-    if (pending.length)
-      throw new Error('Prepare the database first: pnpm db migrate, pnpm db seed');
+    const ready =
+      !pending.length &&
+      (await connection.db.query.roles.findFirst({ where: eq(roles.id, 'role-owner') }));
+    if (!ready) throw new Error('Prepare the database first: pnpm db migrate, pnpm db seed');
     if (command === 'create') await create(connection.db, email.data, name ?? '');
     else await reset(connection.db, email.data);
   } finally {
@@ -129,6 +133,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+  process.stderr.write(`${errorLine(error)}\n`);
   process.exitCode = 1;
 });

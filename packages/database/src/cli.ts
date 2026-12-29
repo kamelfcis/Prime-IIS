@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { connect, DEFAULT_DATABASE_URL, type Connection, type DatabaseSettings } from './client';
+import { errorLine } from './errors';
 import { pendingMigrations, runMigrations } from './migrate';
 import { seedBase, seedSamples } from './seed';
 import { transferContent } from './transfer';
@@ -101,6 +102,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+  process.stderr.write(`${errorLine(error)}\n`);
   process.exitCode = 1;
 });

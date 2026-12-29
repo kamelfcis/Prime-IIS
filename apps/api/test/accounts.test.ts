@@ -166,6 +166,20 @@ describe('signing in', () => {
   });
 });
 
+it('closes a sign-in when the password was replaced at the same moment', async () => {
+  // Stands for a reset that lands between the check of the password and the new session
+  await connection.client.execute(
+    "create trigger test_reset after insert on sessions begin update admin_users set password_hash = 'new' where id = new.user_id; end",
+  );
+  try {
+    const res = await signIn(browser(), emailOf('owner')).expect(401);
+    expect(res.headers['set-cookie']).toBeUndefined();
+  } finally {
+    await connection.client.execute('drop trigger test_reset');
+  }
+  expect(await connection.db.select().from(sessions)).toHaveLength(0);
+});
+
 describe('attempt limits', () => {
   it('stops after five wrong passwords, even with the right one', async () => {
     const { app } = setup();
@@ -469,6 +483,10 @@ describe('audit log', () => {
     } finally {
       await connection.client.execute('drop trigger test_refuse');
     }
+    // The database error lists every value it was given. The log must not
+    expect(logLines.join('')).toContain('Failed query');
+    expect(logLines.join('')).toContain('full');
+    expect(logLines.join('')).not.toMatch(/argon2|sales@example\.com|Changed/);
     const [sales] = await connection.db
       .select()
       .from(adminUsers)

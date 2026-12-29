@@ -59,6 +59,15 @@ export function authRoutes({ db, hash, sessions, originOf, ipHashOf }: ModuleCon
         sessions.deleteExpired(),
         deleteOldAttempts(db),
       ]);
+      // The password can be replaced while it is being checked. That must close this session too
+      const [current] = await db
+        .select({ passwordHash: adminUsers.passwordHash })
+        .from(adminUsers)
+        .where(eq(adminUsers.id, user.id));
+      if (current?.passwordHash !== user.passwordHash) {
+        await session.cancel();
+        throw new HttpError('invalid_credentials', 'The email or password is wrong');
+      }
       session.send(res);
       return undefined;
     }),

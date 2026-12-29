@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { describeError } from '@prime/database';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
@@ -42,12 +43,15 @@ export function createApp({
       customLogLevel: (_req, res, err) =>
         err || res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info',
       autoLogging: { ignore: (req) => req.url === '/health' || req.url === '/ready' },
+      // Otherwise pino-http writes errors in its own way first, with all the values of a query
+      wrapSerializers: false,
       serializers: {
+        err: describeError,
         // Without the query string, which can hold personal data
-        req: (req: { id: unknown; method: string; url: string }) => ({
+        req: (req: { id: unknown; method: string; originalUrl: string }) => ({
           id: req.id,
           method: req.method,
-          path: req.url.split('?')[0],
+          path: req.originalUrl.split('?')[0],
         }),
         res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
       },

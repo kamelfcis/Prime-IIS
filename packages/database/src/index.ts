@@ -5,6 +5,7 @@ export {
   type Connection,
   type Database,
 } from './client';
+export { describeError, errorLine } from './errors';
 export { pendingMigrations, runMigrations } from './migrate';
 export * from './schema/index';
 export { seedBase, seedSamples } from './seed';

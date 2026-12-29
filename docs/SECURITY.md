@@ -5,6 +5,7 @@
 - No secret goes into the repository, the frontend, the dashboard, documents or chat.
 - Local: `.env`, ignored by Git. CI: GitHub secrets. Server: one protected file.
 - Any password or key that was sent in a chat or email counts as exposed and must be changed.
+- Logs and commands never show the values of a failed database query, because Drizzle would list password hashes and customer data.
 - CI scans every push for secrets, and GitHub push protection should be on.
 
 ## Sign-in
