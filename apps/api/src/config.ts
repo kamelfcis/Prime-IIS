@@ -20,7 +20,7 @@ const schema = z
       .default('info'),
     DATABASE_URL: z
       .string()
-      .regex(/^(file:|libsql:\/\/|https:\/\/)./, 'must start with file: or libsql://')
+      .regex(/^(file:.+|libsql:\/\/[^/?#]+)$/, 'must be file:… or libsql://…, without options')
       .default(DEFAULT_DATABASE_URL),
     DATABASE_AUTH_TOKEN: z.string().optional(),
     WEB_ORIGINS: z

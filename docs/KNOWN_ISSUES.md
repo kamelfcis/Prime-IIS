@@ -14,5 +14,5 @@
 | K-11 | Low | Prices of external services can change | Check again in Phase 11 |
 | K-12 | Medium | The website's shared script is 478 KB (153 KB compressed) before any template | Split and measure in Phase 06 |
 | K-13 | Low | Each horizontal logo SVG is 31 KB (11 KB compressed), partly embedded origin data | Serve through R2 with long caching, Phase 05 |
-| K-14 | Medium | The secret `TURSO_API_TOKEN` opens the whole Turso account | Replace it with a token for the test database only, or delete it after this phase. The Turso job then shows as skipped |
+| K-14 | Medium | The secret `TURSO_API_TOKEN` opens the whole Turso account | Delete the secret, and the token in Turso, after this phase. The Turso job then shows as skipped. Add a new one when the schema changes |
 | K-15 | Low | Two old packages inside the migration generator are marked as deprecated | Development only, not in the product. Goes away with Drizzle 1.0 |

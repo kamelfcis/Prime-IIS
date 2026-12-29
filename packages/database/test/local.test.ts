@@ -6,9 +6,12 @@ import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import {
   connect,
+  contentSections,
+  contentTranslations,
   equipmentBrands,
   inquiries,
   mediaAssets,
+  mediaUsages,
   pendingMigrations,
   quotationItems,
   resolveDatabaseUrl,
@@ -17,6 +20,7 @@ import {
   seedBase,
   seedSamples,
   services,
+  socialLinks,
   adminUsers,
   transferContent,
   type Connection,
@@ -57,6 +61,13 @@ describe('address of the local file', () => {
     }
     expect(before).toMatch(/\/apps\/api\/data\/x\.db$/);
   });
+
+  it.each(['libsql://x.turso.io?tls=0', 'http://x.turso.io', 'https://x.turso.io'])(
+    'refuses the remote address %s',
+    async (url) => {
+      await expect(connect({ url, authToken: 'x' })).rejects.toThrow('must look like');
+    },
+  );
 
   it('leaves a Turso address alone', () => {
     expect(resolveDatabaseUrl('libsql://x.turso.io')).toBe('libsql://x.turso.io');
@@ -152,6 +163,45 @@ describe('transfer', () => {
 
     await transferContent(source, target, { apply: true, overwriteNewer: true });
     expect((await target.db.select().from(services).where(spare))[0]?.nameEn).toBe('New name');
+  });
+
+  it('protects newer texts too', async () => {
+    const { source, target } = await pair('texts');
+    const later = new Date(Date.now() + 60_000);
+    const link = eq(socialLinks.platform, 'linkedin');
+    await source.db.update(socialLinks).set({ url: 'https://example.com/source' }).where(link);
+    await target.db
+      .update(socialLinks)
+      .set({ url: 'https://example.com/target', updatedAt: later })
+      .where(link);
+    await expect(transferContent(source, target, { apply: true })).rejects.toThrow('linkedin');
+  });
+
+  it('moves uses of pictures only together with what uses them', async () => {
+    const { source, target } = await pair('uses');
+    const use = { mediaId: 'media-1', field: 'image' };
+    await source.db.insert(mediaUsages).values([
+      { ...use, entityType: 'services', entityId: 'service-spare-parts' },
+      { ...use, entityType: 'employees', entityId: 'sample-employee' },
+    ]);
+    await transferContent(source, target, { apply: true });
+    const moved = await target.db.select().from(mediaUsages);
+    expect(moved.map((row) => row.entityType)).toEqual(['services']);
+  });
+
+  it('tells similar keys apart', async () => {
+    const { source, target } = await pair('keys');
+    const text = { language: 'en', value: 'x' } as const;
+    for (const { db } of [source, target]) {
+      await db.insert(contentSections).values([
+        { id: 'a', page: 'home', key: 'a', position: 1 },
+        { id: 'a/b', page: 'home', key: 'b', position: 2 },
+      ]);
+    }
+    await source.db.insert(contentTranslations).values({ ...text, sectionId: 'a/b', field: 'c' });
+    await target.db.insert(contentTranslations).values({ ...text, sectionId: 'a', field: 'b/c' });
+    await transferContent(source, target, { apply: true });
+    expect(await target.db.select().from(contentTranslations)).toHaveLength(2);
   });
 
   it('writes nothing when one row fails', async () => {

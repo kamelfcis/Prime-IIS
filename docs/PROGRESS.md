@@ -25,7 +25,7 @@
 
 **Decisions:** D-60 to D-66 in [DECISIONS](DECISIONS.md).
 
-**Tests:** 116 unit, component and API tests, 14 tests on real Turso and 60 browser tests passed. Details in [TEST_REPORT](TEST_REPORT.md).
+**Tests:** 123 unit, component and API tests, 15 tests on real Turso and 60 browser tests passed. Details in [TEST_REPORT](TEST_REPORT.md).
 
 **Responsive check:** no visual change in this phase. The Phase 02 tests passed again.
 

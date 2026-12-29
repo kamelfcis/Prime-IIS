@@ -29,6 +29,7 @@ export const SOCIAL_LINKS: (typeof s.socialLinks.$inferInsert)[] = [
   label,
   url,
   position,
+  ...SEEDED,
 }));
 
 const TEMPLATE_ROWS: (typeof s.websiteTemplateConfigs.$inferInsert)[] = [

@@ -70,6 +70,7 @@ export const socialLinks = sqliteTable(
     label: text('label').notNull(),
     position: integer('position').notNull().default(0),
     isVisible: flag('is_visible').notNull().default(true),
+    updatedAt: updatedAt(),
   },
   (t) => [isFlag('ck_social_visible', t.isVisible)],
 );
@@ -170,6 +171,7 @@ export const contentTranslations = sqliteTable(
     field: text('field').notNull(),
     language: text('language', { enum: LANGUAGES }).notNull(),
     value: text('value').notNull(),
+    updatedAt: updatedAt(),
   },
   (t) => [
     primaryKey({ columns: [t.sectionId, t.field, t.language] }),

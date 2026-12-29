@@ -77,13 +77,13 @@ export function databaseRules(name: string, settings: () => { url: string; authT
       expect(await pendingMigrations(c)).toEqual([]);
     });
 
-    it('has 34 tables and 9 triggers', async () => {
+    it('has 34 tables and 14 triggers', async () => {
       const { rows } = await c.client.execute(
         "select type, count(*) from sqlite_master where name not like 'sqlite_%' and name not like '\\_%' escape '\\' and name not like 'libsql%' and type in ('table', 'trigger') group by type order by type",
       );
       expect(rows.map((row) => [row[0], Number(row[1])])).toEqual([
         ['table', 34],
-        ['trigger', 9],
+        ['trigger', 14],
       ]);
     });
 
@@ -156,7 +156,7 @@ export function databaseRules(name: string, settings: () => { url: string; authT
     it('refuses to delete a role or picture in use', async () => {
       await c.db
         .insert(mediaUsages)
-        .values({ mediaId, entityType: 'service', entityId: 'x', field: 'image' });
+        .values({ mediaId, entityType: 'services', entityId: 'x', field: 'image' });
       expect(await refusal(c.db.delete(mediaAssets))).toMatch(/FOREIGN KEY/i);
       expect(await refusal(c.db.delete(roles).where(eq(roles.id, 'role-owner')))).toMatch(
         /FOREIGN KEY/i,
@@ -259,6 +259,29 @@ export function databaseRules(name: string, settings: () => { url: string; authT
       expect(await refusal(db.update(quotations).set({ status: 'sent' }).where(one))).toBe(
         'accepted',
       );
+
+      // "Replace" deletes the old row without asking the delete triggers
+      const replace = (into: string, values: string) =>
+        refusal(c.client.execute(`insert or replace into ${into} values (${values})`));
+      const quote =
+        'quotations (id, reference, language, customer_company, currency, created_at, updated_at)';
+      expect(await replace(quote, `'${id}', 'T-9', 'ar', 'y', 'EGP', 1, 1`)).toMatch(locked);
+      expect(await replace(quote, `'other', 'T-1', 'ar', 'y', 'EGP', 1, 1`)).toMatch(locked);
+      const [other] = await db
+        .insert(quotations)
+        .values({ reference: 'T-2', language: 'ar', customerCompany: 'x', currency: 'EGP' })
+        .returning();
+      const [kept] = await db.select().from(quotationItems).where(items);
+      const line =
+        'quotation_items (id, quotation_id, position, description, quantity_milli, unit_price_minor, line_total_minor)';
+      expect(await replace(line, `'${kept?.id}', '${other?.id}', 1, 'y', 1, 1, 1`)).toMatch(locked);
+      expect(await db.select().from(quotationItems).where(items)).toHaveLength(1);
+
+      // The PDF is made after issuing, and attached once
+      const pdf = (pdfMediaId: string | null) =>
+        refusal(db.update(quotations).set({ pdfMediaId }).where(one));
+      expect(await pdf(mediaId)).toBe('accepted');
+      expect(await pdf(null)).toMatch(locked);
     });
 
     it('keeps the audit log when the user is deleted, and never rewrites it', async () => {
@@ -272,6 +295,17 @@ export function databaseRules(name: string, settings: () => { url: string; authT
         .insert(sessions)
         .values({ idHash: 'h', userId: id, lastSeenAt: new Date(), expiresAt: new Date() });
       await db.insert(auditLogs).values({ actorId: id, action: 'login', summary: 'x' });
+      // While the user exists, nobody can hide or change who did it
+      expect(await refusal(db.update(auditLogs).set({ actorId: null }))).toMatch(/append-only/);
+      expect(await refusal(db.update(auditLogs).set({ actorId: userId }))).toMatch(/append-only/);
+      const [entry] = await db.select().from(auditLogs);
+      expect(
+        await refusal(
+          c.client.execute(
+            `insert or replace into audit_logs (id, action, summary, created_at) values ('${entry?.id}', 'x', 'x', 1)`,
+          ),
+        ),
+      ).toMatch(/append-only/);
       await db.delete(adminUsers).where(eq(adminUsers.id, id));
       expect(await db.select().from(sessions)).toEqual([]);
       expect((await db.select().from(auditLogs))[0]).toMatchObject({

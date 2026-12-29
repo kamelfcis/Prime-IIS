@@ -51,6 +51,7 @@ export const mediaUsages = sqliteTable(
   'media_usages',
   {
     mediaId: mediaRef('media_id').notNull(),
+    /** The name of the table that uses it, such as "services". */
     entityType: text('entity_type').notNull(),
     entityId: text('entity_id').notNull(),
     field: text('field').notNull(),

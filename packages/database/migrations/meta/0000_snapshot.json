@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "9dee4457-4ae3-4623-9aa7-8125dc9898e6",
+  "id": "6d646c70-bae5-464f-8bfe-d4281a802fec",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "equipment_brands": {
@@ -3060,6 +3060,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -3286,6 +3293,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {

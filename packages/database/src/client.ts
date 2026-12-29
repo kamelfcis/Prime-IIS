@@ -37,6 +37,10 @@ export function resolveDatabaseUrl(url: string): string {
 
 export async function connect({ url, authToken }: DatabaseSettings): Promise<Connection> {
   const isLocal = url.startsWith('file:');
+  // An option in the address could switch encryption off and send the token in the open
+  if (!isLocal && !/^libsql:\/\/[^/?#]+$/.test(url)) {
+    throw new Error('A remote database address must look like libsql://name.turso.io');
+  }
   const client = createClient({
     url: resolveDatabaseUrl(url),
     ...(authToken ? { authToken } : {}),

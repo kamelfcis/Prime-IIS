@@ -1,5 +1,5 @@
 import { PERMISSION_KEYS, PERMISSIONS, ROLES, type RoleKey } from '@prime/shared';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { Connection } from './client';
 import * as s from './schema/index';
 import { BRANDS, CATEGORIES, COMPANY, SERVICES, SOCIAL_LINKS, TEMPLATES } from './seed-content';
@@ -102,10 +102,12 @@ export async function seedSamples({ db, isLocal }: Connection): Promise<void> {
       .insert(s.businessCards)
       .values({ id: 'sample-card', employeeId: 'sample-employee', slug: 'sample-employee' })
       .onConflictDoNothing();
-    // The parent first: items of an existing quotation must not be added again
-    const added = await tx
-      .insert(s.quotations)
-      .values({
+    // Leave an existing one alone: it may have been issued since
+    const existing = await tx.query.quotations.findFirst({
+      where: eq(s.quotations.id, 'sample-quotation'),
+    });
+    if (!existing) {
+      await tx.insert(s.quotations).values({
         id: 'sample-quotation',
         reference: 'SAMPLE-Q-1',
         inquiryId: 'sample-inquiry-2',
@@ -116,10 +118,7 @@ export async function seedSamples({ db, isLocal }: Connection): Promise<void> {
         subtotalMinor: 400_000,
         taxMinor: 56_000,
         totalMinor: 456_000,
-      })
-      .onConflictDoNothing()
-      .returning();
-    if (added.length) {
+      });
       await tx.insert(s.quotationItems).values({
         id: 'sample-item',
         quotationId: 'sample-quotation',

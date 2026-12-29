@@ -485,6 +485,7 @@ CREATE TABLE `content_translations` (
 	`field` text NOT NULL,
 	`language` text NOT NULL,
 	`value` text NOT NULL,
+	`updated_at` integer NOT NULL,
 	PRIMARY KEY(`section_id`, `field`, `language`),
 	FOREIGN KEY (`section_id`) REFERENCES `content_sections`(`id`) ON UPDATE no action ON DELETE cascade,
 	CONSTRAINT "ck_translation_language" CHECK("content_translations"."language" in ('ar', 'en'))
@@ -522,6 +523,7 @@ CREATE TABLE `social_links` (
 	`label` text NOT NULL,
 	`position` integer DEFAULT 0 NOT NULL,
 	`is_visible` integer DEFAULT true NOT NULL,
+	`updated_at` integer NOT NULL,
 	CONSTRAINT "ck_social_visible" CHECK("social_links"."is_visible" in (0, 1))
 );
 --> statement-breakpoint

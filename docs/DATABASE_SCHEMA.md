@@ -1,6 +1,6 @@
 # Database
 
-The schema is in `packages/database/src/schema`, and the SQL that creates it in `packages/database/migrations`. It has 34 tables and 9 triggers. The same rules are tested on a local file and on a real Turso database ([results](TEST_REPORT.md)).
+The schema is in `packages/database/src/schema`, and the SQL that creates it in `packages/database/migrations`. It has 34 tables and 14 triggers. The same rules are tested on a local file and on a real Turso database ([results](TEST_REPORT.md)).
 
 ## Commands
 
@@ -40,7 +40,7 @@ Every entity in section 5 of the specification has a table.
 - **Rounding:** each line is rounded half up, then discount and tax are each calculated once from the total. The client's accountant must confirm this (M5).
 - **Languages:** fixed fields have `_en` and `_ar` columns, so a missing translation is easy to see. Free website text uses `content_translations`.
 - **Publishing:** editing changes drafts. Publishing saves the whole public content as one `published_snapshots` row. The website reads only that.
-- **Deletion:** catalogue, media and employees are soft-deleted. A deleted service frees its address for a new one. Issued quotations cannot be deleted or reopened.
+- **Deletion:** catalogue, media and employees are soft-deleted. A deleted service frees its address for a new one. Issued quotations cannot be deleted, replaced or reopened.
 - **Issued quotations** are locked by triggers. The full document is stored as a snapshot, with its PDF. A change means a new revision linked to the old one.
 - **Numbers** come from `document_sequences` inside the issuing transaction, so two people cannot get the same one.
 - **Audit log** entries cannot be changed or deleted through the application. Someone with direct database access can still remove the triggers.
@@ -61,9 +61,10 @@ The API also refuses a database that does not enforce foreign keys. Turso does e
 
 The two databases never synchronise. `pnpm db transfer` moves approved content:
 
-1. Put the target in `TARGET_DATABASE_URL` and `TARGET_DATABASE_AUTH_TOKEN`.
-2. Run it without options and read the report.
-3. Run it with `--apply`. All changes happen together or not at all.
+1. Prepare a new target first: run `pnpm db migrate` with `DATABASE_URL` and `DATABASE_AUTH_TOKEN` set to the target. Then set them back to the source.
+2. Put the target in `TARGET_DATABASE_URL` and `TARGET_DATABASE_AUTH_TOKEN`.
+3. Run it without options and read the report.
+4. Run it with `--apply`. All changes happen together or not at all.
 
 It adds and updates, and never deletes. If someone edited a row in the target later than in the source, it stops, unless you add `--overwrite-newer`. Users, sessions, customers, quotations, employees and logs never move. Picture files move separately in Phase 05.
 

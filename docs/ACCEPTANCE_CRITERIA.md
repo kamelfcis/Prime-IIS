@@ -46,7 +46,7 @@ Taken from section 16 of the specification.
 | P03-02 | Migrations pass. | PASSED | Local and Turso |
 | P03-03 | CRUD persistence works. | PASSED | `rules.ts`, local and Turso |
 | P03-04 | Referential integrity is enforced. | PASSED | `rules.ts`, local and Turso |
-| P03-05 | Turso connectivity is verified when credentials are available. | PASSED | Turso workflow on pull request 3, 14 tests |
+| P03-05 | Turso connectivity is verified when credentials are available. | PASSED | Turso workflow on pull request 3, 15 tests |
 | P03-06 | No secrets are committed. | PASSED | `pnpm secrets` in CI |
 
 ### Phase 04: Authentication and Security

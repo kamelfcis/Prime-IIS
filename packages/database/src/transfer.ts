@@ -1,6 +1,6 @@
-import { and, eq, getTableColumns, getTableName, type SQL } from 'drizzle-orm';
+import { and, eq, getTableColumns, getTableName } from 'drizzle-orm';
 import { getTableConfig, type SQLiteColumn, type SQLiteTable } from 'drizzle-orm/sqlite-core';
-import type { Connection } from './client';
+import type { Connection, Database } from './client';
 import { pendingMigrations } from './migrate';
 import * as s from './schema/index';
 
@@ -22,8 +22,11 @@ const TABLES: SQLiteTable[] = [
   s.products,
   s.mediaUsages,
 ];
+/** Keeps one statement below the database's limit on values. */
+const ROWS_PER_INSERT = 40;
 
 type Row = Record<string, unknown>;
+type Reader = Pick<Database, 'select'>;
 export type TransferLine = {
   table: string;
   added: number;
@@ -32,6 +35,7 @@ export type TransferLine = {
   /** Rows that someone edited in the target after the source was edited. */
   newerInTarget: string[];
 };
+type Plan = { line: TransferLine; table: SQLiteTable; inserts: Row[]; updates: Row[] };
 
 function primaryKeys(table: SQLiteTable): [property: string, column: SQLiteColumn][] {
   const composite = getTableConfig(table).primaryKeys[0]?.columns ?? [];
@@ -44,9 +48,64 @@ function primaryKeys(table: SQLiteTable): [property: string, column: SQLiteColum
 const contentOf = (row: Row) =>
   JSON.stringify({ ...row, uploadedBy: null, createdAt: null, updatedAt: null });
 
+async function readSource(reader: Reader): Promise<Map<SQLiteTable, Row[]>> {
+  const source = new Map<SQLiteTable, Row[]>();
+  const owners = new Set<string>();
+  for (const table of TABLES) {
+    let rows = (await reader.select().from(table)) as Row[];
+    if (table === s.mediaUsages) {
+      // Uses by employees or quotations stay behind, like their owners
+      rows = rows.filter((row) => owners.has(`${row.entityType} ${row.entityId}`));
+    }
+    const [first] = primaryKeys(table);
+    for (const row of rows) owners.add(`${getTableName(table)} ${row[first?.[0] ?? 'id']}`);
+    // Accounts do not move, so the uploader is unknown in the target
+    source.set(
+      table,
+      rows.map((row) => ('uploadedBy' in row ? { ...row, uploadedBy: null } : row)),
+    );
+  }
+  return source;
+}
+
+async function compare(source: Map<SQLiteTable, Row[]>, target: Reader): Promise<Plan[]> {
+  const plans: Plan[] = [];
+  for (const [table, rows] of source) {
+    const keys = primaryKeys(table);
+    const keyOf = (row: Row) => JSON.stringify(keys.map(([property]) => row[property]));
+    const existing = new Map(
+      ((await target.select().from(table)) as Row[]).map((row) => [keyOf(row), row]),
+    );
+    const plan: Plan = {
+      table,
+      inserts: [],
+      updates: [],
+      line: { table: getTableName(table), added: 0, changed: 0, same: 0, newerInTarget: [] },
+    };
+    for (const row of rows) {
+      const current = existing.get(keyOf(row));
+      if (!current) {
+        plan.line.added += 1;
+        plan.inserts.push(row);
+      } else if (contentOf(current) === contentOf(row)) {
+        plan.line.same += 1;
+      } else {
+        plan.line.changed += 1;
+        plan.updates.push(row);
+        if (Number(current.updatedAt) > Number(row.updatedAt)) {
+          plan.line.newerInTarget.push(keys.map(([property]) => String(row[property])).join(' '));
+        }
+      }
+    }
+    plans.push(plan);
+  }
+  return plans;
+}
+
 /**
  * Copies approved content from one database to another. It adds and updates, and never deletes.
- * Without apply it only reports. All changes happen in one transaction.
+ * Without apply it only reports. With apply, comparing and writing happen in one transaction,
+ * so nobody can edit the target in between.
  */
 export async function transferContent(
   source: Connection,
@@ -55,62 +114,33 @@ export async function transferContent(
 ): Promise<TransferLine[]> {
   for (const [name, connection] of Object.entries({ source, target })) {
     const pending = await pendingMigrations(connection);
-    if (pending.length)
+    if (pending.length) {
       throw new Error(`The ${name} database needs migrations: ${pending.join(', ')}`);
+    }
   }
+  const rows = await readSource(source.db);
+  if (!apply) return (await compare(rows, target.db)).map((plan) => plan.line);
 
-  const report: TransferLine[] = [];
-  const writes: { table: SQLiteTable; row: Row; where?: SQL | undefined }[] = [];
-
-  for (const table of TABLES) {
-    const keys = primaryKeys(table);
-    const keyOf = (row: Row) => keys.map(([property]) => String(row[property])).join('/');
-    const existing = new Map(
-      ((await target.db.select().from(table)) as Row[]).map((row) => [keyOf(row), row]),
+  return target.db.transaction(async (tx) => {
+    const plans = await compare(rows, tx);
+    const newer = plans.flatMap(({ line }) =>
+      line.newerInTarget.map((key) => `${line.table} ${key}`),
     );
-    const line: TransferLine = {
-      table: getTableName(table),
-      added: 0,
-      changed: 0,
-      same: 0,
-      newerInTarget: [],
-    };
-    for (const original of (await source.db.select().from(table)) as Row[]) {
-      // Accounts do not move, so the uploader is unknown in the target
-      const row = 'uploadedBy' in original ? { ...original, uploadedBy: null } : original;
-      const current = existing.get(keyOf(row));
-      if (!current) {
-        line.added += 1;
-        writes.push({ table, row });
-        continue;
-      }
-      if (contentOf(current) === contentOf(row)) {
-        line.same += 1;
-        continue;
-      }
-      line.changed += 1;
-      if (Number(current.updatedAt ?? 0) > Number(row.updatedAt ?? 0)) {
-        line.newerInTarget.push(keyOf(row));
-      }
-      writes.push({
-        table,
-        row,
-        where: and(...keys.map(([property, column]) => eq(column, row[property]))),
-      });
+    if (newer.length && !overwriteNewer) {
+      throw new Error(`Newer in the target, so nothing was written: ${newer.join(', ')}`);
     }
-    report.push(line);
-  }
-
-  if (!apply) return report;
-  const newer = report.flatMap((line) => line.newerInTarget.map((key) => `${line.table} ${key}`));
-  if (newer.length && !overwriteNewer) {
-    throw new Error(`Newer in the target, so nothing was written: ${newer.join(', ')}`);
-  }
-  await target.db.transaction(async (tx) => {
-    for (const { table, row, where } of writes) {
-      if (where) await tx.update(table).set(row).where(where);
-      else await tx.insert(table).values(row);
+    for (const { table, inserts, updates } of plans) {
+      for (let at = 0; at < inserts.length; at += ROWS_PER_INSERT) {
+        await tx.insert(table).values(inserts.slice(at, at + ROWS_PER_INSERT));
+      }
+      const keys = primaryKeys(table);
+      for (const row of updates) {
+        await tx
+          .update(table)
+          .set(row)
+          .where(and(...keys.map(([property, column]) => eq(column, row[property]))));
+      }
     }
+    return plans.map((plan) => plan.line);
   });
-  return report;
 }
