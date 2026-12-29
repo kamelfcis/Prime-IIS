@@ -62,13 +62,13 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P05-01 | Real R2 upload works when credentials are available. | NOT STARTED |  |
-| P05-02 | Database media references are correct. | NOT STARTED |  |
-| P05-03 | Public images load correctly. | NOT STARTED |  |
-| P05-04 | Private documents remain protected. | NOT STARTED |  |
-| P05-05 | Media replacement works. | NOT STARTED |  |
-| P05-06 | Unsafe deletion is prevented. | NOT STARTED |  |
-| P05-07 | Original files remain unchanged. | NOT STARTED |  |
+| P05-01 | Real R2 upload works when credentials are available. | BLOCKED | Buckets exist. `r2.cloud.ts` and its workflow wait for the R2 key (K-19) |
+| P05-02 | Database media references are correct. | PASSED | `media.test.ts` |
+| P05-03 | Public images load correctly. | BLOCKED | PASSED with local storage: `media.test.ts`, `media.spec.ts`. The real address needs the R2 key and a public address (K-19) |
+| P05-04 | Private documents remain protected. | BLOCKED | PASSED with local storage: `media.test.ts`. The private bucket has no public address. The real check needs the R2 key (K-19) |
+| P05-05 | Media replacement works. | PASSED | `media.test.ts`, `media.spec.ts` |
+| P05-06 | Unsafe deletion is prevented. | PASSED | `media.test.ts`, `media.test.tsx` |
+| P05-07 | Original files remain unchanged. | PASSED | Checksums of all 66 originals before and after; `media.test.ts` |
 
 ### Phase 06: Website Templates A, B and C
 
@@ -159,14 +159,14 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | DB-03 | §5 | Turso in production through environment variables | 03 | `packages/database/client` | Same tests pass on a Turso test database | cloud.turso | PASSED |  | Turso test database |
 | DB-04 | §5 | Exact money storage | 03, 09 | `packages/shared/money` | No floating point in totals | money.unit | IN PROGRESS |  | D-13 |
 | DB-05 | §5 | Documented import of approved local data | 03 | `scripts/transfer` | Trial run and real run on a test database | transfer.int | PASSED |  |  |
-| R2-01 | §6 | Pictures in R2, never Base64 or application folder | 05 | `modules/media` | No binary data in the database | media.int, cloud.r2 | NOT STARTED |  | R2 key |
-| R2-02 | §6 | Upload one or many, drag and drop, progress, preview | 05 | `features/dashboard/media` | Works by mouse, keyboard and phone | media.e2e | NOT STARTED |  |  |
-| R2-03 | §6 | Search, filter, picker, copy address, alt text | 05 | `features/dashboard/media` | Each works in both languages | media.e2e | NOT STARTED |  |  |
-| R2-04 | §6 | Check type, content and size | 05 | `modules/media/validate` | Renamed and damaged files are refused | validate.unit | NOT STARTED |  |  |
-| R2-05 | §6 | Picture sizes and thumbnails | 05 | `modules/media/process` | Never enlarged; location data removed | process.unit | NOT STARTED |  |  |
-| R2-06 | §6 | Used pictures cannot be deleted; replacement updates every use | 05 | `modules/media/usage` | 409 with a list of uses | usage.int | NOT STARTED |  |  |
-| R2-07 | §6 | Private files need permission or an expiring link | 05 | `modules/documents` | Direct address refused; expired link refused | private.int, cloud.r2 | NOT STARTED |  | R2 key |
-| R2-08 | §6 | Repeatable migration of approved files with a report | 05 | `scripts/migrate-assets` | Second run uploads nothing | migrate.int | NOT STARTED |  |  |
+| R2-01 | §6 | Pictures in R2, never Base64 or application folder | 05 | `modules/media` | No binary data in the database | `media.test.ts`, `r2.test.ts`, `r2.cloud.ts` | BLOCKED |  | R2 key |
+| R2-02 | §6 | Upload one or many, drag and drop, progress, preview | 05 | `admin/media` | Works by mouse, keyboard and phone | `media.spec.ts`, `media.test.tsx` | PASSED |  |  |
+| R2-03 | §6 | Search, filter, picker, copy address, alt text | 05 | `admin/media` | Each works in both languages | `media.spec.ts`, `media.test.tsx` | PASSED |  |  |
+| R2-04 | §6 | Check type, content and size | 05 | `modules/media/pictures` | Renamed and damaged files are refused | `pictures.test.ts`, `media.test.ts` | PASSED |  |  |
+| R2-05 | §6 | Picture sizes and thumbnails | 05 | `modules/media/pictures` | Never enlarged; location data removed | `pictures.test.ts` | PASSED |  |  |
+| R2-06 | §6 | Used pictures cannot be deleted; replacement updates every use | 05 | `modules/media/uses` | 409 with a list of uses | `media.test.ts` | PASSED |  |  |
+| R2-07 | §6 | Private files need permission or an expiring link | 05 | `modules/media/routes` | Direct address refused; expired link refused | `media.test.ts`, `r2.cloud.ts` | BLOCKED |  | R2 key |
+| R2-08 | §6 | Repeatable migration of approved files with a report | 05 | `src/import-assets` | Second run uploads nothing | `media.test.ts` | PASSED |  |  |
 | TPL-01 | §7 | All three templates in one application on the same content | 06 | `templates/a, b, c` | Same facts in all three | templates.unit, visual | NOT STARTED |  |  |
 | TPL-02 | §7 | Central registry with safe fallback | 06 | `templates/registry` | Unknown id shows A and logs an error | registry.unit | NOT STARTED |  |  |
 | TPL-03 | §7 | Existing addresses stay valid; SEO data stays correct | 07 | `modules/publishing` | Address list and metadata equal before and after | switch.e2e | NOT STARTED |  |  |

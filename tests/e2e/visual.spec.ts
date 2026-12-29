@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GALLERY, open, openAdmin, openLogin } from './helpers';
+import { GALLERY, open, openAdmin, openLogin, openPictures } from './helpers';
 
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
@@ -34,6 +34,17 @@ for (const language of ['ar', 'en'] as const) {
       await page.setViewportSize(size);
       await openLogin(page, language);
       await expect(page).toHaveScreenshot(`login-${language}-${size.width}.png`);
+    }
+  });
+
+  test(`pictures, ${language}`, async ({ page }) => {
+    for (const size of [DESKTOP, PHONE]) {
+      await page.setViewportSize(size);
+      await openPictures(page, language);
+      await expect(page).toHaveScreenshot(`pictures-${language}-${size.width}.png`);
+      await page.getByRole('button', { name: /motor\.jpg/ }).click();
+      await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
+      await expect(page).toHaveScreenshot(`picture-details-${language}-${size.width}.png`);
     }
   });
 

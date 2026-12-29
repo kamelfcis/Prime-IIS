@@ -78,6 +78,11 @@ export const AUDIT_ACTIONS = [
   'user.created',
   'user.updated',
   'user.password_reset',
+  'media.uploaded',
+  'media.updated',
+  'media.replaced',
+  'media.deleted',
+  'document.opened',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

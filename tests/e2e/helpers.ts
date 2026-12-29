@@ -139,3 +139,59 @@ export async function expectAtEdge(
     })
     .toBe(0);
 }
+
+const CORS = {
+  'Access-Control-Allow-Origin': 'http://localhost:5173',
+  'Access-Control-Allow-Credentials': 'true',
+};
+const drawing = (background: string, shape: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="600" height="400" fill="${background}"/><circle cx="300" cy="200" r="120" fill="${shape}"/></svg>`,
+  )}`;
+
+/** The picture library with invented pictures, because the real list changes during the tests. */
+export async function openPictures(
+  page: Page,
+  language: 'ar' | 'en',
+  details = false,
+): Promise<void> {
+  const item = (id: string, filename: string, url: string, isLogo = false) => ({
+    id,
+    filename,
+    url,
+    thumbnailUrl: url,
+    sources: isLogo ? [] : [{ width: 480, url }],
+    folder: isLogo ? 'branding' : 'services',
+    mimeType: 'image/webp',
+    sizeBytes: 148_000,
+    width: isLogo ? null : 1600,
+    height: isLogo ? null : 1000,
+    altAr: 'محرك كهربائي',
+    altEn: 'Electric motor',
+    createdAt: '2026-12-30T00:00:00.000Z',
+  });
+  const items = [
+    item('1', 'motor.jpg', drawing('#0a1828', '#f97316')),
+    item('2', 'لوحة التحكم الرئيسية في المصنع بعد التركيب.png', drawing('#ecf0f3', '#1d354f')),
+    item('3', 'logo.svg', drawing('none', '#ffffff'), true),
+  ];
+  await page.route(/\/v1\/media\?/, (route) =>
+    route.fulfill({ headers: CORS, json: { items, total: 60, page: 1, pageSize: 24 } }),
+  );
+  const uses = [
+    {
+      table: 'services',
+      id: 's1',
+      nameAr: 'توريد قطع الغيار والمعدات',
+      nameEn: 'Spare parts and equipment supply',
+    },
+  ];
+  await page.route('**/v1/media/1', (route) =>
+    route.fulfill({ headers: CORS, json: { ...items[0], uses } }),
+  );
+  await openAdmin(page, '/media', language);
+  await expect(page.getByRole('button', { name: /motor\.jpg/ })).toBeVisible();
+  if (!details) return;
+  await page.getByRole('button', { name: /motor\.jpg/ }).click();
+  await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
+}

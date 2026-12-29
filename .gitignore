@@ -17,3 +17,4 @@ test-results/
 .DS_Store
 Thumbs.db
 tests/e2e/.auth/
+apps/api/data/

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { mediaUseSchema } from './media';
 
 export const ERROR_CODES = [
   'bad_request',
@@ -25,6 +26,8 @@ export const apiErrorSchema = z.object({
     /** Field path to message, for forms. */
     fields: z.record(z.string(), z.string()).optional(),
     retryAfterSeconds: z.number().optional(),
+    /** Where a picture is used, when that is the reason. */
+    uses: z.array(mediaUseSchema).optional(),
     requestId: z.string(),
   }),
 });

@@ -1,6 +1,6 @@
 # API
 
-All addresses start with `/v1`, and all bodies are JSON. The exact shapes are the Zod schemas in `packages/shared/src/accounts.ts`; the API and the dashboard use the same ones.
+All addresses start with `/v1`, and bodies are JSON, except uploads: they send the file itself with its own type, such as `image/jpeg`. The exact shapes are the Zod schemas in `packages/shared/src/accounts.ts` and `media.ts`; the API and the dashboard use the same ones.
 
 ## Every request
 
@@ -14,7 +14,9 @@ All addresses start with `/v1`, and all bodies are JSON. The exact shapes are th
 { "error": { "code": "validation_failed", "message": "…", "fields": { "email": "taken" }, "requestId": "…" } }
 ```
 
-`fields` holds a reason code per field, not a text for users. `retryAfterSeconds` comes with `too_many_attempts`.
+`fields` holds a reason code per field, not a text for users. `retryAfterSeconds` comes with `too_many_attempts`, and `uses` with a refused deletion. For files, `fields.file` is `empty`, `type`, `damaged`, `too_many_pixels` or `duplicate`.
+
+The name of an uploaded file travels in the header `X-File-Name`, percent-encoded.
 
 | Code | Status | Meaning |
 |---|---|---|
@@ -26,7 +28,7 @@ All addresses start with `/v1`, and all bodies are JSON. The exact shapes are th
 | `origin_not_allowed` | 403 | Another website, or the header is missing |
 | `not_found` | 404 | |
 | `conflict` | 409 | Not possible in the current state |
-| `payload_too_large` | 413 | More than 100 KB |
+| `payload_too_large` | 413 | More than 100 KB, or 15 MB for a picture |
 | `validation_failed` | 422 | Some fields are wrong |
 | `too_many_attempts` | 429 | Wait and try again |
 | `internal_error` | 500 | Details are only in the log |
@@ -46,6 +48,13 @@ All addresses start with `/v1`, and all bodies are JSON. The exact shapes are th
 | `POST /users` | `users.manage` | `name`, `email`, `role`. Answers with the temporary password, once |
 | `PATCH /users/:id` | `users.manage` | `name`, `role`, `status` |
 | `POST /users/:id/password` | `users.manage` | New temporary password. Ends that user's sessions |
+| `GET /media` | `media.manage` | Pictures, newest first. `page`, `pageSize` (100 at most), `q`, `folder` |
+| `POST /media?folder=` | `media.manage` | The body is the file. 201, or 200 with `reused: true` if the same picture exists |
+| `GET /media/:id` | `media.manage` | One picture and where it is used |
+| `PATCH /media/:id` | `media.manage` | `altAr`, `altEn` |
+| `PUT /media/:id/file` | `media.manage` | The body is the new file. The id stays |
+| `DELETE /media/:id` | `media.manage` | 409 with `uses` if it is in use |
+| `POST /documents/:id/link` | Depends on the document | A download link for a private file, valid for 5 minutes |
 | `GET /audit` | `audit.read` | Newest first. `limit` (100 at most), `action`, and `before` with the `next` value of the last answer |
 
-Outside `/v1`: `GET /health` (the process runs) and `GET /ready` (the database answers).
+Outside `/v1`: `GET /health` (the process runs) and `GET /ready` (the database and the storage answer).

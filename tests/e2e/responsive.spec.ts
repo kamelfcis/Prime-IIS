@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { GALLERY, layoutFaults, open, openAdmin, openLogin, WIDTHS } from './helpers';
+import { GALLERY, layoutFaults, open, openAdmin, openLogin, openPictures, WIDTHS } from './helpers';
 
 const PAGES: Record<string, (page: Page, language: 'ar' | 'en') => Promise<void>> = {
   homepage: (page, language) => open(page, `/${language}`),
@@ -9,6 +9,8 @@ const PAGES: Record<string, (page: Page, language: 'ar' | 'en') => Promise<void>
   'dashboard screen': (page, language) => openAdmin(page, '/quotations', language),
   'collapsed sidebar': (page, language) => openAdmin(page, '/services', language, 'collapsed'),
   'sign-in': (page, language) => openLogin(page, language),
+  pictures: (page, language) => openPictures(page, language),
+  'picture details': (page, language) => openPictures(page, language, true),
   users: (page, language) => openAdmin(page, '/users', language),
   'audit log': (page, language) => openAdmin(page, '/audit', language),
   account: (page, language) => openAdmin(page, '/account', language),

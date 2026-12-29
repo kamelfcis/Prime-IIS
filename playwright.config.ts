@@ -5,6 +5,7 @@ const WEB = 'http://localhost:5173';
 const GALLERY = 'http://localhost:5174';
 const API = 'http://127.0.0.1:4000';
 const DATABASE = 'apps/api/data/e2e.db';
+const STORAGE = 'apps/api/data/e2e-storage';
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 
 // "pnpm test:e2e" builds first, then runs this against the built files.
@@ -29,13 +30,20 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `node tests/e2e/prepare.mjs ${DATABASE} ${OWNER.email} "${OWNER.password}" && pnpm start:api`,
+      command: `node tests/e2e/prepare.mjs ${DATABASE} ${STORAGE} ${OWNER.email} "${OWNER.password}" && pnpm start:api`,
       url: `${API}/health`,
       env: {
         NODE_ENV: 'test',
         HOST: '127.0.0.1',
         PORT: '4000',
         WEB_ORIGINS: WEB,
+        // Never the real buckets, even if .env has a key
+        ...Object.fromEntries(
+          ['ACCOUNT_ID', 'ACCESS_KEY_ID', 'SECRET_ACCESS_KEY', 'PUBLIC_BUCKET', 'PRIVATE_BUCKET']
+            .concat('PUBLIC_BASE_URL')
+            .map((name) => [`R2_${name}`, '']),
+        ),
+        STORAGE_DIR: `./${STORAGE}`,
         DATABASE_URL: `file:./${DATABASE}`,
       },
       reuseExistingServer: !process.env.CI,

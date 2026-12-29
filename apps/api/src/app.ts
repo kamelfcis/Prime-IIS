@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describeError } from '@prime/database';
 import cors from 'cors';
-import express, { type Express } from 'express';
+import express, { type Express, type Router } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
@@ -18,6 +18,8 @@ export type AppDependencies = {
   /** Everything under /v1. Each route states who may use it. */
   routes?: readonly Route[];
   findUser?: FindUser;
+  /** Serves local files during development. */
+  files?: Router;
 };
 
 export function createApp({
@@ -26,6 +28,7 @@ export function createApp({
   readinessChecks = {},
   routes = [],
   findUser = async () => null,
+  files,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -70,6 +73,7 @@ export function createApp({
   app.use(express.json({ limit: '100kb' }));
 
   app.use(healthRoutes(readinessChecks));
+  if (files) app.use(files);
   app.use('/v1', createRouter(routes, findUser));
   app.use(notFound);
   app.use(errorHandler);

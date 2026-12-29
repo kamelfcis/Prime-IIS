@@ -1,4 +1,4 @@
-import { apiErrorSchema, CLIENT_HEADER, type ErrorCode } from '@prime/shared';
+import { apiErrorSchema, CLIENT_HEADER, FILE_NAME_HEADER, type ErrorCode } from '@prime/shared';
 import { z } from 'zod';
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
@@ -40,14 +40,22 @@ export async function api<T>(
     if (init.signal?.aborted) throw cause;
     throw new ApiError('unreachable', 'The API cannot be reached');
   }
+  return readAnswer(response, text, schema);
+}
+
+function readAnswer<T>(
+  { ok, status }: { ok: boolean; status: number },
+  text: string,
+  schema: z.ZodType<T>,
+): T {
   const body = parseJson(text);
-  if (!response.ok) {
+  if (!ok) {
     const known = apiErrorSchema.safeParse(body);
     if (known.success) {
       const { code, message, requestId, fields, retryAfterSeconds } = known.data.error;
       throw new ApiError(code, message, requestId, fields, retryAfterSeconds);
     }
-    throw new ApiError('unexpected_answer', `The API answered with status ${response.status}`);
+    throw new ApiError('unexpected_answer', `The API answered with status ${status}`);
   }
   const result = schema.safeParse(body);
   if (!result.success) {
@@ -70,5 +78,38 @@ export function send<T>(
     method,
     headers: { 'Content-Type': 'application/json', [CLIENT_HEADER]: 'web' },
     body: JSON.stringify(body),
+  });
+}
+
+/** Sends one file. Uses XMLHttpRequest, because fetch cannot report the progress of an upload. */
+export function sendFile<T>(
+  method: 'POST' | 'PUT',
+  path: string,
+  schema: z.ZodType<T>,
+  file: File,
+  onProgress: (part: number) => void = () => {},
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open(method, `${BASE_URL}${path}`);
+    request.withCredentials = true;
+    request.setRequestHeader(CLIENT_HEADER, 'web');
+    request.setRequestHeader(FILE_NAME_HEADER, encodeURIComponent(file.name));
+    request.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    request.upload.onprogress = ({ lengthComputable, loaded, total }) => {
+      if (lengthComputable) onProgress(loaded / total);
+    };
+    request.onerror = () => reject(new ApiError('unreachable', 'The API cannot be reached'));
+    request.onload = () => {
+      const { status } = request;
+      try {
+        resolve(
+          readAnswer({ ok: status >= 200 && status < 300, status }, request.responseText, schema),
+        );
+      } catch (error) {
+        reject(error);
+      }
+    };
+    request.send(file);
   });
 }

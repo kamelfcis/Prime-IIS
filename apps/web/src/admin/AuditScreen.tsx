@@ -50,6 +50,11 @@ const ar = {
     'user.created': 'إضافة مستخدم',
     'user.updated': 'تعديل مستخدم',
     'user.password_reset': 'كلمة مرور مؤقتة',
+    'media.uploaded': 'رفع صورة',
+    'media.updated': 'تعديل وصف صورة',
+    'media.replaced': 'استبدال صورة',
+    'media.deleted': 'مسح صورة',
+    'document.opened': 'فتح مستند خاص',
   } as Record<AuditAction, string>,
 };
 const TEXT: Texts<typeof ar> = {
@@ -79,6 +84,11 @@ const TEXT: Texts<typeof ar> = {
       'user.created': 'User added',
       'user.updated': 'User changed',
       'user.password_reset': 'Temporary password',
+      'media.uploaded': 'Picture uploaded',
+      'media.updated': 'Picture description changed',
+      'media.replaced': 'Picture replaced',
+      'media.deleted': 'Picture deleted',
+      'document.opened': 'Private document opened',
     },
   },
 };

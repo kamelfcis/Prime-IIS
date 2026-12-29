@@ -49,6 +49,7 @@ beforeEach(() => {
       return Response.json(me);
     },
     'GET /v1/users': () => Response.json({ users: [{ ...SALES_USER, ...OWNER }, SALES_USER] }),
+    'GET /v1/media': () => Response.json({ items: [], total: 0, page: 1, pageSize: 24 }),
     'GET /v1/audit': () => Response.json({ entries: [], next: null }),
   };
   vi.stubGlobal(

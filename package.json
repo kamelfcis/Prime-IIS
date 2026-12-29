@@ -20,6 +20,7 @@
     "test:e2e": "pnpm run build && pnpm --filter @prime/web run build:gallery && playwright test",
     "db": "pnpm --filter @prime/database run db",
     "owner": "pnpm --filter @prime/api run owner",
+    "media": "pnpm --filter @prime/api run media",
     "tokens": "pnpm --filter @prime/design-system run tokens",
     "secrets": "node scripts/check-secrets.mjs",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run secrets && pnpm run test && pnpm run build"

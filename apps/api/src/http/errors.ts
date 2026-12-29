@@ -23,7 +23,7 @@ export class HttpError extends Error {
     readonly code: ErrorCode,
     message: string,
     readonly fields?: Record<string, string>,
-    readonly retryAfterSeconds?: number,
+    readonly more: Pick<ApiErrorBody['error'], 'retryAfterSeconds' | 'uses'> = {},
   ) {
     super(message);
     this.name = 'HttpError';
@@ -64,13 +64,13 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   const known = toHttpError(error);
   if (known.status >= 500) req.log.error({ err: error }, 'request failed');
 
-  if (known.retryAfterSeconds) res.setHeader('Retry-After', known.retryAfterSeconds);
+  if (known.more.retryAfterSeconds) res.setHeader('Retry-After', known.more.retryAfterSeconds);
   const body: ApiErrorBody = {
     error: {
       code: known.code,
       message: known.message,
       ...(known.fields ? { fields: known.fields } : {}),
-      ...(known.retryAfterSeconds ? { retryAfterSeconds: known.retryAfterSeconds } : {}),
+      ...known.more,
       requestId: String(req.id),
     },
   };

@@ -7,3 +7,4 @@
 - Phase 02: design system, website header, mobile menu and footer, dashboard shell, responsive and visual tests.
 - Phase 03: database schema, migrations, base data, content transfer, tests on Turso.
 - Phase 04: sign-in, sessions, attempt limits, roles, users, audit log, first-owner command.
+- Phase 05: picture library, uploads in several sizes, Cloudflare R2 storage, private documents, import of the approved files.

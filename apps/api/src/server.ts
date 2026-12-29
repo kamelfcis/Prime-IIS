@@ -3,6 +3,7 @@ import { createApp } from './app';
 import { loadConfig, type Config } from './config';
 import { createLogger } from './logger';
 import { createModules } from './modules';
+import { createStore } from './storage';
 
 const SHUTDOWN_LIMIT_MS = 10_000;
 
@@ -32,15 +33,19 @@ const database = await openDatabase().catch((err: unknown) => {
   process.exit(1);
 });
 
+const store = createStore(config.storage);
 const app = createApp({
   config,
   logger,
   ...createModules({
     db: database.db,
+    store,
     hashSecret: config.hashSecret,
     secureCookie: config.env === 'production',
   }),
+  ...(store.router ? { files: store.router } : {}),
   readinessChecks: {
+    storage: store.check,
     database: async () => {
       await database.client.execute('select 1');
     },

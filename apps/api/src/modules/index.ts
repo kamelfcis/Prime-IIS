@@ -7,12 +7,22 @@ import { auditRoutes } from './audit/routes';
 import type { AuditOrigin } from './audit/write';
 import { authRoutes } from './auth/routes';
 import { createSessions, type Sessions } from './auth/sessions';
+import type { ObjectStore } from '../storage';
+import { createLibrary, type Library } from './media/library';
+import { mediaRoutes } from './media/routes';
 import { userRoutes } from './users/routes';
 
-export type ModuleSettings = { db: Database; hashSecret: string; secureCookie: boolean };
+export type ModuleSettings = {
+  db: Database;
+  store: ObjectStore;
+  hashSecret: string;
+  secureCookie: boolean;
+};
 export type ModuleContext = {
   db: Database;
   sessions: Sessions;
+  store: ObjectStore;
+  library: Library;
   /** For values we must recognise again but do not want to read, such as addresses. */
   hash: (value: string) => string;
   ipHashOf: (req: Request) => string;
@@ -20,7 +30,7 @@ export type ModuleContext = {
 };
 
 /** Every module of the API. New modules add their routes here. */
-export function createModules({ db, hashSecret, secureCookie }: ModuleSettings): {
+export function createModules({ db, store, hashSecret, secureCookie }: ModuleSettings): {
   routes: Route[];
   findUser: FindUser;
 } {
@@ -30,6 +40,8 @@ export function createModules({ db, hashSecret, secureCookie }: ModuleSettings):
   const context: ModuleContext = {
     db,
     sessions,
+    store,
+    library: createLibrary({ db, store }),
     hash,
     ipHashOf,
     originOf: (req, actorId) => ({
@@ -39,7 +51,12 @@ export function createModules({ db, hashSecret, secureCookie }: ModuleSettings):
     }),
   };
   return {
-    routes: [...authRoutes(context), ...userRoutes(context), ...auditRoutes(context)],
+    routes: [
+      ...authRoutes(context),
+      ...userRoutes(context),
+      ...mediaRoutes(context),
+      ...auditRoutes(context),
+    ],
     findUser: sessions.findUser,
   };
 }
