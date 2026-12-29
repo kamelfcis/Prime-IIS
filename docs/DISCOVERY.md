@@ -53,15 +53,15 @@ The missing screens have no approved design. They will be built from the dashboa
 | # | Item | Needed by |
 |---|---|---|
 | M1 | Company phone, emails and address (placeholders in every file) | 11 |
-| M2 | Full name: "Prime Intelligent Industrial **Systems**" in the logo, "**System**" in the Linktree bio | 06 |
+| M2 | **Answered: Systems.** Full name: "Prime Intelligent Industrial **Systems**" in the logo, "**System**" in the Linktree bio | 06 |
 | M3 | Client approval of the mission, vision, repair steps and service texts. They were drafted, not supplied | 08 |
 | M4 | Employee names, titles, phones and emails, in both languages | 09 |
-| M5 | Quotation rules: VAT rate, currencies, rounding, payment terms, conditions, number format. The prototype assumes 14% VAT and `PIIS-2026-001` | 09 |
+| M5 | **VAT answered: 14%, editable.** Still open: currencies, rounding, payment terms, conditions, number format. The prototype assumes 14% VAT and `PIIS-2026-001` | 09 |
 | M6 | Privacy policy text. The footer links to a page that does not exist | 08 |
 | M7 | Who can approve what: list of dashboard users and their roles | 04 |
 | M8 | Whether individual products are wanted, or categories only | 08 |
 | M9 | Whether services, categories and brands need their own pages. Only homepages are designed | 06 |
-| M10 | Who controls the `primeiis.com` domain, and whether a site or mailboxes already run on it | 11 |
+| M10 | **Domain is ours.** Still to check: whether a site or mailboxes already run on it | 11 |
 
 ## Inconsistencies in the source files
 

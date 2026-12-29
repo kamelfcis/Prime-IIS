@@ -39,7 +39,7 @@ tests/              End-to-end, visual, responsive
 docs/  scripts/  .github/
 ```
 
-pnpm workspaces with Turborepo. Node.js 24, or 22.12 and later. Exact versions are pinned by the lockfile in Phase 01.
+pnpm workspaces. Node.js 24, or 22.12 and later. Exact versions are pinned in `package.json` and the lockfile. `packages/database` and `packages/design-system` are added in Phases 03 and 02.
 
 This repository is the `Production` directory of the specification. On your computer, clone it as `PrimeIIS\Production`.
 

@@ -2,35 +2,36 @@
 
 | Phase | Status |
 |---|---|
-| 00 Discovery and architecture | **AWAITING APPROVAL** |
-| 01 to 12 | NOT STARTED |
+| 00 Discovery and architecture | PASSED, approved 2026-12-29 |
+| 01 Project foundation | **AWAITING APPROVAL** |
+| 02 to 12 | NOT STARTED |
 
-## Phase 00 report
+## Phase 01 report
 
-**Summary.** The design folder was inspected, the templates and dashboard were measured, and the architecture, database draft, plan and acceptance criteria were written. No application code was written.
+**Summary.** The repository now holds a React website shell, an Express API, a shared package, automated tests and checks on every pull request. The pages are plain placeholders: the approved design enters in Phase 02.
 
-| Item | Detail |
+**Built**
+
+| Part | What works |
 |---|---|
-| Created | The documents listed in the [README](../README.md), `docs/schema/`, `docs/evidence/` |
-| Modified | Nothing in the original design folder |
-| Architecture decisions | D-20 to D-28 in [DECISIONS](DECISIONS.md) |
+| `apps/api` | `/health` and `/ready`, checked settings, one error format, request ids, security headers, access for the approved website only, private logs, clean stop |
+| `apps/web` | `/ar` and `/en` with the right direction, language switch, page-not-found and error pages, `/admin` loaded separately and connected to the API |
+| `packages/shared` | Languages and API formats used by both sides |
+| Tooling | pnpm workspace, strict TypeScript, ESLint with accessibility rules, Prettier, Vitest, Supertest, Playwright with axe, secret scan |
+| CI | Checks on Linux and Windows, browser tests on Linux |
 
-**Tests run**
+**Files changed in the original design folder:** none. The approved favicon was copied into the website.
 
-| Test | Result |
-|---|---|
-| Database draft on local libSQL, valid and invalid writes | 27 of 27 passed ([output](evidence/schema-check.txt)) |
-| Website prototypes, 6 pages x 11 widths, sideways scrolling | None in 66 cases |
-| Dashboard prototype, 11 screens x 6 widths, sideways scrolling | None in 66 cases |
-| Accessibility scan of the prototypes | Findings in [RESPONSIVE_REPORT](RESPONSIVE_REPORT.md) |
-| Type checking, linting, build | Not applicable, no code |
+**Decisions:** D-40 to D-45 in [DECISIONS](DECISIONS.md).
+
+**Tests:** 34 unit and API tests and 7 browser tests passed. Details in [TEST_REPORT](TEST_REPORT.md).
+
+**Responsive check:** the three placeholder pages have no sideways scrolling and no axe findings at 320 px. The full 11 widths start in Phase 02, when there is a layout to test.
 
 **Acceptance criteria:** all 6 passed, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md).
 
-**Security.** The repository is public and should be private before Phase 01.
+**Security.** No sign-in exists yet, so the API must not be put online. The repository is public by the owner's choice.
 
-**Not checked:** the draft on Turso, the state of the server, and what runs on the `primeiis.com` domain.
+**Blockers for Phase 02:** none.
 
-**Blockers for Phase 01:** D-01.
-
-**Next:** Phase 01, project foundation.
+**Next:** Phase 02, design system and responsive layouts. The mobile menu, collapsed sidebar and wide-screen layout will be shown for approval.
