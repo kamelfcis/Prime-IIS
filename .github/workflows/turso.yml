@@ -1,0 +1,52 @@
+name: Turso
+
+# Tests the database code against a real Turso database.
+# Without the TURSO_API_TOKEN secret, the test job shows as skipped, not as passed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - packages/database/**
+      - packages/shared/**
+      - scripts/turso-test-database.mjs
+      - .github/workflows/turso.yml
+
+permissions:
+  contents: read
+
+# One run at a time: they share one database
+concurrency:
+  group: turso-test
+
+jobs:
+  secret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      present: ${{ steps.look.outputs.present }}
+    steps:
+      - id: look
+        env:
+          TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+        run: echo "present=${TOKEN:+yes}" >> "$GITHUB_OUTPUT"
+
+  turso:
+    needs: secret
+    if: needs.secret.outputs.present == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@12.31.0
+      - run: pnpm install --frozen-lockfile
+      # Only this step sees the account token
+      - run: node scripts/turso-test-database.mjs
+        env:
+          TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+      - run: pnpm test:cloud

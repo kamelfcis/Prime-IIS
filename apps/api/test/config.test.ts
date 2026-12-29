@@ -9,6 +9,7 @@ describe('loadConfig', () => {
       port: 4000,
       logLevel: 'info',
       webOrigins: [],
+      database: { url: 'file:./apps/api/data/primeiis.db', authToken: undefined },
     });
   });
 
@@ -24,6 +25,9 @@ describe('loadConfig', () => {
     ['a wildcard origin', { WEB_ORIGINS: '*' }, 'WEB_ORIGINS'],
     ['an origin with a path', { WEB_ORIGINS: 'https://example.com/' }, 'WEB_ORIGINS'],
     ['production without origins', { NODE_ENV: 'production' }, 'WEB_ORIGINS'],
+    ['production with a local file', { NODE_ENV: 'production' }, 'DATABASE_URL'],
+    ['Turso without a token', { DATABASE_URL: 'libsql://x.turso.io' }, 'DATABASE_AUTH_TOKEN'],
+    ['an unknown database', { DATABASE_URL: 'postgres://x' }, 'DATABASE_URL'],
     [
       'production over http',
       { NODE_ENV: 'production', WEB_ORIGINS: 'http://example.com' },

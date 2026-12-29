@@ -1,0 +1,135 @@
+import { PERMISSION_KEYS, PERMISSIONS, ROLES, type RoleKey } from '@prime/shared';
+import { sql } from 'drizzle-orm';
+import type { Connection } from './client';
+import * as s from './schema/index';
+import { BRANDS, CATEGORIES, COMPANY, SERVICES, SOCIAL_LINKS, TEMPLATES } from './seed-content';
+
+const ROLE_KEYS = Object.keys(ROLES) as RoleKey[];
+
+/**
+ * Roles, settings and the approved catalogue. Safe to run again: it adds what is missing
+ * and never changes content that someone has edited. Ids are fixed, so a local and a
+ * production database agree on them.
+ */
+export async function seedBase({ db }: Connection): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(s.permissions)
+      .values(PERMISSION_KEYS.map((key) => ({ key, description: PERMISSIONS[key] })))
+      .onConflictDoUpdate({
+        target: s.permissions.key,
+        set: { description: sql`excluded.description` },
+      });
+    await tx
+      .insert(s.roles)
+      .values(
+        ROLE_KEYS.map((key) => ({
+          id: `role-${key}`,
+          key,
+          nameEn: ROLES[key].nameEn,
+          nameAr: ROLES[key].nameAr,
+          isSystem: true,
+        })),
+      )
+      .onConflictDoNothing();
+    // Built-in roles always match the code
+    await tx.delete(s.rolePermissions);
+    await tx
+      .insert(s.rolePermissions)
+      .values(
+        ROLE_KEYS.flatMap((key) =>
+          ROLES[key].permissions.map((permissionKey) => ({ roleId: `role-${key}`, permissionKey })),
+        ),
+      );
+
+    await tx.insert(s.companySettings).values(COMPANY).onConflictDoNothing();
+    await tx.insert(s.socialLinks).values(SOCIAL_LINKS).onConflictDoNothing();
+    await tx.insert(s.websiteTemplateConfigs).values(TEMPLATES).onConflictDoNothing();
+    await tx
+      .insert(s.websiteSettings)
+      .values({ id: 1, activeTemplateId: 'a' })
+      .onConflictDoNothing();
+    await tx.insert(s.services).values(SERVICES).onConflictDoNothing();
+    await tx.insert(s.productCategories).values(CATEGORIES).onConflictDoNothing();
+    await tx.insert(s.equipmentBrands).values(BRANDS).onConflictDoNothing();
+  });
+}
+
+/** Invented customers and one employee, to try the dashboard. Only for a local file. */
+export async function seedSamples({ db, isLocal }: Connection): Promise<void> {
+  if (!isLocal) throw new Error('Sample data is only for a local database');
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(s.inquiries)
+      .values([
+        {
+          id: 'sample-inquiry-1',
+          reference: 'SAMPLE-1',
+          need: 'drive_repair',
+          company: 'مصنع تجريبي',
+          contactName: 'عميل تجريبي',
+          email: 'customer@example.com',
+          message: 'مغير السرعة يعرض كود عطل عند بدء التشغيل.',
+          language: 'ar',
+          sourceTemplate: 'a',
+        },
+        {
+          id: 'sample-inquiry-2',
+          reference: 'SAMPLE-2',
+          need: 'part',
+          company: 'Sample factory',
+          contactName: 'Sample customer',
+          email: 'buyer@example.com',
+          message: 'Please quote part SAMPLE-CB-01, quantity 4.',
+          language: 'en',
+          sourceTemplate: 'c',
+          status: 'in_progress',
+        },
+      ])
+      .onConflictDoNothing();
+    await tx
+      .insert(s.employees)
+      .values({
+        id: 'sample-employee',
+        nameEn: 'Sample Employee',
+        nameAr: 'موظف تجريبي',
+        titleEn: 'Sales Engineer',
+        titleAr: 'مهندس مبيعات',
+        email: 'employee@example.com',
+      })
+      .onConflictDoNothing();
+    await tx
+      .insert(s.businessCards)
+      .values({ id: 'sample-card', employeeId: 'sample-employee', slug: 'sample-employee' })
+      .onConflictDoNothing();
+    // The parent first: items of an existing quotation must not be added again
+    const added = await tx
+      .insert(s.quotations)
+      .values({
+        id: 'sample-quotation',
+        reference: 'SAMPLE-Q-1',
+        inquiryId: 'sample-inquiry-2',
+        language: 'en',
+        customerCompany: 'Sample factory',
+        currency: 'EGP',
+        taxBp: 1400,
+        subtotalMinor: 400_000,
+        taxMinor: 56_000,
+        totalMinor: 456_000,
+      })
+      .onConflictDoNothing()
+      .returning();
+    if (added.length) {
+      await tx.insert(s.quotationItems).values({
+        id: 'sample-item',
+        quotationId: 'sample-quotation',
+        position: 1,
+        description: 'Motor protection breaker',
+        partNumber: 'SAMPLE-CB-01',
+        quantityMilli: 4000,
+        unitPriceMinor: 100_000,
+        lineTotalMinor: 400_000,
+      });
+    }
+  });
+}

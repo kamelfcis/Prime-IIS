@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
@@ -20,3 +20,10 @@ await build({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   logLevel: 'info',
 });
+
+// The API compares the database with these when it starts
+cpSync(
+  new URL('../../../packages/database/migrations', import.meta.url),
+  new URL('../dist/migrations', import.meta.url),
+  { recursive: true },
+);

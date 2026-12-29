@@ -1,3 +1,4 @@
+import { connect, pendingMigrations, runMigrations, type Connection } from '@prime/database';
 import { createApp } from './app';
 import { loadConfig, type Config } from './config';
 import { createLogger } from './logger';
@@ -15,7 +16,30 @@ function readConfig(): Config {
 
 const config = readConfig();
 const logger = createLogger(config.logLevel);
-const app = createApp({ config, logger });
+
+/** A local file is brought up to date by itself. Turso changes only through "pnpm db migrate". */
+async function openDatabase(): Promise<Connection> {
+  const connection = await connect(config.database);
+  if (connection.isLocal) await runMigrations(connection);
+  const pending = await pendingMigrations(connection);
+  if (pending.length) throw new Error(`The database needs migrations: ${pending.join(', ')}`);
+  return connection;
+}
+
+const database = await openDatabase().catch((err: unknown) => {
+  logger.fatal({ err }, 'the database is not usable');
+  process.exit(1);
+});
+
+const app = createApp({
+  config,
+  logger,
+  readinessChecks: {
+    database: async () => {
+      await database.client.execute('select 1');
+    },
+  },
+});
 
 const server = app.listen(config.port, config.host, (error?: Error) => {
   if (error) {
@@ -34,7 +58,10 @@ function stop(signal: string) {
     logger.error('open requests did not finish in time');
     process.exit(1);
   }, SHUTDOWN_LIMIT_MS).unref();
-  server.close(() => process.exit(0));
+  server.close(() => {
+    database.close();
+    process.exit(0);
+  });
   server.closeIdleConnections();
 }
 process.on('SIGTERM', stop);
