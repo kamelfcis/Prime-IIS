@@ -10,6 +10,11 @@ describe('loadConfig', () => {
       logLevel: 'info',
       webOrigins: [],
       hashSecret: expect.stringMatching(/^[0-9a-f]{64}$/),
+      storage: {
+        kind: 'local',
+        folder: './apps/api/data/storage',
+        baseUrl: 'http://localhost:4000',
+      },
       database: { url: 'file:./apps/api/data/primeiis.db', authToken: undefined },
     });
   });
@@ -26,6 +31,13 @@ describe('loadConfig', () => {
     ['a wildcard origin', { WEB_ORIGINS: '*' }, 'WEB_ORIGINS'],
     ['an origin with a path', { WEB_ORIGINS: 'https://example.com/' }, 'WEB_ORIGINS'],
     ['production without origins', { NODE_ENV: 'production' }, 'WEB_ORIGINS'],
+    ['production without R2', { NODE_ENV: 'production' }, 'R2_SECRET_ACCESS_KEY'],
+    ['half of the R2 settings', { R2_ACCESS_KEY_ID: 'x' }, 'R2_PRIVATE_BUCKET'],
+    [
+      'one bucket for public and private files',
+      { R2_PUBLIC_BUCKET: 'one-bucket', R2_PRIVATE_BUCKET: 'one-bucket' },
+      'must not be the public bucket',
+    ],
     ['production without a secret', { NODE_ENV: 'production' }, 'HASH_SECRET'],
     ['a short secret', { HASH_SECRET: 'too short' }, 'HASH_SECRET'],
     ['production with a local file', { NODE_ENV: 'production' }, 'DATABASE_URL'],

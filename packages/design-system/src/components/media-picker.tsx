@@ -5,9 +5,29 @@ import { useUiLabels } from '../lib/ui';
 import { Dialog } from './dialog';
 import { EmptyState, ErrorState, LoadingRows } from './states';
 
-export type MediaItem = { id: string; thumbnailUrl: string; alt: string };
+export type PickerItem = PictureThumbProps & { id: string };
 
-/** Chooses one picture. Phase 05 connects it to the media library. */
+export type PictureThumbProps = {
+  thumbnailUrl: string;
+  alt: string;
+  /** Shown whole on a middle grey, so white and navy logos are both visible. */
+  isLogo?: boolean;
+};
+export function PictureThumb({ thumbnailUrl, alt, isLogo = false }: PictureThumbProps) {
+  return (
+    <img
+      src={thumbnailUrl}
+      alt={alt}
+      loading="lazy"
+      className={cn(
+        'aspect-3/2 w-full',
+        isLogo ? 'bg-steel-400 object-contain p-4' : 'bg-muted object-cover',
+      )}
+    />
+  );
+}
+
+/** Chooses one picture. The library gives it the pictures, the search and the pages. */
 export function MediaPicker({
   trigger,
   items,
@@ -15,13 +35,17 @@ export function MediaPicker({
   selectedId,
   onSelect,
   onRetry,
+  toolbar,
+  footer,
 }: {
   trigger: ReactNode;
-  items: readonly MediaItem[];
+  items: readonly PickerItem[];
   status: 'loading' | 'ready' | 'failed';
   selectedId?: string;
-  onSelect: (item: MediaItem) => void;
+  onSelect: (item: PickerItem) => void;
   onRetry: () => void;
+  toolbar?: ReactNode;
+  footer?: ReactNode;
 }) {
   const labels = useUiLabels();
   const [open, setOpen] = useState(false);
@@ -33,6 +57,7 @@ export function MediaPicker({
       open={open}
       onOpenChange={setOpen}
     >
+      {toolbar && <div className="mb-4">{toolbar}</div>}
       {status === 'loading' && <LoadingRows />}
       {status === 'failed' && <ErrorState onRetry={onRetry} />}
       {status === 'ready' && items.length === 0 && (
@@ -56,12 +81,7 @@ export function MediaPicker({
                     selected && 'border-foreground ring-2 ring-foreground',
                   )}
                 >
-                  <img
-                    src={item.thumbnailUrl}
-                    alt={item.alt}
-                    loading="lazy"
-                    className="aspect-3/2 w-full bg-muted object-cover"
-                  />
+                  <PictureThumb {...item} />
                   {selected && (
                     <span className="absolute end-2 top-2 rounded-sm bg-foreground p-1 text-background">
                       <Check aria-hidden className="size-4" />
@@ -73,6 +93,7 @@ export function MediaPicker({
           })}
         </ul>
       )}
+      {footer}
     </Dialog>
   );
 }

@@ -19,7 +19,7 @@ export type Connection = {
 };
 
 /** The repository folder, found from this file and not from the folder a command runs in. */
-function repositoryRoot(): string {
+export function repositoryRoot(): string {
   const start = path.dirname(fileURLToPath(import.meta.url));
   for (let folder = start; ; folder = path.dirname(folder)) {
     if (existsSync(path.join(folder, 'pnpm-workspace.yaml'))) return folder;

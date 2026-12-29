@@ -1,6 +1,7 @@
 export {
   connect,
   DEFAULT_DATABASE_URL,
+  repositoryRoot,
   resolveDatabaseUrl,
   type Connection,
   type Database,

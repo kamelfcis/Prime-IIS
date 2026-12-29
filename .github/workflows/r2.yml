@@ -1,0 +1,52 @@
+name: R2
+
+# Tests the storage code against the real Cloudflare R2 buckets, below a folder of its own.
+# Without the secrets, the test job shows as skipped, not as passed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - apps/api/src/storage/**
+      - apps/api/src/modules/media/**
+      - apps/api/test/r2.cloud.ts
+      - .github/workflows/r2.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      present: ${{ steps.look.outputs.present }}
+    steps:
+      - id: look
+        env:
+          KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: echo "present=${KEY:+yes}" >> "$GITHUB_OUTPUT"
+
+  r2:
+    needs: secret
+    if: needs.secret.outputs.present == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@12.31.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:cloud apps/api
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+          R2_PUBLIC_BUCKET: primeiis-public
+          R2_PRIVATE_BUCKET: primeiis-private

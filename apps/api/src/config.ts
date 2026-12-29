@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { DEFAULT_DATABASE_URL } from '@prime/database';
 import { z } from 'zod';
+import type { StorageSettings } from './storage';
 
 /** True for "https://www.example.com", false for wildcards, paths and a slash at the end. */
 function isWebOrigin(value: string): boolean {
@@ -10,6 +11,24 @@ function isWebOrigin(value: string): boolean {
 const origin = z.string().refine(isWebOrigin, {
   message: 'must hold web addresses only, like https://www.example.com',
 });
+
+/** An empty line in .env counts as "not set". */
+const optional = (value: z.ZodString) =>
+  z.preprocess((given) => given || undefined, value.optional());
+const bucket = z.string().regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/, 'is not a bucket name');
+const R2_SETTINGS = {
+  R2_ACCOUNT_ID: optional(
+    z.string().regex(/^[0-9a-f]{32}$/, 'must be the 32 characters of the account id'),
+  ),
+  R2_ACCESS_KEY_ID: optional(z.string()),
+  R2_SECRET_ACCESS_KEY: optional(z.string()),
+  R2_PUBLIC_BUCKET: optional(bucket),
+  R2_PRIVATE_BUCKET: optional(bucket),
+  R2_PUBLIC_BASE_URL: optional(
+    z.string().regex(/^https:\/\/[^/?#]+$/, 'must look like https://assets.example.com'),
+  ),
+};
+const R2_NAMES = Object.keys(R2_SETTINGS) as (keyof typeof R2_SETTINGS)[];
 
 const schema = z
   .object({
@@ -24,6 +43,8 @@ const schema = z
       .regex(/^(file:.+|libsql:\/\/[^/?#]+)$/, 'must be file:… or libsql://…, without options')
       .default(DEFAULT_DATABASE_URL),
     DATABASE_AUTH_TOKEN: z.string().optional(),
+    STORAGE_DIR: z.string().min(1).default('./apps/api/data/storage'),
+    ...R2_SETTINGS,
     // An empty line in .env counts as "not set"
     HASH_SECRET: z.preprocess(
       (value) => value || undefined,
@@ -48,6 +69,19 @@ const schema = z
         path: ['DATABASE_AUTH_TOKEN'],
         message: 'is required for a remote database',
       });
+    }
+    // All or nothing: half a set would only fail at the first upload
+    if (env.NODE_ENV === 'production' || R2_NAMES.some((name) => env[name])) {
+      for (const name of R2_NAMES.filter((item) => !env[item])) {
+        ctx.addIssue({ code: 'custom', path: [name], message: 'is required for R2' });
+      }
+      if (env.R2_PUBLIC_BUCKET && env.R2_PUBLIC_BUCKET === env.R2_PRIVATE_BUCKET) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['R2_PRIVATE_BUCKET'],
+          message: 'must not be the public bucket',
+        });
+      }
     }
     if (env.NODE_ENV !== 'production') return;
     if (isFile) {
@@ -84,6 +118,7 @@ export type Config = {
   webOrigins: string[];
   /** Turns visitor addresses into codes that nobody can turn back. */
   hashSecret: string;
+  storage: StorageSettings;
   database: { url: string; authToken?: string | undefined };
 };
 
@@ -105,6 +140,17 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     webOrigins: data.WEB_ORIGINS,
     // Without one, a new secret per start is enough for development
     hashSecret: data.HASH_SECRET ?? randomBytes(32).toString('hex'),
+    storage: data.R2_ACCOUNT_ID
+      ? {
+          kind: 'r2',
+          accountId: data.R2_ACCOUNT_ID,
+          accessKeyId: data.R2_ACCESS_KEY_ID ?? '',
+          secretAccessKey: data.R2_SECRET_ACCESS_KEY ?? '',
+          publicBucket: data.R2_PUBLIC_BUCKET ?? '',
+          privateBucket: data.R2_PRIVATE_BUCKET ?? '',
+          publicBaseUrl: data.R2_PUBLIC_BASE_URL ?? '',
+        }
+      : { kind: 'local', folder: data.STORAGE_DIR, baseUrl: `http://localhost:${data.PORT}` },
     database: { url: data.DATABASE_URL, authToken: data.DATABASE_AUTH_TOKEN },
   };
 }

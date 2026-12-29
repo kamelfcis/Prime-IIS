@@ -86,3 +86,7 @@
 | D-70 | Passwords: 12 characters, common and personal words refused, no forced symbols and no expiry | Length protects better than symbols, which people write down |
 | D-71 | Visitor addresses are stored only as keyed codes, made with `HASH_SECRET` | Limits and the audit log can recognise an address without storing it |
 | D-72 | The audit log is read by position ("older than this entry"), not by page number | New entries do not shift the pages |
+| D-73 | Files stay on the computer during development, R2 in production | Everyone can run the project without a key. Production does not start without R2 |
+| D-74 | A replaced picture keeps its id and gets a new address | Every place updates at once, and caches never show the old one |
+| D-75 | Unused files are removed by a command, not by the server on its own | Two databases on one bucket would otherwise delete each other's files |
+| D-76 | One request per file, with the file as the body | Real progress for each file, one refusal does not stop the others, and the access check comes before the upload |

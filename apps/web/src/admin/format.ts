@@ -10,3 +10,9 @@ export function useFormatTime(): (iso: string) => string {
   });
   return (iso) => format.format(new Date(iso));
 }
+
+/** For example "1.4 MB". */
+export function formatBytes(bytes: number): string {
+  const [value, unit] = bytes < 1_000_000 ? [bytes / 1000, 'KB'] : [bytes / 1_000_000, 'MB'];
+  return `${value.toLocaleString('en', { maximumFractionDigits: 1 })} ${unit}`;
+}

@@ -62,12 +62,9 @@ export async function startAttempt(db: Database, who: Who): Promise<Attempt> {
     // A refused attempt does not extend the wait
     await db.delete(loginAttempts).where(mine);
     const until = Math.max(...limited.map(({ oldest }) => oldest.getTime())) + WINDOW_MS;
-    throw new HttpError(
-      'too_many_attempts',
-      'Too many attempts. Try again later',
-      undefined,
-      Math.max(1, Math.ceil((until - Date.now()) / 1000)),
-    );
+    throw new HttpError('too_many_attempts', 'Too many attempts. Try again later', undefined, {
+      retryAfterSeconds: Math.max(1, Math.ceil((until - Date.now()) / 1000)),
+    });
   }
   return {
     isLast: account.total === ACCOUNT_LIMIT,

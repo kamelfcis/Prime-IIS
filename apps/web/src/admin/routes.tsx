@@ -5,6 +5,7 @@ import { AdminLayout } from './AdminLayout';
 import { AdminNotFound } from './AdminNotFound';
 import { AuditScreen } from './AuditScreen';
 import { LoginScreen } from './LoginScreen';
+import { MediaScreen } from './media/MediaScreen';
 import { ADMIN_SCREENS } from './navigation';
 import { RequireSession } from './RequireSession';
 import { ScreenGuard } from './ScreenGuard';
@@ -14,6 +15,7 @@ import { UsersScreen } from './UsersScreen';
 
 /** Finished screens by address. The others say which phase builds them. */
 const SCREENS: Record<string, ReactNode> = {
+  media: <MediaScreen />,
   users: <UsersScreen />,
   audit: <AuditScreen />,
 };

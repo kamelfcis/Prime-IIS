@@ -30,6 +30,7 @@ import { createApp } from '../src/app';
 import { createLogger } from '../src/logger';
 import { createModules } from '../src/modules';
 import { hashPassword } from '../src/modules/auth/passwords';
+import { createStore, type ObjectStore } from '../src/storage';
 
 const PASSWORD = 'violet kettle orbit';
 const NEW_PASSWORD = 'copper lantern field';
@@ -71,7 +72,12 @@ beforeEach(async () => {
 });
 
 function setup({ secureCookie = false } = {}) {
-  const modules = createModules({ db: connection.db, hashSecret: 'x'.repeat(32), secureCookie });
+  const modules = createModules({
+    db: connection.db,
+    store: createStore({ kind: 'local', folder, baseUrl: 'http://localhost' }),
+    hashSecret: 'x'.repeat(32),
+    secureCookie,
+  });
   const logger = createLogger('info', { write: (line) => void logLines.push(line) });
   return { app: createApp({ config: { webOrigins: [WEB] }, logger, ...modules }), ...modules };
 }
@@ -324,6 +330,7 @@ describe('permissions', () => {
     // Only the list, nothing is called
     return createModules({
       db: null as unknown as Connection['db'],
+      store: null as unknown as ObjectStore,
       hashSecret: 'x',
       secureCookie: false,
     });

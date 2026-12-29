@@ -2,7 +2,7 @@
 
 Public website (templates A, B and C) and admin dashboard for PRIME IIS, in Arabic and English.
 
-**Status: Phase 04, awaiting approval.** The design system, website frame, database, sign-in, users and audit log run. Page content comes in later phases. See [PROGRESS](docs/PROGRESS.md).
+**Status: Phase 05, awaiting approval.** The design system, website frame, database, sign-in, users, audit log and picture library run. Page content comes in later phases. See [PROGRESS](docs/PROGRESS.md).
 
 ## Run it
 
@@ -30,6 +30,7 @@ The owner command asks for a password of at least 12 characters, which you use t
 | `pnpm test:e2e` | Browser tests. The first time, run `pnpm exec playwright install chromium` |
 | `pnpm db`       | Lists the database commands                                                |
 | `pnpm owner`    | Creates the first owner, or gives an owner a new password                  |
+| `pnpm media`    | Imports the approved logos and pictures, and removes unused files          |
 | `pnpm tokens`   | Rebuilds the design tokens                                                 |
 | `pnpm format`   | Formats the code                                                           |
 

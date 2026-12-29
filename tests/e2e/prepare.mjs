@@ -2,8 +2,9 @@
 import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 
-const [file, email, password] = process.argv.slice(2);
+const [file, storage, email, password] = process.argv.slice(2);
 for (const end of ['', '-shm', '-wal']) rmSync(`${file}${end}`, { force: true });
+rmSync(storage, { recursive: true, force: true });
 
 function run(command, input) {
   const { status } = spawnSync(command, {

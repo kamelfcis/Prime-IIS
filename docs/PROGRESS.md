@@ -6,8 +6,39 @@
 | 01 Project foundation | PASSED, approved 2026-12-29 |
 | 02 Design system and responsive shell | PASSED, approved 2026-12-29, with its three new designs |
 | 03 Database | PASSED, approved 2026-12-29 |
-| 04 Sign-in and security | **AWAITING APPROVAL** |
-| 05 to 12 | NOT STARTED |
+| 04 Sign-in and security | PASSED, approved 2026-12-30, with its new screens |
+| 05 Picture storage and library | **AWAITING APPROVAL.** Three criteria BLOCKED until the R2 key exists |
+| 06 to 12 | NOT STARTED |
+
+## Phase 05 report
+
+**Summary.** The dashboard has a picture library. Uploads are checked, converted to WebP in several sizes, and stored in Cloudflare R2, or on the computer during development. Private documents have a place of their own.
+
+**Built**
+
+| Part | What works |
+|---|---|
+| Storage | One interface for R2 and for local files. Buckets `primeiis-public` and `primeiis-private` exist |
+| API | Upload, search, describe, replace, delete, uses, private download links |
+| Dashboard | Library with several files at once, drag and drop, progress, details, and a picker for the content forms of Phase 08 |
+| `pnpm media import` | 66 approved files, repeatable. Tried with the owner's originals: 66 uploaded locally, second run 0 |
+| `pnpm media clean` | Lists or removes files that nothing uses |
+
+**Files changed in the original design folder:** none. They were read, and their checksums are the same afterwards.
+
+**New designs, waiting for approval:** the picture library and the picture details.
+
+**Decisions:** D-73 to D-76 in [DECISIONS](DECISIONS.md).
+
+**Tests:** see [TEST_REPORT](TEST_REPORT.md).
+
+**Responsive check:** both new screens pass at all 11 widths in both languages, without axe findings.
+
+**Acceptance criteria:** 4 passed, 3 BLOCKED (real R2 upload, public address, private bucket), see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md). The approved files are not in R2 yet for the same reason.
+
+**Blockers for Phase 06:** none. The templates can be built with local files.
+
+**Next:** Phase 06, the three website templates.
 
 ## Phase 04 report
 
