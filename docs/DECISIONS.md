@@ -104,3 +104,19 @@
 | D-83 | The motor pictures of B load last, and on phones, with reduced motion or with data saving only after a touch | They are 24 pictures |
 | D-84 | A missing or damaged part never empties the page: template A, the approved texts, or a plain surface take its place | The error goes to the log |
 | D-85 | Browser tests use small copies of the approved pictures | The repository stays small, and the tests need no storage account |
+
+## Made in Phase 07
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-86 | Visitors see the last published content, not the newest edit | Switching the template must not publish unfinished work. "Publish changes" is a separate button |
+| D-87 | One publication holds the content in both languages for all three templates | A switch only chooses, so it cannot change content |
+| D-88 | The API draws the pages with the website's own code, built once more for the server | Both versions come from the same components and cannot differ |
+| D-89 | Visitors notice a switch after 30 seconds at most | Cloudflare reads the small pointer file that often. Pages themselves never change within a version |
+| D-90 | If the pointer cannot be written, the decision stays stored and is repeated every 30 seconds | The dashboard says that the website is still updating |
+| D-91 | A finished page holds one language, so the language link loads a new page | It then works without the API and without scripts |
+| D-92 | Preview links are signed, last 30 minutes and need no account. They replace D-82 | They can be sent to the client for an opinion |
+| D-93 | The storage keeps the last 5 versions, the database the last 20 publications | Older ones are not needed: going back draws the pages again |
+| D-94 | A picture that visitors still see cannot be deleted, even if nothing uses it after an edit | Publish first, then delete it 10 minutes later, when everyone has the new version |
+| D-95 | Editors open the templates screen to publish their changes, without the buttons for switching | They may already publish, and it was the only place for it |
+| D-96 | If a publication cannot be read, the one before is used, never the unpublished edits | Finished pages stay as they are, and a person can publish again |

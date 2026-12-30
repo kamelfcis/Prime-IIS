@@ -1,20 +1,51 @@
-import { sitePreviewQuerySchema, siteQuerySchema } from '@prime/shared';
+import {
+  createPreviewSchema,
+  restoreTemplateSchema,
+  sitePreviewQuerySchema,
+  siteQuerySchema,
+  switchTemplateSchema,
+} from '@prime/shared';
 import { route, type Route } from '../../http/routes';
 import type { ModuleContext } from '../index';
-import { buildSnapshot } from './snapshot';
+import { createPreviewLink, readPreviewLink } from './preview-link';
 
-export const siteRoutes = ({ db, library }: ModuleContext): Route[] => [
+export const siteRoutes = ({ website, hash, originOf }: ModuleContext): Route[] => [
+  /** For development, and for visitors while no finished page exists. */
   route('public', 'get', '/site', async ({ req, res }) => {
     const { language } = siteQuerySchema.parse(req.query);
-    const snapshot = await buildSnapshot({ db, library, log: req.log, language });
+    const { content, active } = await website.read();
     // A change is visible after half a minute at most
     res.setHeader('Cache-Control', 'public, max-age=30');
-    return snapshot;
+    return content[language][active];
   }),
 
   /** The published content in another template. It changes nothing. */
-  route('templates.activate', 'get', '/site/preview', ({ req }) => {
-    const { language, template } = sitePreviewQuerySchema.parse(req.query);
-    return buildSnapshot({ db, library, log: req.log, language, template });
+  route('public', 'get', '/site/preview', async ({ req }) => {
+    const { language, token } = sitePreviewQuerySchema.parse(req.query);
+    const template = readPreviewLink(hash, token);
+    const { content } = await website.read();
+    return content[language][template];
+  }),
+
+  route('content.publish', 'get', '/website', () => website.status()),
+
+  route('templates.activate', 'post', '/website/preview-links', ({ req }) =>
+    createPreviewLink(hash, createPreviewSchema.parse(req.body).template),
+  ),
+
+  route('templates.activate', 'post', '/website/activate', async ({ req, user }) => {
+    const { template, current } = switchTemplateSchema.parse(req.body);
+    await website.change({ kind: 'activate', template, current, origin: originOf(req, user.id) });
+    return website.status();
+  }),
+
+  route('templates.activate', 'post', '/website/restore', async ({ req, user }) => {
+    const { current } = restoreTemplateSchema.parse(req.body);
+    await website.change({ kind: 'restore', current, origin: originOf(req, user.id) });
+    return website.status();
+  }),
+
+  route('content.publish', 'post', '/website/publish', async ({ req, user }) => {
+    await website.change({ kind: 'publish', origin: originOf(req, user.id) });
   }),
 ];

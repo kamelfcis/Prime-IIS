@@ -8,7 +8,7 @@
 | `primeiis-private` | API only | `quotations/ company-profiles/ business-cards/ documents/` |
 | `primeiis-site` | Pages Function only | Rendered website pages |
 
-The first two exist since Phase 05. `primeiis-site` follows in Phase 07, and the same three with `-staging` in Phase 11. Public and private files are in separate buckets, so a wrong key or setting cannot expose a quotation. The website's Pages Function has no access to the private bucket.
+All three exist. The same three with `-staging` follow in Phase 11. Public and private files are in separate buckets, so a wrong key or setting cannot expose a quotation. The website's Pages Function has no access to the private bucket.
 
 `R2_BUCKET_NAME` from the specification becomes `R2_PUBLIC_BUCKET`, `R2_PRIVATE_BUCKET` and `R2_SITE_BUCKET`. The access key is limited to these buckets.
 
@@ -16,9 +16,20 @@ Other projects' buckets in the same Cloudflare account are not touched.
 
 **During development** no key is needed: without the R2 settings, files go to `apps/api/data/storage` and the API serves them. Production refuses to start without R2.
 
+## The website bucket
+
+```
+current.json                          {"version":"12-b-1803795…-8a3fa5a0"}
+v/12-b-1803795…-8a3fa5a0/ar/index.html
+v/12-b-1803795…-8a3fa5a0/ar/404.html
+v/12-b-1803795…-8a3fa5a0/en/…
+```
+
+The name holds a running number, the template, the content and the website build. All pages are stored before `current.json` changes, so visitors never see half a version. The last 5 versions stay.
+
 ## What the owner sets up once
 
-1. In Cloudflare, open R2, then *Manage API tokens*, and create a token with **Object Read & Write** for `primeiis-public` and `primeiis-private` only.
+1. In Cloudflare, open R2, then *Manage API tokens*, and create a token with **Object Read & Write** for `primeiis-public`, `primeiis-private` and `primeiis-site` only.
 2. Open `primeiis-public`, then *Settings*. Until the domain is connected, turn on the *Public development URL*. At launch, `assets.primeiis.com` takes its place. `primeiis-private` never gets a public address.
 3. In the GitHub repository, add these secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_PUBLIC_BASE_URL` (the public address, without a slash at the end). The R2 workflow then tests the real buckets.
 

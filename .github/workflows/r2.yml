@@ -9,6 +9,7 @@ on:
     paths:
       - apps/api/src/storage/**
       - apps/api/src/modules/media/**
+      - apps/api/src/modules/site/**
       - apps/api/src/import-assets.ts
       - apps/api/test/r2.cloud.ts
       - .github/workflows/r2.yml
@@ -51,3 +52,4 @@ jobs:
           R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
           R2_PUBLIC_BUCKET: primeiis-public
           R2_PRIVATE_BUCKET: primeiis-private
+          R2_SITE_BUCKET: primeiis-site

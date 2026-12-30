@@ -65,6 +65,20 @@ for (const language of ['ar', 'en'] as const) {
     }
   });
 
+  test(`website templates, ${language}`, async ({ page }) => {
+    for (const size of [DESKTOP, PHONE]) {
+      await page.setViewportSize(size);
+      await openAdmin(page, '/templates', language);
+      await expect(page.getByText(/آخر نشر|Last published/)).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expect(page).toHaveScreenshot(`templates-${language}-${size.width}.png`, {
+        fullPage: true,
+        // The time of the publication
+        mask: [page.getByText(/آخر نشر|Last published/)],
+      });
+    }
+  });
+
   test(`users, ${language}`, async ({ page }) => {
     // The list changes while other tests run, so this one is invented
     const user = { mustChangePassword: false, status: 'active', lastLoginAt: null };

@@ -89,6 +89,7 @@ async function signedIn(role: RoleKey = 'editor') {
     ...createModules({
       db: connection.db,
       store,
+      logger: createLogger('silent'),
       hashSecret: 'x'.repeat(32),
       secureCookie: false,
     }),

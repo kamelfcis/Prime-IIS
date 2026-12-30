@@ -78,22 +78,22 @@ describe('website', () => {
     expect(await title()).toHaveTextContent('The right part');
   });
 
-  it('asks for a preview only of a known template', async () => {
-    open('/en?template=b');
+  it('shows the template of a preview link', async () => {
+    open('/en?preview=b.1.x');
     await title();
     expect(screen.getByText('Template preview. Visitors do not see it.')).toBeVisible();
-    expect(addresses).toEqual(['/v1/site/preview?language=en&template=b']);
+    expect(addresses).toEqual(['/v1/site/preview?language=en&token=b.1.x']);
   });
 
   it('says why a preview does not open', async () => {
-    answer = new Response(null, { status: 401 });
-    open('/en?template=b');
-    expect(await screen.findByText(/need a signed-in dashboard account/)).toBeVisible();
+    answer = new Response(null, { status: 403 });
+    open('/en?preview=b.1.x');
+    expect(await screen.findByText(/preview link has expired/)).toBeVisible();
   });
 
   it('does not blame the account when the API has a fault', async () => {
     answer = new Response(null, { status: 500 });
-    open('/en?template=b');
+    open('/en?preview=b.1.x');
     expect(await screen.findByText('Check your internet connection and try again.')).toBeVisible();
   });
 
@@ -126,10 +126,11 @@ describe('website', () => {
     expect(screen.getByText('We find the fault.')).toBeVisible();
   });
 
-  it('ignores an unknown template in the address', async () => {
-    open('/en?template=evil');
+  it('keeps a preview, and only that, when the language changes', async () => {
+    const router = open('/en?preview=b.1.x&utm_source=mail');
     await title();
-    expect(addresses).toEqual(['/v1/site?language=en']);
+    await userEvent.click(screen.getByRole('link', { name: 'العربية' }));
+    await vi.waitFor(() => expect(router.state.location.search).toBe('?preview=b.1.x'));
   });
 
   it('removes hidden sections and every link to them', async () => {

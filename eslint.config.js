@@ -10,6 +10,7 @@ export default ts.config(
     ignores: [
       '**/dist/**',
       '**/dist-gallery/**',
+      '**/dist-render/**',
       '**/node_modules/**',
       'docs/**',
       'playwright-report/**',

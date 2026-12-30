@@ -5,15 +5,17 @@ import { Link, useLocation } from 'react-router';
 import logoReversed from '../assets/PRIME-IIS_horizontal_reversed.svg';
 import logo from '../assets/PRIME-IIS_horizontal_color.svg';
 import { useText } from '../lib/i18n';
+import { isFinishedPage } from './finished-page';
 import { goToSection, isShown } from './sections';
-import { useSite, whatsappLink } from './site-data';
+import { usePreviewSearch, useSite, whatsappLink } from './site-data';
 import { SECTION_KEYS, SITE_TEXT } from './texts';
 
 /** The header of all three templates. Template B uses the dark tone. */
 export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   const text = useText(SITE_TEXT);
   const language = useUiLanguage();
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
+  const search = usePreviewSearch();
   const site = useSite();
   const { company } = site;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -62,6 +64,8 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
 
         <Link
           to={pathname.replace(/^\/[^/]+/, `/${other}`) + search}
+          // A finished page holds one language
+          reloadDocument={isFinishedPage()}
           lang={other}
           hrefLang={other}
           className="flex min-h-(--touch) items-center px-2 text-[16px] font-medium underline-offset-6 hover:underline"

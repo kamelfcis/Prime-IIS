@@ -27,19 +27,25 @@ The approved designs use three different headlines, so forcing one headline woul
 
 The `support` section is the list of services on request in A and B, and the steps of a request in C, whose table already lists those services.
 
-Until Phase 07, signed-in people with the right to activate can open `/en?template=b` or `/ar?template=c`.
-
 ## Switching
 
-1. Admin opens Appearance, Website templates.
-2. **Preview** creates a signed link that expires in 30 minutes. It shows the chosen template, language and width, is marked `noindex`, and changes nothing publicly.
-3. **Activate** asks for confirmation, then renders the published content in the new template into a new version folder.
-4. If every page renders, one database transaction updates the active template, adds a history row and an audit entry. The public pointer then moves. If rendering fails, the public site stays as it was.
-5. **Restore previous** does the same with the template from the history.
-
-If the pointer cannot be moved after the transaction, a job repeats that step until the public site matches the database.
+1. **Preview** creates a signed link that is valid for 30 minutes. The dashboard shows it in a frame as wide as a phone, tablet or desktop. It changes nothing, and it is marked `noindex`.
+2. **Activate** asks for confirmation. The API takes the last published content, draws every page in the new template and stores the pages in a new folder. If anything fails here, nothing has changed.
+3. One database transaction sets the active template and adds the history row and the audit entry. It is refused if someone else changed the website in the meantime.
+4. The pointer file then names the new folder. Visitors get it within 30 seconds. If this step fails, it is repeated until it works, and the dashboard says that the website is still updating.
+5. **Go back** does the same with the template from the history.
 
 Content tables are not touched in any step. Addresses and SEO data belong to the content, so they stay the same.
+
+At every start, the API compares the pointer with the database. This also draws the pages again after a new website build, and makes the first publication of a new installation.
+
+| Code | Does |
+|---|---|
+| `apps/api/src/modules/site/website.ts` | Publishing, switching, repair, status |
+| `apps/web/src/server/render.tsx` | Draws the pages. Built into `apps/web/dist-render`, which `WEBSITE_DIR` names |
+| `apps/web/edge/site-server.ts` | Answers visitors. Used by the Pages Function and by `vite preview` |
+
+During development nothing is drawn: the website reads the same published content from the API.
 
 ## Tests
 

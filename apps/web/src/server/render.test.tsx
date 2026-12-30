@@ -1,0 +1,89 @@
+import { publishedContentSchema, type PublishedContent } from '@prime/shared';
+import { describe, expect, it, vi } from 'vitest';
+import { embed } from '../site/finished-page';
+import { site } from '../test/site';
+import { filesOf, toDocument } from './document';
+
+// The real files exist only after a build
+vi.mock('../../dist/index.html?raw', () => ({
+  default:
+    '<!doctype html><html lang="ar" dir="rtl"><head><title>x</title></head><body><div id="root"></div></body></html>',
+}));
+vi.mock('../../dist/.vite/manifest.json?raw', () => ({
+  default: JSON.stringify({
+    'index.html': { file: 'assets/index.js', imports: ['_far.js'] },
+    'src/templates/a/HomeA.tsx': {
+      file: 'assets/HomeA.js',
+      imports: ['index.html', '_quote.js'],
+    },
+    '_quote.js': { file: 'assets/quote.js', imports: ['index.html'] },
+    '_far.js': { file: 'assets/far.js' },
+  }),
+}));
+
+const both = (html: string): PublishedContent => {
+  const presentation = { ...site.presentation, heroTitle: html };
+  const inLanguage = (language: 'ar' | 'en') => ({
+    a: { ...site, language, presentation },
+    b: { ...site, language, template: 'b', presentation },
+    c: { ...site, language, template: 'c', presentation },
+  });
+  return { ar: inLanguage('ar'), en: inLanguage('en') } as unknown as PublishedContent;
+};
+
+describe('finished pages', () => {
+  it('hold the text, the head and the content of their language', async () => {
+    const { renderSite, build } = await import('./render');
+    expect(build).toMatch(/^[0-9a-f]{8}$/);
+    const pages = await renderSite(both('The $& right <part>'), 'a');
+    expect(pages.map(({ key }) => key)).toEqual([
+      'ar/index.html',
+      'ar/404.html',
+      'en/index.html',
+      'en/404.html',
+    ]);
+    const html = pages[2]?.html ?? '';
+    const [head = '', body = ''] = html.split('</head>');
+    expect(html).toContain('<html lang="en" dir="ltr" data-surface="site">');
+    expect(pages[0]?.html).toContain('<html lang="ar" dir="rtl" data-surface="site">');
+    expect(head).toContain('<title>PRIME IIS | Parts</title>');
+    expect(head.match(/<title>/g)).toHaveLength(1);
+    expect(head).toContain('rel="canonical" href="https://www.primeiis.com/en"');
+    expect(head).toContain('modulepreload" crossorigin href="/assets/quote.js"');
+    expect(head).not.toContain('/assets/index.js"');
+    expect(body).toContain('The $&amp; right &lt;part&gt;');
+    // Readable without scripts
+    expect(body).not.toMatch(/<div hidden|\$RC/);
+    expect(body).toContain('"path":"/en"');
+    expect(pages[3]?.html).toContain('Page not found');
+  });
+
+  it('are not finished with a hole when a part cannot be drawn', async () => {
+    const { renderSite } = await import('./render');
+    const broken = both('x');
+    // Only the homepage uses it, so header and footer would still appear
+    broken.en.a.presentation.supplyPoints = null as never;
+    await expect(renderSite(broken, 'a')).rejects.toThrow();
+    // The next one is not affected
+    expect(await renderSite(both('y'), 'a')).toHaveLength(4);
+  });
+
+  it('cannot be left by a text', () => {
+    const text = embed({
+      path: '/en',
+      site: { ...site, seo: { title: '</script><b>', description: '' } },
+    });
+    expect(text).not.toContain('</script>');
+    expect(JSON.parse(text).site.seo.title).toBe('</script><b>');
+  });
+
+  it('refuse a build without a place for the page', () => {
+    const page = { path: '/en', site, markup: '<div id="root">x</div>', files: [] };
+    expect(() => toDocument('<html></html>', page)).toThrow('#root');
+    expect(filesOf({}, 'missing')).toEqual([]);
+  });
+
+  it('use content of the shape that the API publishes', () => {
+    expect(publishedContentSchema.shape.en.shape.a.safeParse(site).success).toBe(true);
+  });
+});

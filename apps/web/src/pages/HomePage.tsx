@@ -1,5 +1,6 @@
 import type { SiteSnapshot } from '@prime/shared';
 import { Suspense, useEffect, type ComponentType } from 'react';
+import { readFinishedPage } from '../site/finished-page';
 import { goToSection } from '../site/sections';
 import { useSite } from '../site/site-data';
 import { SiteHead } from '../site/SiteHead';
@@ -7,7 +8,11 @@ import { FALLBACK, isTemplateId, TEMPLATES } from '../templates/registry';
 
 /** The browser and the menu looked for the section of the address before the content was there. */
 function GoToHash() {
-  useEffect(() => goToSection(window.location.hash.slice(1)), []);
+  useEffect(() => {
+    // In a finished page, the browser found the section by itself
+    const isDrawn = readFinishedPage()?.path === window.location.pathname;
+    if (!isDrawn) goToSection(window.location.hash.slice(1));
+  }, []);
   return null;
 }
 

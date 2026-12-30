@@ -8,6 +8,29 @@
 | `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
 
+## Phase 07, 2026-12-30
+
+| Check | Result |
+|---|---|
+| Unit, component and API tests | 328 of 328 passed |
+| Browser tests, Chromium | 146 of 146 passed |
+| **Real Cloudflare R2** | **BLOCKED.** Waits for the key (K-19). The test now covers the third bucket too |
+| **Cloudflare Pages Function** | Its code runs in tests and in the local preview. Not yet on Cloudflare, because the project is created in Phase 11 |
+| Types, linting, formatting, secret scan, build | Passed |
+
+**The switching test** goes A, B, C, A in the dashboard. After each step it opens the website without scripts and without an account, like a search engine. Headline, title, description, addresses and content are compared with the start.
+
+**Faults found, now fixed**
+
+- Large parts of the finished pages were hidden until a script ran, so search engines could have missed them.
+- After loading another page in the same tab, the browser jumped to the scroll position of the page before.
+- The safety headers forbade every frame, which would have blocked the preview window on Cloudflare. They also do not apply to pages from a function, so the function sends its own.
+- The automatic review (CodeRabbit) found 9 points, all fixed. The two important ones: a damaged publication could have shown edits that nobody published, and editors had no way to publish a replaced picture.
+
+**Were the tests able to fail?** Six rules were broken one at a time. The tests noticed four. For the other two (another server is faster, one part of a page cannot be drawn) the tests were extended and now notice them.
+
+**Not tested:** real R2 and Cloudflare, and the switch under many visitors.
+
 ## Phase 06, 2026-12-30
 
 | Check | Result |

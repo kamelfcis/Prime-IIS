@@ -72,13 +72,14 @@ beforeEach(async () => {
 });
 
 function setup({ secureCookie = false } = {}) {
+  const logger = createLogger('info', { write: (line) => void logLines.push(line) });
   const modules = createModules({
     db: connection.db,
+    logger,
     store: createStore({ kind: 'local', folder, baseUrl: 'http://localhost' }),
     hashSecret: 'x'.repeat(32),
     secureCookie,
   });
-  const logger = createLogger('info', { write: (line) => void logLines.push(line) });
   return { app: createApp({ config: { webOrigins: [WEB] }, logger, ...modules }), ...modules };
 }
 
@@ -331,6 +332,7 @@ describe('permissions', () => {
     return createModules({
       db: null as unknown as Connection['db'],
       store: null as unknown as ObjectStore,
+      logger: createLogger('silent'),
       hashSecret: 'x',
       secureCookie: false,
     });
@@ -343,6 +345,8 @@ describe('permissions', () => {
     expect(open.map(({ method, path: to }) => `${method} ${to}`)).toEqual([
       'post /auth/login',
       'get /site',
+      // Needs a signed link
+      'get /site/preview',
     ]);
   });
 

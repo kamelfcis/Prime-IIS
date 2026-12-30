@@ -29,6 +29,10 @@ During development the command is `pnpm owner create …`. The password is typed
 
 The API accepts only the exact website address, checks the `Origin` header on every change, and needs the `X-Prime-Client` header, which a plain form cannot send. Together with `SameSite=Strict` this covers CSRF.
 
+## Preview links
+
+A preview link carries the template, its end and a signature made with `HASH_SECRET`. It opens published content only, never drafts or customer data, and cannot be extended. The page tells browsers not to pass its address on to other websites. Only the dashboard's own address may show website pages in a frame.
+
 ## Roles (used as proposed, see M7)
 
 | | Owner | Manager | Sales | Editor |

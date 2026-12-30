@@ -39,7 +39,10 @@ const ar = {
   empty: 'مفيش عمليات من النوع ده',
   more: 'اعرض الأقدم',
   change: (what: string, from: string, to: string) => `${what}: من ${from} إلى ${to}`,
-  fields: { name: 'الاسم', role: 'الدور', status: 'الحالة' } as Record<string, string>,
+  fields: { name: 'الاسم', role: 'الدور', status: 'الحالة', template: 'القالب' } as Record<
+    string,
+    string
+  >,
   values: { active: 'نشط', disabled: 'موقوف' } as Record<string, string>,
   actions: {
     'auth.login': 'دخول',
@@ -55,6 +58,9 @@ const ar = {
     'media.replaced': 'استبدال صورة',
     'media.deleted': 'مسح صورة',
     'document.opened': 'فتح مستند خاص',
+    'template.activated': 'تفعيل قالب',
+    'template.restored': 'الرجوع للقالب السابق',
+    'website.published': 'نشر الموقع',
   } as Record<AuditAction, string>,
 };
 const TEXT: Texts<typeof ar> = {
@@ -73,7 +79,7 @@ const TEXT: Texts<typeof ar> = {
     empty: 'No actions of this kind',
     more: 'Show older',
     change: (what, from, to) => `${what}: from ${from} to ${to}`,
-    fields: { name: 'Name', role: 'Role', status: 'Status' },
+    fields: { name: 'Name', role: 'Role', status: 'Status', template: 'Template' },
     values: { active: 'Active', disabled: 'Disabled' },
     actions: {
       'auth.login': 'Sign-in',
@@ -89,6 +95,9 @@ const TEXT: Texts<typeof ar> = {
       'media.replaced': 'Picture replaced',
       'media.deleted': 'Picture deleted',
       'document.opened': 'Private document opened',
+      'template.activated': 'Template activated',
+      'template.restored': 'Previous template restored',
+      'website.published': 'Website published',
     },
   },
 };
@@ -99,6 +108,7 @@ function useDescribeChanges() {
   const roleName = useSession().language === 'ar' ? 'nameAr' : 'nameEn';
   const show = (field: string, value: unknown) =>
     (field === 'role' && ROLES[value as RoleKey]?.[roleName]) ||
+    (field === 'template' && String(value).toUpperCase()) ||
     text.values[String(value)] ||
     String(value);
   return (changes: AuditEntry['changes']) =>

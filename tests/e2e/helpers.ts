@@ -1,5 +1,7 @@
+import { CLIENT_HEADER } from '../../packages/shared/src/api';
 import { expect, type APIResponse, type Locator, type Page } from '@playwright/test';
 
+export const API = 'http://localhost:4000';
 export const GALLERY = 'http://localhost:5174/gallery';
 export const WIDTHS = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920, 2560, 3840];
 
@@ -11,14 +13,21 @@ export async function open(page: Page, url: string): Promise<void> {
 
 export const TEMPLATES = ['a', 'b', 'c'] as const;
 
-/** The homepage in one template, standing still, with every picture loaded. */
+/** The homepage in one template, through a preview link. Normally it stands still, with every picture loaded. */
 export async function openTemplate(
   page: Page,
   template: (typeof TEMPLATES)[number],
   language: 'ar' | 'en',
+  { still = true } = {},
 ): Promise<void> {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await open(page, `/${language}?template=${template}`);
+  if (still) await page.emulateMedia({ reducedMotion: 'reduce' });
+  const response = await page.request.post(`${API}/v1/website/preview-links`, {
+    headers: { [CLIENT_HEADER]: 'test' },
+    data: { template },
+  });
+  const { token } = (await response.json()) as { token: string };
+  await open(page, `/${language}?preview=${token}`);
+  if (!still) return;
   await page.evaluate(async () => {
     const pictures = [...document.images].filter((img) => img.src);
     for (const img of pictures) img.loading = 'eager';
@@ -211,4 +220,15 @@ export async function openPictures(
   if (!details) return;
   await page.getByRole('button', { name: /motor\.jpg/ }).click();
   await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
+}
+
+/** The preview window of template B in the dashboard. */
+export async function openPreview(page: Page, language: 'ar' | 'en'): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openAdmin(page, '/templates', language);
+  await page
+    .getByRole('button', { name: /^(معاينة|Preview of) / })
+    .nth(1)
+    .click();
+  await expect(page.frameLocator('iframe').getByRole('heading', { level: 1 })).toBeVisible();
 }

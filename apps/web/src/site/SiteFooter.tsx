@@ -1,10 +1,10 @@
 import { useUiLanguage } from '@prime/design-system';
 import type { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import logo from '../assets/PRIME-IIS_horizontal_reversed.svg';
 import { useText } from '../lib/i18n';
 import { isShown } from './sections';
-import { formatPhone, useSite, whatsappLink } from './site-data';
+import { formatPhone, usePreviewSearch, useSite, whatsappLink } from './site-data';
 import { SITE_TEXT } from './texts';
 
 const LINK =
@@ -22,7 +22,7 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
 export function SiteFooter() {
   const text = useText(SITE_TEXT);
   const language = useUiLanguage();
-  const { search } = useLocation();
+  const search = usePreviewSearch();
   const site = useSite();
   const { company, services, social, texts } = site;
   const core = services.filter(({ availability }) => availability === 'core');

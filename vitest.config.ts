@@ -31,7 +31,17 @@ export default defineConfig({
           root: './apps/web',
           environment: 'jsdom',
           include: ['src/**/*.test.{ts,tsx}'],
+          exclude: ['src/server/**'],
           setupFiles: ['./src/test/setup.ts'],
+        },
+      },
+      {
+        extends: './apps/web/vite.config.ts',
+        test: {
+          name: 'web-server',
+          root: './apps/web',
+          environment: 'node',
+          include: ['src/server/**/*.test.{ts,tsx}'],
         },
       },
     ],

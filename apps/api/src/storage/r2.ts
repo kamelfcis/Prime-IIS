@@ -1,12 +1,6 @@
 import { createHash } from 'node:crypto';
 import { AwsClient } from 'aws4fetch';
-import {
-  attachment,
-  CACHE_FOREVER,
-  type ObjectStore,
-  type R2Settings,
-  type Visibility,
-} from './index';
+import { attachment, CACHE_FOREVER, type ObjectStore, type R2Settings, type Bucket } from './index';
 
 const TIMEOUT_MS = 30_000;
 /** A health check should not pay for a request every few seconds. */
@@ -21,25 +15,31 @@ export function createR2Store(settings: R2Settings): ObjectStore {
     region: 'auto',
     retries: 2,
   });
-  const buckets: Record<Visibility, string> = {
+  const buckets: Record<Bucket, string> = {
     public: settings.publicBucket,
     private: settings.privateBucket,
+    site: settings.siteBucket,
   };
-  const address = (visibility: Visibility, key = '') =>
+  const address = (visibility: Bucket, key = '') =>
     `https://${settings.accountId}.r2.cloudflarestorage.com/${buckets[visibility]}/${key}`;
 
-  async function call(method: string, url: string, init: RequestInit = {}): Promise<Response> {
+  async function call(
+    method: string,
+    url: string,
+    init: RequestInit = {},
+    mayMiss = method === 'HEAD',
+  ): Promise<Response> {
     const response = await client.fetch(url, {
       ...init,
       method,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (response.ok || (method === 'HEAD' && response.status === 404)) return response;
+    if (response.ok || (mayMiss && response.status === 404)) return response;
     const code = /<Code>(\w+)<\/Code>/.exec(await response.text())?.[1] ?? '';
     throw new Error(`R2 answered ${response.status} ${code} to ${method}`);
   }
 
-  async function listPage(visibility: Visibility, query: Record<string, string>) {
+  async function listPage(visibility: Bucket, query: Record<string, string>) {
     const url = `${address(visibility)}?${new URLSearchParams({ 'list-type': '2', ...query })}`;
     const xml = await (await call('GET', url)).text();
     const read = (tag: string, from: string) =>
@@ -83,6 +83,10 @@ export function createR2Store(settings: R2Settings): ObjectStore {
       }
       return files;
     },
+    async read(visibility, key) {
+      const response = await call('GET', address(visibility, key), {}, true);
+      return response.ok ? response.text() : null;
+    },
     publicUrl: (key) => `${settings.publicBaseUrl}/${key}`,
     async signedUrl(key, { seconds, filename }) {
       const query = new URLSearchParams({
@@ -97,7 +101,7 @@ export function createR2Store(settings: R2Settings): ObjectStore {
     async check() {
       if (Date.now() - checkedAt < CHECK_KEEP_MS) return;
       await Promise.all(
-        (['public', 'private'] as const).map((visibility) =>
+        (['public', 'private', 'site'] as const).map((visibility) =>
           listPage(visibility, { 'max-keys': '1' }),
         ),
       );
