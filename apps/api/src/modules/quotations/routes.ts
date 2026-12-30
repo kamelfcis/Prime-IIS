@@ -10,6 +10,8 @@ import {
 import {
   createQuotationSchema,
   issueQuotationSchema,
+  previewEmailSchema,
+  sendQuotationSchema,
   NEXT_QUOTATION_STATUSES,
   QUOTATION_PAGE_SIZE,
   quotationInputSchema,
@@ -32,6 +34,7 @@ import { HttpError } from '../../http/errors';
 import { route, type Route } from '../../http/routes';
 import { auditEntry, type AuditOrigin } from '../audit/write';
 import { nextVersion, requireSeen } from '../content/changes';
+import { quotationMessage } from '../emails/compose';
 import type { ModuleContext } from '../index';
 import { getInquiry, setInquiryStatus } from '../inquiries/routes';
 import { newBase, prepareOriginal } from '../media/library';
@@ -123,7 +126,14 @@ async function writeDraft(
   );
 }
 
-export function quotationRoutes({ db, store, library, printer, originOf }: ModuleContext): Route[] {
+export function quotationRoutes({
+  db,
+  store,
+  library,
+  printer,
+  mailer,
+  originOf,
+}: ModuleContext): Route[] {
   const about = (row: Row) => ({
     summary: row.reference,
     entityType: 'quotations',
@@ -262,6 +272,23 @@ export function quotationRoutes({ db, store, library, printer, originOf }: Modul
       .innerJoin(mediaAssets, eq(mediaAssets.id, quotations.pdfMediaId))
       .where(eq(quotations.id, id));
     return found?.file ?? null;
+  }
+
+  async function getIssued(id: unknown): Promise<Row> {
+    const row = await getRow(db, id);
+    if (!row.issuedSnapshot) {
+      throw new HttpError('conflict', 'Issue the quotation first', { id: 'draft' });
+    }
+    return row;
+  }
+  async function getPdf(row: Row, actorId: string) {
+    const known = await findPdf(row.id);
+    if (known) return known;
+    return storePdf(row, actorId).catch(async (error: unknown) => {
+      const other = await findPdf(row.id);
+      if (other) return other;
+      throw error;
+    });
   }
 
   return [
@@ -482,18 +509,57 @@ export function quotationRoutes({ db, store, library, printer, originOf }: Modul
       return present(id);
     }),
 
-    route('quotations.manage', 'post', '/quotations/:id/pdf', async ({ req, user }) => {
-      const row = await getRow(db, req.params.id);
-      if (!row.issuedSnapshot) {
-        throw new HttpError('conflict', 'Issue the quotation first', { id: 'draft' });
+    /** The email as the customer gets it, before anything is sent. */
+    route('quotations.manage', 'post', '/quotations/:id/email/preview', async ({ req }) => {
+      const { message } = previewEmailSchema.parse(req.body);
+      const row = await getIssued(req.params.id);
+      const { subject, html } = await mailer.compose({
+        template: 'quotation',
+        language: row.language,
+        entityId: row.id,
+        message: message || undefined,
+        withFiles: false,
+      });
+      return {
+        subject,
+        html,
+        attachment: `${row.reference}.pdf`,
+        message: quotationMessage(row.issuedSnapshot as unknown as QuotationDocument),
+      };
+    }),
+
+    /** Sends the quotation with its PDF attached. The status changes when it has really left. */
+    route('quotations.manage', 'post', '/quotations/:id/email', async ({ req, res, user }) => {
+      const { key, to, message } = sendQuotationSchema.parse(req.body);
+      if (!mailer.isReady) throw new HttpError('unavailable', 'Sending emails is not set up');
+      const row = await getIssued(req.params.id);
+      if (row.status !== 'issued' && row.status !== 'sent') {
+        throw new HttpError('conflict', 'This offer has ended', { id: 'ended' });
       }
-      const file =
-        (await findPdf(row.id)) ??
-        (await storePdf(row, user.id).catch(async (error: unknown) => {
-          const other = await findPdf(row.id);
-          if (other) return other;
-          throw error;
-        }));
+      // Made now, so that a problem shows up here and not later in the queue
+      await getPdf(row, user.id);
+      await db.transaction(async (tx) => {
+        const isNew = await mailer.queue(tx, {
+          key: `quotation:${row.id}:${key}`,
+          template: 'quotation',
+          language: row.language,
+          recipient: to,
+          subject: row.reference,
+          entity: { type: 'quotations', id: row.id },
+          message: message || undefined,
+          sentBy: user.id,
+        });
+        if (!isNew) return;
+        await auditEntry(tx, originOf(req, user.id), { action: 'email.queued', ...about(row) });
+      });
+      mailer.kick();
+      res.status(202);
+      return { isQueued: true };
+    }),
+
+    route('quotations.manage', 'post', '/quotations/:id/pdf', async ({ req, user }) => {
+      const row = await getIssued(req.params.id);
+      const file = await getPdf(row, user.id);
       const url = await store.signedUrl(file.objectKey, {
         seconds: LINK_SECONDS,
         filename: file.originalFilename,

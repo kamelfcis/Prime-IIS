@@ -98,6 +98,7 @@ export const AUDIT_ACTIONS = [
   'profile_request.approved',
   'profile_request.rejected',
   'profile_request.link',
+  'email.queued',
   'employee.created',
   'employee.updated',
   'employee.deleted',

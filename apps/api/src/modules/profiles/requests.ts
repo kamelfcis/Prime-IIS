@@ -40,12 +40,14 @@ export const about = (row: Pick<Row, 'id' | 'email'>) => ({
 
 /**
  * Makes a new key to the document of an approved request. Older keys stop working. Only the hash is
- * stored, so nobody who reads the database can open the document.
+ * stored, so nobody who reads the database can open the document. An email gives its own key, so
+ * that sending it again keeps the link that may already have arrived.
  */
 export async function issueLink(
   tx: Pick<Database, 'select' | 'insert' | 'update'>,
   hash: (value: string) => string,
   request: Row,
+  token = randomBytes(24).toString('base64url'),
 ): Promise<string> {
   const [found] = await tx
     .select({ mediaId: profileVersions.pdfMediaId })
@@ -58,14 +60,17 @@ export async function issueLink(
     .update(documentLinks)
     .set({ revokedAt: new Date() })
     .where(and(eq(documentLinks.profileRequestId, request.id), isNull(documentLinks.revokedAt)));
-  const token = randomBytes(24).toString('base64url');
-  await tx.insert(documentLinks).values({
-    tokenHash: hash(token),
-    mediaId: found.mediaId,
-    profileRequestId: request.id,
-    expiresAt: new Date(Date.now() + PROFILE_LINK_DAYS * DAY_MS),
-    maxDownloads: MAX_DOWNLOADS,
-  });
+  const expiresAt = new Date(Date.now() + PROFILE_LINK_DAYS * DAY_MS);
+  await tx
+    .insert(documentLinks)
+    .values({
+      tokenHash: hash(token),
+      mediaId: found.mediaId,
+      profileRequestId: request.id,
+      expiresAt,
+      maxDownloads: MAX_DOWNLOADS,
+    })
+    .onConflictDoUpdate({ target: documentLinks.tokenHash, set: { expiresAt, revokedAt: null } });
   const [company] = await tx.select({ website: companySettings.website }).from(companySettings);
   const website = (company?.website ?? 'https://www.primeiis.com').replace(/\/$/, '');
   return `${website}${documentPath(token)}`;
@@ -75,6 +80,7 @@ export function profileRequestRoutes({
   db,
   store,
   hash,
+  mailer,
   ipHashOf,
   originOf,
 }: ModuleContext): Route[] {
@@ -148,7 +154,19 @@ export function profileRequestRoutes({
         .from(profileRequests)
         .where(and(eq(profileRequests.email, values.email), eq(profileRequests.status, 'pending')));
       // Asking twice changes nothing, and nobody learns that the address is known
-      if (!waiting) await db.insert(profileRequests).values({ ...values, id: ulid() });
+      if (!waiting) {
+        const id = ulid();
+        await db.transaction(async (tx) => {
+          await tx.insert(profileRequests).values({ ...values, id });
+          await mailer.queueForTeam(tx, {
+            key: `profile_request.new:${id}`,
+            template: 'profile_request.new',
+            subject: values.email,
+            entity: { type: 'profile_requests', id },
+          });
+        });
+        mailer.kick();
+      }
       return { reference: 'OK' };
     }),
 
@@ -175,7 +193,7 @@ export function profileRequestRoutes({
 
     route('profiles.approve', 'post', '/profile-requests/:id/approve', async ({ req, user }) => {
       const id = String(req.params.id);
-      return db.transaction(async (tx) => {
+      const answer = await db.transaction(async (tx) => {
         const row = await getRow(tx, id);
         if (row.status !== 'pending') {
           throw new HttpError('conflict', 'Someone else decided this in the meantime');
@@ -198,13 +216,25 @@ export function profileRequestRoutes({
           decidedAt: new Date(),
         };
         await tx.update(profileRequests).set(change).where(eq(profileRequests.id, id));
-        const url = await issueLink(tx, hash, { ...row, ...change });
+        // With emails, the link is made while sending and goes to the customer only
+        const isSent = await mailer.queue(tx, {
+          key: `profile:${id}`,
+          template: 'profile',
+          language: row.language,
+          recipient: row.email,
+          subject: row.email,
+          entity: { type: 'profile_requests', id },
+          sentBy: user.id,
+        });
+        const url = isSent ? null : await issueLink(tx, hash, { ...row, ...change });
         await auditEntry(tx, originOf(req, user.id), {
           action: 'profile_request.approved',
           ...about(row),
         });
         return { request: await presentOne(tx, id), url };
       });
+      mailer.kick();
+      return answer;
     }),
 
     route('profiles.approve', 'post', '/profile-requests/:id/reject', async ({ req, user }) => {

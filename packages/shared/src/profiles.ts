@@ -99,8 +99,8 @@ export const profileRequestQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
 });
 export const decideRequestSchema = z.object({ note: optional(500) });
-/** Shown once, right after approving. */
+/** Without emails, the link is shown once, right after approving. With them, it is null. */
 export const issuedLinkSchema = z.object({
   request: profileRequestSchema,
-  url: z.string(),
+  url: z.string().nullable(),
 });

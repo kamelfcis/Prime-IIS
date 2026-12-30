@@ -218,9 +218,9 @@ describe('requests for the profile', () => {
       .post('/v1/profile-requests')
       .set(CLIENT_HEADER, 'web')
       .send({ email: 'buyer@example.com', language: 'en', ...body });
-  const openLink = (url: string) =>
+  const openLink = (url: string | null) =>
     request(app)
-      .post(`/v1/documents/open/${url.split('/').at(-1)}`)
+      .post(`/v1/documents/open/${url?.split('/').at(-1)}`)
       .set(CLIENT_HEADER, 'web');
   const list = async (agent: Agent) =>
     profileRequestPageSchema.parse((await agent.get('/v1/profile-requests').expect(200)).body)
@@ -250,7 +250,7 @@ describe('requests for the profile', () => {
     expect(opened.body.url).toContain('company-profiles/');
     // The key itself is nowhere in the database
     const [stored] = await connection.db.select().from(documentLinks);
-    expect(JSON.stringify(stored)).not.toContain(url.split('/').at(-1));
+    expect(JSON.stringify(stored)).not.toContain(url?.split('/').at(-1));
     await agent.post(`${at}/approve`).expect(409);
   });
 

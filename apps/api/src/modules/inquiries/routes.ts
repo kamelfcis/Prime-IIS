@@ -13,6 +13,8 @@ import {
   inquiryQuerySchema,
   inquiryStatusSchema,
   newInquirySchema,
+  previewEmailSchema,
+  replySchema,
   type Inquiry,
   type InquiryRow,
   type InquiryStatus,
@@ -47,7 +49,7 @@ export async function getInquiry(db: Pick<Database, 'select'>, id: unknown): Pro
   return row;
 }
 
-export function inquiryRoutes({ db, ipHashOf, originOf }: ModuleContext): Route[] {
+export function inquiryRoutes({ db, mailer, ipHashOf, originOf }: ModuleContext): Route[] {
   const limit = createLimiter({ max: 5, windowMs: 10 * 60_000 });
 
   /** The audit log already holds every change of the status, so there is no second list. */
@@ -114,11 +116,19 @@ export function inquiryRoutes({ db, ipHashOf, originOf }: ModuleContext): Route[
       if (homepage) return { reference: 'REQ' };
       const reference = await db.transaction(async (tx) => {
         const next = await nextReference(tx, 'inquiry');
+        const id = ulid();
         await tx
           .insert(inquiries)
-          .values({ ...values, id: ulid(), reference: next, sourceTemplate: template });
+          .values({ ...values, id, reference: next, sourceTemplate: template });
+        await mailer.queueForTeam(tx, {
+          key: `inquiry.new:${id}`,
+          template: 'inquiry.new',
+          subject: next,
+          entity: { type: 'inquiries', id },
+        });
         return next;
       });
+      mailer.kick();
       return { reference };
     }),
 
@@ -163,6 +173,56 @@ export function inquiryRoutes({ db, ipHashOf, originOf }: ModuleContext): Route[
         if (status === current) return;
         await setInquiryStatus(tx, row, status, originOf(req, user.id));
       });
+      return present(id);
+    }),
+
+    route('inquiries.manage', 'post', '/inquiries/:id/reply/preview', async ({ req }) => {
+      const { message } = previewEmailSchema.parse(req.body);
+      const row = await getInquiry(db, req.params.id);
+      const { subject, html } = await mailer.compose({
+        template: 'inquiry.reply',
+        language: row.language,
+        entityId: row.id,
+        message,
+        withFiles: false,
+      });
+      return { subject, html, attachment: null };
+    }),
+
+    /** An answer by email. It also stays with the request, as a note. */
+    route('inquiries.manage', 'post', '/inquiries/:id/reply', async ({ req, user }) => {
+      const { key, message } = replySchema.parse(req.body);
+      if (!mailer.isReady) throw new HttpError('unavailable', 'Sending emails is not set up');
+      const id = String(req.params.id);
+      const origin = originOf(req, user.id);
+      await db.transaction(async (tx) => {
+        const row = await getInquiry(tx, id);
+        if (!row.email) {
+          throw new HttpError('conflict', 'The customer left no email', { id: 'no_email' });
+        }
+        const isNew = await mailer.queue(tx, {
+          key: `inquiry.reply:${id}:${key}`,
+          template: 'inquiry.reply',
+          language: row.language,
+          recipient: row.email,
+          subject: row.reference,
+          entity: { type: 'inquiries', id },
+          message,
+          sentBy: user.id,
+        });
+        if (!isNew) return;
+        await tx
+          .insert(inquiryNotes)
+          .values({ id: ulid(), inquiryId: id, authorId: user.id, body: `✉ ${message}` });
+        if (row.status === 'new') await setInquiryStatus(tx, row, 'in_progress', origin);
+        await auditEntry(tx, origin, {
+          action: 'email.queued',
+          summary: row.email,
+          entityType: 'inquiries',
+          entityId: id,
+        });
+      });
+      mailer.kick();
       return present(id);
     }),
 

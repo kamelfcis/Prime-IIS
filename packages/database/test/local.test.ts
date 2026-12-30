@@ -82,6 +82,7 @@ describe('new database', () => {
       '0000_initial',
       '0001_locks',
       '0002_temporary_passwords',
+      '0003_email_payload',
     ]);
   });
 });
