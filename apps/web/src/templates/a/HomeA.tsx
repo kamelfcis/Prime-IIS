@@ -2,6 +2,7 @@ import { Button, cn } from '@prime/design-system';
 import type { SitePicture } from '@prime/shared';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { ProfileSection } from '../../site/ProfileSection';
+import { QuoteLink } from '../../site/QuoteLink';
 import { QuoteSection } from '../../site/QuoteSection';
 import { goToSection, isShown } from '../../site/sections';
 import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
@@ -103,14 +104,17 @@ function ServiceBlock({
   );
 }
 
+/** The texts of the supply block belong to this service, whatever its position is. */
+const SUPPLY_SERVICE = 'service-spare-parts';
+
 /** Template A, Corporate Precision: light and direct, and it starts with a part number. */
 export default function HomeA({ site }: TemplateProps<'a'>) {
   const { presentation: text, texts, services, categories, brands } = site;
   const [part, setPart] = useState('');
   const core = services.filter(({ availability }) => availability === 'core');
   const onRequest = services.filter(({ availability }) => availability === 'on_request');
-  // The first core service is the supply of parts. The others are maintenance and repair
-  const [supply, ...repair] = core;
+  const supply = core.find(({ id }) => id === SUPPLY_SERVICE);
+  const repair = core.filter((service) => service !== supply);
 
   return (
     <>
@@ -124,7 +128,7 @@ export default function HomeA({ site }: TemplateProps<'a'>) {
           <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-7">
             {categories.map(({ id, name, description, picture }) => (
               <li key={id}>
-                <a href="#quote" className="group flex flex-col">
+                <QuoteLink className="group flex flex-col">
                   <span className="overflow-hidden">
                     <Picture
                       picture={picture}
@@ -139,7 +143,7 @@ export default function HomeA({ site }: TemplateProps<'a'>) {
                     </Heading>
                     <Text className="text-[16.5px] text-steel-600">{description}</Text>
                   </span>
-                </a>
+                </QuoteLink>
               </li>
             ))}
           </ul>

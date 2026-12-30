@@ -41,8 +41,11 @@ function whenIdle(work: () => void): () => void {
 function useFrames(frames: Frames) {
   const stage = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
-  const urls = useRef<string[] | null>(null);
+  /** One entry for each step. Undefined until it has arrived. */
+  const urls = useRef<(string | undefined)[] | null>(null);
   const touched = useRef(false);
+  /** The step that the visitor asked for. */
+  const wanted = useRef<number | null>(null);
   const last = Math.max(frames.length - 1, 0);
   const [position, setPosition] = useState(last);
 
@@ -50,29 +53,40 @@ function useFrames(frames: Frames) {
     if (urls.current) return;
     const width = (stage.current?.clientWidth ?? 0) * Math.min(window.devicePixelRatio, 2);
     const list = frames.map((frame) => frameUrl(frame, width));
-    urls.current = list;
+    const ready: (string | undefined)[] = list.map(() => undefined);
+    urls.current = ready;
     await Promise.all(
-      list.map(async (url) => {
+      list.map(async (url, step) => {
         const picture = new Image();
         picture.src = url;
         // A missing step only means that the picture before it stays a moment longer
-        await picture.decode().catch(() => {});
+        await picture.decode().then(
+          () => {
+            ready[step] = url;
+            // The visitor may already be waiting for this one
+            if (wanted.current === step) show.current(step);
+          },
+          () => {},
+        );
       }),
     );
   });
   const show = useRef((step: number) => {
     const url = urls.current?.[step];
-    if (!image.current || !url) return;
-    image.current.src = url;
-    // The last step is the large picture below
-    image.current.style.opacity = step === last ? '0' : '1';
     setPosition(step);
+    if (!image.current) return;
+    // The last step is the large picture below, so it needs no other
+    if (step === last) image.current.style.opacity = '0';
+    if (step === last || !url) return;
+    image.current.src = url;
+    image.current.style.opacity = '1';
   });
 
   useEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const calm =
       !frames.length ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      still.matches ||
       !window.matchMedia('(min-width: 768px)').matches ||
       (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
     if (calm) return;
@@ -81,6 +95,8 @@ function useFrames(frames: Frames) {
     /** Closes the motor in 0.8 seconds, waits, and opens it in 1.5 seconds. */
     function play(start: number, now: number) {
       if (stopped || touched.current) return;
+      // The setting can change while the pictures load or the motor moves
+      if (still.matches) return show.current(last);
       const seconds = (now - start) / 1000;
       const open =
         seconds < 0.8 ? 1 - seconds / 0.8 : seconds < 1.3 ? 0 : Math.min(1, (seconds - 1.3) / 1.5);
@@ -107,9 +123,9 @@ function useFrames(frames: Frames) {
     prepare: () => void load.current(),
     move(step: number) {
       touched.current = true;
-      setPosition(step);
-      void load.current().then(() => show.current(step));
+      wanted.current = step;
       show.current(step);
+      void load.current();
     },
   };
 }

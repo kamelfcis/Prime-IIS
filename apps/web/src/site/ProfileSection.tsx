@@ -29,7 +29,7 @@ export function ProfileSection({ className }: { className?: string }) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const valid = /^\S+@\S+\.\S{2,}$/.test(email.trim());
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
     setInvalid(!valid);
     setReady(valid);
   }
@@ -47,7 +47,7 @@ export function ProfileSection({ className }: { className?: string }) {
           />
         ) : (
           <form noValidate onSubmit={submit} className="[&_label]:text-[15px]">
-            <Field label={text.label} error={invalid ? text.invalid : undefined}>
+            <Field required label={text.label} error={invalid ? text.invalid : undefined}>
               {(control) => (
                 <div className="flex flex-wrap gap-3">
                   <input

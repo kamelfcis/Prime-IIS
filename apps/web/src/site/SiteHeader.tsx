@@ -23,6 +23,7 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   const other = language === 'ar' ? 'en' : 'ar';
   const home = `/${language}`;
   const sections = SECTION_KEYS.filter((key) => key === 'contact' || isShown(site, key));
+  const withQuote = isShown(site, 'quote');
   const ownLogo = tone === 'dark' ? company.logoReversed : company.logo;
 
   return (
@@ -67,9 +68,11 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
         >
           {other === 'ar' ? 'العربية' : 'English'}
         </Link>
-        <Button asChild variant="primary" size="large" className="hidden sm:inline-flex">
-          <Link to={`${home}${search}#quote`}>{text.quote}</Link>
-        </Button>
+        {withQuote && (
+          <Button asChild variant="primary" size="large" className="hidden sm:inline-flex">
+            <Link to={`${home}${search}#quote`}>{text.quote}</Link>
+          </Button>
+        )}
 
         <Drawer
           side="end"
@@ -96,11 +99,13 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
             ))}
           </nav>
           <div className="flex flex-col gap-3 p-5">
-            <Button asChild variant="primary" size="large">
-              <Link to={`${home}${search}#quote`} onClick={() => setMenuOpen(false)}>
-                {text.quote}
-              </Link>
-            </Button>
+            {withQuote && (
+              <Button asChild variant="primary" size="large">
+                <Link to={`${home}${search}#quote`} onClick={() => setMenuOpen(false)}>
+                  {text.quote}
+                </Link>
+              </Button>
+            )}
             {company.whatsapp && (
               <Button asChild size="large">
                 <a href={whatsappLink(company.whatsapp)}>

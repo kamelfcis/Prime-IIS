@@ -7,7 +7,7 @@ import { forgetSite } from '../site/site-data';
 import { site } from '../test/site';
 import { routes } from './routes';
 
-let answer: SiteSnapshot | Error = site;
+let answer: SiteSnapshot | Response | Error = site;
 let addresses: string[] = [];
 
 beforeEach(() => {
@@ -20,6 +20,7 @@ beforeEach(() => {
     const { pathname, search, searchParams } = new URL(input);
     addresses.push(pathname + search);
     if (answer instanceof Error) throw answer;
+    if (answer instanceof Response) return answer;
     return Response.json({ ...answer, language: searchParams.get('language') });
   });
 });
@@ -84,6 +85,47 @@ describe('website', () => {
     expect(addresses).toEqual(['/v1/site/preview?language=en&template=b']);
   });
 
+  it('says why a preview does not open', async () => {
+    answer = new Response(null, { status: 401 });
+    open('/en?template=b');
+    expect(await screen.findByText(/need a signed-in dashboard account/)).toBeVisible();
+  });
+
+  it('does not blame the account when the API has a fault', async () => {
+    answer = new Response(null, { status: 500 });
+    open('/en?template=b');
+    expect(await screen.findByText('Check your internet connection and try again.')).toBeVisible();
+  });
+
+  it('asks again for content that is older than half a minute', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    open('/en');
+    await title();
+    await userEvent.click(screen.getByRole('link', { name: 'العربية' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'English' }));
+    expect(addresses).toHaveLength(2);
+    now.mockReturnValue(1_031_000);
+    await userEvent.click(screen.getByRole('link', { name: 'العربية' }));
+    await vi.waitFor(() => expect(addresses).toHaveLength(3));
+    now.mockRestore();
+  });
+
+  it('moves focus to the page after a language that had to load', async () => {
+    open('/en');
+    await title();
+    await userEvent.click(screen.getByRole('link', { name: 'العربية' }));
+    await screen.findByRole('link', { name: 'English' });
+    expect(document.getElementById('content')).toHaveFocus();
+  });
+
+  it('keeps the supply texts away from another service', async () => {
+    answer = { ...site, services: site.services.slice(1) };
+    open('/en');
+    await title();
+    expect(screen.queryByText('Matched to your machine.')).not.toBeInTheDocument();
+    expect(screen.getByText('We find the fault.')).toBeVisible();
+  });
+
   it('ignores an unknown template in the address', async () => {
     open('/en?template=evil');
     await title();
@@ -91,11 +133,13 @@ describe('website', () => {
   });
 
   it('removes hidden sections and every link to them', async () => {
-    answer = { ...site, hiddenSections: ['brands', 'services'] };
+    answer = { ...site, hiddenSections: ['brands', 'services', 'quote'] };
     open('/en');
     await title();
     expect(screen.queryByRole('heading', { name: 'Brands' })).not.toBeInTheDocument();
-    expect(document.querySelectorAll('a[href*="#brands"], a[href*="#services"]')).toHaveLength(0);
+    expect(
+      document.querySelectorAll('a[href*="#brands"], a[href*="#services"], a[href*="#quote"]'),
+    ).toHaveLength(0);
   });
 
   it('puts title, description and both languages into the head', async () => {
@@ -130,7 +174,7 @@ describe('quotation request', () => {
     const form = await section();
     await userEvent.type(screen.getByLabelText('Part number'), 'ACS550 & more');
     await userEvent.click(screen.getByRole('button', { name: 'Get a price' }));
-    expect(form.getByLabelText('Part number, model or fault')).toHaveValue('ACS550 & more');
+    expect(form.getByLabelText(/^Part number, model or fault/)).toHaveValue('ACS550 & more');
     await userEvent.type(form.getByLabelText('Phone or WhatsApp'), '01001234567');
     await userEvent.click(form.getByRole('button', { name: 'Send request' }));
 
@@ -140,8 +184,19 @@ describe('quotation request', () => {
     expect(link.origin + link.pathname).toBe('https://wa.me/201003575885');
     expect(link.searchParams.get('text')).toContain('Part number, model or fault: ACS550 & more');
 
-    // Going back keeps what was typed
-    await userEvent.click(form.getByRole('button', { name: 'Change the request' }));
+    // Another part opens the form again and keeps what else was typed
+    await userEvent.clear(screen.getByLabelText('Part number'));
+    await userEvent.type(screen.getByLabelText('Part number'), 'S7-1200');
+    await userEvent.click(screen.getByRole('button', { name: 'Get a price' }));
+    expect(form.queryByRole('link', { name: 'Send on WhatsApp' })).not.toBeInTheDocument();
     expect(form.getByLabelText('Phone or WhatsApp')).toHaveValue('01001234567');
+  });
+
+  it('refuses an email address that cannot exist', async () => {
+    open('/en');
+    await title();
+    await userEvent.type(screen.getByLabelText(/^Work email/), 'person@@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Request profile' }));
+    expect(screen.getByText('Enter a valid email address.')).toBeVisible();
   });
 });

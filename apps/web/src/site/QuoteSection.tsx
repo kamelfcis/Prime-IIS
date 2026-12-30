@@ -122,7 +122,9 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
   const text = useText(TEXT);
   const { language } = useSite();
   const form = useRef<HTMLFormElement>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [ready, setReady] = useState<{ message: string; partNumber: string } | null>(null);
+  // Another part number from the first screen makes the prepared message wrong
+  const message = ready?.partNumber === partNumber ? ready.message : null;
   const [errors, setErrors] = useState<{ details?: string; contact?: string }>({});
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -147,17 +149,16 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
       [text.contactPhone, read('phone')],
       [text.contactEmail, read('email')],
     ];
-    setMessage(
-      lines
-        .filter(([, value]) => value)
-        .map(([label, value]) => (label ? `${label}: ${value}` : value))
-        .join('\n'),
-    );
+    const summary = lines
+      .filter(([, value]) => value)
+      .map(([label, value]) => (label ? `${label}: ${value}` : value))
+      .join('\n');
+    setReady({ message: summary, partNumber });
   }
 
   return (
     <>
-      {message && <ReadyMessage message={message} onEdit={() => setMessage(null)} />}
+      {message && <ReadyMessage message={message} onEdit={() => setReady(null)} />}
       <form
         ref={form}
         noValidate
@@ -211,7 +212,7 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
             </select>
           )}
         </Field>
-        <Field label={text.details} error={errors.details} className="sm:col-span-2">
+        <Field required label={text.details} error={errors.details} className="sm:col-span-2">
           {(control) => (
             <textarea
               // A part number from the first screen arrives here

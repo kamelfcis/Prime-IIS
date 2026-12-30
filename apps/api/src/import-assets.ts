@@ -76,6 +76,11 @@ const LINKS: Record<string, Link> = {
         .set({ presentation: sql`replace(${presentation}, ${`"${assetId}"`}, ${`"${mediaId}"`})` })
         .where(eq(sql`${websiteTemplateConfigs.templateId}`, templateId));
     }
+    const template = await db.query.websiteTemplateConfigs.findFirst({
+      where: eq(sql`${websiteTemplateConfigs.templateId}`, templateId),
+    });
+    // The template may show another picture by now
+    if (!JSON.stringify(template?.presentation ?? {}).includes(`"${mediaId}"`)) return;
     await db
       .insert(mediaUsages)
       .values({

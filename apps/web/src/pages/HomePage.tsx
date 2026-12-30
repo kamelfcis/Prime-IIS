@@ -1,16 +1,13 @@
 import type { SiteSnapshot } from '@prime/shared';
 import { Suspense, useEffect, type ComponentType } from 'react';
-import { useLocation } from 'react-router';
+import { goToSection } from '../site/sections';
 import { useSite } from '../site/site-data';
 import { SiteHead } from '../site/SiteHead';
 import { FALLBACK, isTemplateId, TEMPLATES } from '../templates/registry';
 
-/** The browser looked for the section of the address before the content was there. */
+/** The browser and the menu looked for the section of the address before the content was there. */
 function GoToHash() {
-  const { hash } = useLocation();
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash]);
+  useEffect(() => goToSection(window.location.hash.slice(1)), []);
   return null;
 }
 

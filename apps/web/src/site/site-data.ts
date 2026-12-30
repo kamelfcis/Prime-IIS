@@ -3,9 +3,13 @@ import { createContext, use, useEffect, useState } from 'react';
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
+/** No right to see a preview, or anything else that went wrong. */
+export type Failure = 'access' | 'loading';
 export type SiteRequest = { language: Language; preview: TemplateId | null };
 /** Kept while the visitor is here, so going back or changing language is immediate. */
-const loaded = new Map<string, SiteSnapshot>();
+const loaded = new Map<string, { site: SiteSnapshot; at: number }>();
+/** As long as the API allows. After that, the page asks again while it shows what it has. */
+const FRESH_MS = 30_000;
 const addressOf = ({ language, preview }: SiteRequest) =>
   preview
     ? `/v1/site/preview?language=${language}&template=${preview}`
@@ -19,30 +23,47 @@ export const forgetSite = () => loaded.clear();
  */
 export function useSiteData(request: SiteRequest) {
   const address = addressOf(request);
+  const isPreview = request.preview !== null;
   // The attempt is part of the state, so that "try again" starts over
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<{ address: string; attempt: number; failed: boolean }>();
+  const [result, setResult] = useState<{
+    address: string;
+    site?: SiteSnapshot;
+    failed?: Failure;
+  }>();
 
   useEffect(() => {
-    if (loaded.has(address)) return;
+    const known = loaded.get(address);
+    if (known && Date.now() - known.at < FRESH_MS) return;
     const abort = new AbortController();
-    fetch(`${BASE_URL}${address}`, { credentials: 'include', signal: abort.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`The API answered with status ${response.status}`);
-        loaded.set(address, (await response.json()) as SiteSnapshot);
-        if (!abort.signal.aborted) setResult({ address, attempt, failed: false });
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setResult({ address, attempt, failed: true });
+    async function load(): Promise<{ site?: SiteSnapshot; failed?: Failure }> {
+      const response = await fetch(`${BASE_URL}${address}`, {
+        credentials: 'include',
+        signal: abort.signal,
+      });
+      if ([401, 403].includes(response.status)) return { failed: 'access' };
+      if (!response.ok) return { failed: 'loading' };
+      const site = (await response.json()) as SiteSnapshot;
+      // Previews are never kept, because the right to see them can end
+      if (!isPreview) loaded.set(address, { site, at: Date.now() });
+      return { site };
+    }
+    load()
+      .catch(() => ({ failed: 'loading' as const }))
+      .then((answer) => {
+        if (!abort.signal.aborted) setResult({ address, ...answer });
       });
     return () => abort.abort();
-  }, [address, attempt]);
+  }, [address, attempt, isPreview]);
 
-  const failed = result?.failed === true && result.address === address;
+  const current = result?.address === address ? result : undefined;
   return {
-    site: loaded.get(address) ?? null,
-    failed: failed && result.attempt === attempt,
-    retry: () => setAttempt((count) => count + 1),
+    site: current?.site ?? loaded.get(address)?.site ?? null,
+    failed: current?.failed ?? null,
+    retry() {
+      setResult(undefined);
+      setAttempt((count) => count + 1);
+    },
   };
 }
 

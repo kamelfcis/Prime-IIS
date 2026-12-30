@@ -7,7 +7,7 @@ import { SkipLink } from '../lib/SkipLink';
 import { useFocusOnNavigation } from '../lib/use-focus-on-navigation';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { FALLBACK, isTemplateId, TEMPLATES } from '../templates/registry';
-import { SiteContext, useSiteData, type SiteRequest } from './site-data';
+import { SiteContext, useSiteData, type Failure, type SiteRequest } from './site-data';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { SITE_TEXT } from './texts';
@@ -22,14 +22,14 @@ function Waiting() {
   );
 }
 
-function LoadFailed({ isPreview, onRetry }: { isPreview: boolean; onRetry: () => void }) {
+function LoadFailed({ reason, onRetry }: { reason: Failure; onRetry: () => void }) {
   const text = useText(SITE_TEXT);
   return (
     <main id="content" className="page-container py-20">
       <title>PRIME IIS</title>
       <h1 className="text-section leading-[1.1] font-bold">{text.loadFailed}</h1>
       <p className="mt-3 text-muted-foreground">
-        {isPreview ? text.previewFailed : text.loadFailedBody}
+        {reason === 'access' ? text.previewFailed : text.loadFailedBody}
       </p>
       <Button variant="primary" size="large" className="mt-8" onClick={onRetry}>
         {text.retry}
@@ -55,10 +55,9 @@ function Frame({ request, children }: { request: SiteRequest; children: ReactNod
   const { site, failed, retry } = useSiteData(request);
   const isHome = useMatch('/:lang') !== null;
   const content = useRef<HTMLElement>(null);
-  useFocusOnNavigation(content);
+  useFocusOnNavigation(content, site !== null);
 
-  if (failed) return <LoadFailed isPreview={request.preview !== null} onRetry={retry} />;
-  if (!site) return <Waiting />;
+  if (!site) return failed ? <LoadFailed reason={failed} onRetry={retry} /> : <Waiting />;
   // Only the homepage begins with a picture that the header can lie on
   const { tone } = TEMPLATES[isTemplateId(site.template) ? site.template : FALLBACK];
   return (

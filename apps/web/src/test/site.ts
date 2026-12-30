@@ -33,7 +33,13 @@ export const site: SiteOf<'a'> = {
     logoReversed: null,
   },
   services: [
-    { id: 's1', name: 'Supply', description: 'Parts', availability: 'core', picture: null },
+    {
+      id: 'service-spare-parts',
+      name: 'Supply',
+      description: 'Parts',
+      availability: 'core',
+      picture: null,
+    },
     { id: 's2', name: 'Motor repair', description: 'Tests', availability: 'core', picture: null },
     {
       id: 's3',

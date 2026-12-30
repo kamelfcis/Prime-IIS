@@ -65,7 +65,7 @@ test('A: the part number continues in the quotation form', async ({ page }) => {
   await page.getByLabel('Start with a part number or model').fill('6SL3210');
   await page.keyboard.press('Enter');
   await expect(page.locator('#quote')).toBeInViewport();
-  await expect(page.getByLabel('Part number, model or fault')).toHaveValue('6SL3210');
+  await expect(page.getByLabel(/^Part number, model or fault/)).toHaveValue('6SL3210');
 });
 
 test('B: the motor opens, and the parts can be chosen with the keyboard', async ({ page }) => {
@@ -107,6 +107,25 @@ for (const [name, prepare] of [
     await expect(page.getByRole('slider')).toHaveValue('22');
   });
 }
+
+test('B: a picture that does not arrive leaves the one before it', async ({ page }) => {
+  await page.route(/motor-frame-10\//, (route) => route.abort());
+  await openTemplate(page, 'b', 'en');
+  const slider = page.getByRole('slider');
+  await slider.fill('11');
+  const moving = page.locator('main img[alt=""]').first();
+  await expect(moving).toHaveAttribute('src', /motor-frame-11/);
+  await slider.fill('10');
+  await expect(slider).toHaveValue('10');
+  await expect(moving).toHaveAttribute('src', /motor-frame-11/);
+});
+
+test('from another page, the menu leads to the section and moves focus there', async ({ page }) => {
+  await open(page, '/en/missing');
+  await page.getByRole('navigation').getByRole('link', { name: 'Brands' }).click();
+  await expect(page.locator('#brands')).toBeInViewport();
+  await expect(page.locator('#brands')).toBeFocused();
+});
 
 test('C: the speed follows the frequency, and the rotor respects reduced motion', async ({
   page,

@@ -12,8 +12,8 @@
 
 | Check | Result |
 |---|---|
-| Unit, component and API tests | 281 of 281 passed |
-| Browser tests, Chromium | 131 of 131 passed |
+| Unit, component and API tests | 288 of 288 passed |
+| Browser tests, Chromium | 133 of 133 passed |
 | **Real Cloudflare R2** | **BLOCKED.** Waits for the key (K-19) |
 | Types, linting, formatting, secret scan, build | Passed |
 
@@ -37,6 +37,8 @@ This was a comparison by eye and by position, not pixel by pixel, because the co
 - The names on the bright breaker picture in B were hard to read.
 - A link to a section, such as `/en#quote`, opened at the top because the content arrived later.
 - The numbers on B's motor had names that voice control could not match.
+
+- The automatic review (CodeRabbit) found 15 points, all minor, all fixed. Examples: a prepared WhatsApp message kept the old part number, links led to a hidden quotation form, and keyboard focus got lost when a page loaded slowly. While fixing them, a new test found that B's motor could stay still after the first touch.
 
 **Were the tests able to fail?** Four rules were broken one at a time: drafts hidden, no half animation, the fallback template, hidden sections. The tests noticed all four.
 

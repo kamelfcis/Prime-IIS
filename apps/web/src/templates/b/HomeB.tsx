@@ -2,6 +2,7 @@ import { Button, cn } from '@prime/design-system';
 import type { SitePicture } from '@prime/shared';
 import { useText } from '../../lib/i18n';
 import { ProfileSection } from '../../site/ProfileSection';
+import { QuoteLink } from '../../site/QuoteLink';
 import { QuoteSection } from '../../site/QuoteSection';
 import { isShown } from '../../site/sections';
 import { SITE_TEXT } from '../../site/texts';
@@ -22,10 +23,7 @@ function Tile({
 }) {
   return (
     <li className={className}>
-      <a
-        href="#quote"
-        className="group relative block h-[clamp(300px,60vw,420px)] overflow-hidden bg-navy-900"
-      >
+      <QuoteLink className="group relative block h-[clamp(300px,60vw,420px)] overflow-hidden bg-navy-900">
         <Picture
           picture={picture}
           alt=""
@@ -40,7 +38,7 @@ function Tile({
           </Heading>
           <Text className="text-[16.5px] text-navy-100">{body}</Text>
         </span>
-      </a>
+      </QuoteLink>
     </li>
   );
 }

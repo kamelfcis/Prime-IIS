@@ -15,7 +15,7 @@ The shape of the content, `siteSnapshotSchema`, and the texts of each template, 
 - Templates receive a `SiteSnapshot` and never call the API themselves.
 - Each template is a separate bundle, so visitors download only the active one.
 - An unknown setting falls back to `a`, damaged texts fall back to the approved ones, and both write an error to the log.
-- A new template needs an id in `TEMPLATE_IDS`, its texts, one component and one line in the registry.
+- A new template needs an id in `TEMPLATE_IDS`, its texts and its line in `siteSnapshotSchema` (`packages/shared/src/site.ts`), a row in `TEMPLATE_ROWS`, a migration that extends the check `ck_template_id`, one component and one line in the registry.
 
 ## What is shared and what is not
 

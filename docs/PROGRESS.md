@@ -33,7 +33,7 @@
 
 **Tests:** see [TEST_REPORT](TEST_REPORT.md).
 
-**Responsive check:** all three templates pass at all 11 widths in both languages, without axe findings.
+**Responsive check:** all three templates fit all 11 widths in both languages. axe has no findings at 390 and 1440 px.
 
 **Acceptance criteria:** all 5 passed, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md).
 
