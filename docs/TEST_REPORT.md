@@ -12,7 +12,7 @@
 
 | Check | Result |
 |---|---|
-| Unit, component and API tests | 552 of 552 passed. The real R2 tests run in GitHub Actions |
+| Unit, component and API tests | 558 of 558 passed. The real R2 tests run in GitHub Actions |
 | Browser tests, Chromium | 247 of 247 passed |
 | QR code | Read back from the drawn card by a decoder, and its page opened without an account |
 | Company profile | 16 pages in each language compared one by one with the approved PDFs. Pages 14 and 15 differ on purpose, because missing details are left out |
@@ -26,6 +26,7 @@
 - A long email address as a heading made the page scroll sideways on phones.
 - Phone numbers in Arabic hints were shown in the wrong order.
 - Pictures were missing in the preview of the profile on a local server.
+- The automatic review (CodeRabbit) found 20 points, all fixed. The important ones: a late email could end a newer link, a server that stopped at the wrong moment left a sent quotation as "issued", and links were wrong when the website in the settings is a page such as /en.
 
 **Were the tests able to fail?** 13 rules were broken one at a time. The tests noticed 12, and the test for the last one was extended.
 

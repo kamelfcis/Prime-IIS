@@ -24,7 +24,7 @@ import { createLimiter } from '../../http/limiter';
 import { route, type Route } from '../../http/routes';
 import { auditEntry } from '../audit/write';
 import type { ModuleContext } from '../index';
-import { searchPattern } from '../references';
+import { onWebsite, searchPattern } from '../references';
 
 type Reader = Pick<Database, 'select'>;
 type Row = typeof profileRequests.$inferSelect;
@@ -72,8 +72,7 @@ export async function issueLink(
     })
     .onConflictDoUpdate({ target: documentLinks.tokenHash, set: { expiresAt, revokedAt: null } });
   const [company] = await tx.select({ website: companySettings.website }).from(companySettings);
-  const website = (company?.website ?? 'https://www.primeiis.com').replace(/\/$/, '');
-  return `${website}${documentPath(token)}`;
+  return onWebsite(company?.website, `${documentPath(token)}?lang=${request.language}`);
 }
 
 export function profileRequestRoutes({

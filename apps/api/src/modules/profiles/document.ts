@@ -81,7 +81,7 @@ export function drawProfile(document: ProfileDocument): string {
 
   function draw(page: ProfilePage): Html {
     const text = (key: string) =>
-      content.texts[`${page.id}.${key}`]?.trim() || page.texts[key] || '';
+      content.texts[`${page.id}.${key}`]?.trim() ?? page.texts[key] ?? '';
     const fill = (kind: string, key: string): Html | string => {
       if (kind === 'text') return text(key);
       if (kind === 'about') return about[key as keyof typeof about] ?? '';

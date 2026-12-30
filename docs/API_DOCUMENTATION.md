@@ -67,7 +67,7 @@ The name of an uploaded file travels in the header `X-File-Name`, percent-encode
 | `POST /inquiries/:id/reply/preview`, `/reply` | `inquiries.manage` | An answer by email. It also stays as a note |
 | `GET /emails?type=&id=` | As for the entry | Emails of a quotation, request or profile request, and whether sending is set up |
 | `POST /emails/:id/retry` | As for the entry | Tries a failed email again |
-| `GET`, `POST /employees`, `GET`, `PUT`, `DELETE /employees/:id` | `employees.manage` | Employees and their cards |
+| `GET`, `POST /employees`, `PUT`, `DELETE /employees/:id` | `employees.manage` | Employees and their cards |
 | `POST /employees/:id/preview`, `/pdf` | `employees.manage` | The card as HTML, and the print file |
 | `GET /cards/:slug` | Public | A digital card that is switched on |
 | `GET`, `POST /profiles`, `GET`, `PUT`, `DELETE /profiles/:id` | `profiles.edit` | Versions of the company profile. Only drafts can change |

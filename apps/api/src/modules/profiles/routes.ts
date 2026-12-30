@@ -216,19 +216,24 @@ export function profileRoutes({ db, store, library, printer, originOf }: ModuleC
   }
   /** Pictures inside a version cannot be deleted from the library. */
   async function noteUses(
-    tx: Pick<Database, 'insert' | 'delete'>,
+    tx: Pick<Database, 'select' | 'insert' | 'delete'>,
     versionId: string,
-    content: ProfileContent,
+    /** Nothing for a version that is about to be deleted. */
+    shown: { language: Language; content: ProfileContent } | null,
   ) {
     await tx
       .delete(mediaUsages)
       .where(
         and(eq(mediaUsages.entityType, 'profile_versions'), eq(mediaUsages.entityId, versionId)),
       );
-    const ids = [...new Set(Object.values(content.pictures))];
-    if (!ids.length) return;
+    if (!shown) return;
+    const known = await tx
+      .select({ id: mediaAssets.id })
+      .from(mediaAssets)
+      .where(inArray(mediaAssets.id, pictureIds(shown.language, shown.content)));
+    if (!known.length) return;
     await tx.insert(mediaUsages).values(
-      ids.map((mediaId) => ({
+      known.map(({ id: mediaId }) => ({
         mediaId,
         entityType: 'profile_versions',
         entityId: versionId,
@@ -270,7 +275,7 @@ export function profileRoutes({ db, store, library, printer, originOf }: ModuleC
           })
           .returning();
         if (!created) throw new Error('The version was not stored');
-        await noteUses(tx, created.id, content);
+        await noteUses(tx, created.id, { language, content });
         await auditEntry(tx, originOf(req, user.id), {
           action: 'profile.created',
           ...about(created),
@@ -295,7 +300,7 @@ export function profileRoutes({ db, store, library, printer, originOf }: ModuleC
           .update(profileVersions)
           .set({ content, updatedAt: nextVersion(row.updatedAt) })
           .where(eq(profileVersions.id, id));
-        await noteUses(tx, id, content);
+        await noteUses(tx, id, { language: row.language, content });
         await auditEntry(tx, originOf(req, user.id), { action: 'profile.updated', ...about(row) });
       });
       return presentFull(db, await getRow(db, id));
@@ -309,7 +314,7 @@ export function profileRoutes({ db, store, library, printer, originOf }: ModuleC
             id: 'approved',
           });
         }
-        await noteUses(tx, row.id, approvedContent(row.language));
+        await noteUses(tx, row.id, null);
         await tx.delete(profileVersions).where(eq(profileVersions.id, row.id));
         await auditEntry(tx, originOf(req, user.id), { action: 'profile.deleted', ...about(row) });
       });
@@ -347,7 +352,7 @@ export function profileRoutes({ db, store, library, printer, originOf }: ModuleC
       const paper = await drawForPrint(row, contentOf(row));
       // Nothing in [brackets] may reach a customer
       const text = paper.replace(/<style>[\s\S]*?<\/style>|<[^>]*>/g, ' ');
-      const placeholder = /\[[^\][]{2,60}\]/.exec(text)?.[0];
+      const placeholder = /\[[^\][]+\]/.exec(text)?.[0];
       if (placeholder) {
         throw new HttpError('validation_failed', `Replace ${placeholder} first`, {
           content: 'placeholder',

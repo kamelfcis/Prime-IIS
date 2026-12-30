@@ -337,13 +337,15 @@ function Editor({ profile, onLeave }: { profile: Profile; onLeave: () => void })
         onSubmit={(event) => void form.submit(event)}
         className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-[4fr_4fr_5fr]"
       >
-        <PageList
-          pages={pages}
-          form={form}
-          isLocked={isLocked}
-          current={chosen}
-          onChoose={setChosen}
-        />
+        <FormFields isSaving={form.isSaving}>
+          <PageList
+            pages={pages}
+            form={form}
+            isLocked={isLocked}
+            current={chosen}
+            onChoose={setChosen}
+          />
+        </FormFields>
         <div className="flex min-w-0 flex-col gap-5">
           {page && (
             <FormFields isSaving={form.isSaving || isLocked}>

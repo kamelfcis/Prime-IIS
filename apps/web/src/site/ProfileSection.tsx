@@ -97,6 +97,7 @@ export function ProfileSection({ className }: { className?: string }) {
                     dir="ltr"
                     autoComplete="email"
                     maxLength={254}
+                    readOnly={state === 'sending'}
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     className={cn(

@@ -21,8 +21,8 @@ export function toVcard(card: DigitalCard, language: Language): string {
     card.company.website && `URL:${card.company.website}`,
     address && `ADR;TYPE=WORK:;;${escape(address)};;;;`,
     'END:VCARD',
-    '',
   ]
-    .filter((line) => line !== null && line !== false)
+    .filter(Boolean)
+    .concat('')
     .join('\r\n');
 }

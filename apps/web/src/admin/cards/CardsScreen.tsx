@@ -119,6 +119,7 @@ const BLANK: EmployeeInput = {
 /** Both sides and the front, drawn by the server like the print file. */
 function Paper({ employee, values }: { employee: Employee; values: EmployeeInput }) {
   const text = useText(TEXT);
+  const errorText = useText(ERROR_TEXT);
   const typed = useSettled(JSON.stringify(values));
   const paper = useQuery({
     queryKey: [PATH, 'paper', employee.id, employee.qrTarget, typed],
@@ -141,6 +142,8 @@ function Paper({ employee, values }: { employee: Employee; values: EmployeeInput
           <div className="flex h-190 max-sm:h-140">
             <Screen document={paper.data.html} title={text.preview} width={411} />
           </div>
+        ) : paper.isError ? (
+          <ErrorState title={errorText.failed} onRetry={() => void paper.refetch()} />
         ) : (
           <LoadingRows />
         )}

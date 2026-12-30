@@ -1,6 +1,13 @@
 import { documentSequences, type Database } from '@prime/database';
 import { sql } from 'drizzle-orm';
 
+/**
+ * A page of the website. The address in the settings may be a page itself, such as /en, so only
+ * its beginning counts.
+ */
+export const onWebsite = (website: string | null | undefined, path: string): string =>
+  new URL(path, website ?? 'https://www.primeiis.com').href;
+
 /** Today in Cairo, as YYYY-MM-DD, whatever the time zone of the server. */
 export const todayInCairo = (now = new Date()): string =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(now);

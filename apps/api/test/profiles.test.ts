@@ -168,6 +168,7 @@ describe('versions of the company profile', () => {
     const [motorsAt, partsAt] = ['Electrical motors', 'Industrial spare parts'].map((title) =>
       contents.indexOf(title),
     );
+    expect(motorsAt).toBeGreaterThanOrEqual(0);
     expect(motorsAt).toBeLessThan(partsAt ?? 0);
     // A picture in use stays in the library
     await agent.delete('/v1/media/other').expect(409);
@@ -203,6 +204,28 @@ describe('versions of the company profile', () => {
     expect(await active()).toEqual([1]);
   });
 
+  it('leave a text out that was emptied, and keep the pictures of the approved pages', async () => {
+    const agent = await signIn();
+    const draft = await start(agent);
+    const before = await draw(agent, draft, '07');
+    const [text] = draft.pages.find(({ id }) => id === '07')?.texts ?? [];
+    expect(before).toContain(text?.approved);
+    const saved = parse(await save(agent, draft, { texts: { [text?.key ?? '']: '' } }).expect(200));
+    expect(await draw(agent, saved, '07')).not.toContain(text?.approved);
+    const picture = draft.pages.find(({ id }) => id === '07')?.pictures[0]?.approvedId;
+    await agent.delete(`/v1/media/${picture}`).expect(409);
+    await agent.delete(`/v1/profiles/${draft.id}`).expect(204);
+    await agent.delete(`/v1/media/${picture}`).expect(204);
+  });
+
+  it('refuse a placeholder of any length', async () => {
+    const agent = await signIn();
+    for (const address of ['[X]', `[${'long '.repeat(20)}]`]) {
+      await connection.db.update(companySettings).set({ addressEn: address });
+      await approve(agent, await start(agent)).expect(422);
+    }
+  });
+
   it('refuse a forgotten placeholder', async () => {
     const agent = await signIn();
     await connection.db.update(companySettings).set({ addressEn: '[Street, city]' });
@@ -212,6 +235,8 @@ describe('versions of the company profile', () => {
   });
 });
 
+const tokenOf = (url: string | null) => url && new URL(url).pathname.split('/').at(-1);
+
 describe('requests for the profile', () => {
   const ask = (body: object = {}) =>
     request(app)
@@ -220,7 +245,7 @@ describe('requests for the profile', () => {
       .send({ email: 'buyer@example.com', language: 'en', ...body });
   const openLink = (url: string | null) =>
     request(app)
-      .post(`/v1/documents/open/${url?.split('/').at(-1)}`)
+      .post(`/v1/documents/open/${tokenOf(url)}`)
       .set(CLIENT_HEADER, 'web');
   const list = async (agent: Agent) =>
     profileRequestPageSchema.parse((await agent.get('/v1/profile-requests').expect(200)).body)
@@ -245,12 +270,12 @@ describe('requests for the profile', () => {
       (await agent.post(`${at}/approve`).expect(200)).body,
     );
     expect(decided).toMatchObject({ status: 'approved', decidedBy: 'Test owner' });
-    expect(url).toMatch(/^https:\/\/www\.primeiis\.com\/document\/[\w-]{32}$/);
+    expect(url).toMatch(/^https:\/\/www\.primeiis\.com\/document\/[\w-]{32}\?lang=en$/);
     const opened = await openLink(url).expect(200);
     expect(opened.body.url).toContain('company-profiles/');
     // The key itself is nowhere in the database
     const [stored] = await connection.db.select().from(documentLinks);
-    expect(JSON.stringify(stored)).not.toContain(url?.split('/').at(-1));
+    expect(JSON.stringify(stored)).not.toContain(tokenOf(url));
     await agent.post(`${at}/approve`).expect(409);
   });
 
@@ -271,6 +296,16 @@ describe('requests for the profile', () => {
     await connection.db.update(documentLinks).set({ expiresAt: new Date(Date.now() - 1000) });
     await openLink(third).expect(404);
     await openLink('https://x/made-up').expect(404);
+  });
+
+  it('lead to the page, also when the website in the settings is a page itself', async () => {
+    await connection.db.update(companySettings).set({ website: 'https://www.example.com/en' });
+    const agent = await signIn();
+    await approve(agent, await start(agent)).expect(200);
+    await ask().expect(201);
+    const at = `/v1/profile-requests/${(await list(agent))[0]?.id}`;
+    const { url } = issuedLinkSchema.parse((await agent.post(`${at}/approve`)).body);
+    expect(url).toMatch(/^https:\/\/www\.example\.com\/document\//);
   });
 
   it('can be rejected with a note, once', async () => {

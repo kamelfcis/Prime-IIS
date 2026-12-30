@@ -12,6 +12,7 @@ import {
   mediaAssets,
   profileRequests,
   profileVersions,
+  quotations,
   runMigrations,
   seedBase,
   type Connection,
@@ -329,6 +330,16 @@ describe('the queue', () => {
     expect(sent).toHaveLength(1);
   });
 
+  it('finishes a quotation after a server stopped between the email and the status', async () => {
+    const server = start();
+    const { agent, at } = await press(server);
+    await connection.db.update(quotations).set({ status: 'issued' });
+    server.mailer.kick();
+    await server.mailer.settled();
+    expect((await agent.get(at)).body.status).toBe('sent');
+    expect(sent).toHaveLength(1);
+  });
+
   it('never writes to strangers outside production', async () => {
     const server = start({ allowed: ['me@example.com'] });
     await press(server);
@@ -392,7 +403,8 @@ describe('requests from the website', () => {
 });
 
 describe('the company profile by email', () => {
-  it('goes to the customer with a link that survives a second try', async () => {
+  /** An approved profile, and one request that waits for a person. */
+  async function prepare() {
     const server = start();
     await server.store.put('private', {
       key: 'p.pdf',
@@ -427,8 +439,13 @@ describe('the company profile by email', () => {
 
     const agent = await signIn(server, 'owner');
     const [row] = await connection.db.select().from(profileRequests);
+    return { server, agent, at: `/v1/profile-requests/${row?.id}` };
+  }
+
+  it('goes to the customer with a link that survives a second try', async () => {
+    const { server, agent, at } = await prepare();
     failures = [new SendError('unreachable', true)];
-    const answer = await agent.post(`/v1/profile-requests/${row?.id}/approve`).expect(200);
+    const answer = await agent.post(`${at}/approve`).expect(200);
     // The link belongs to the customer, so the dashboard does not show it
     expect(issuedLinkSchema.parse(answer.body).url).toBeNull();
     await server.mailer.settled();
@@ -439,10 +456,27 @@ describe('the company profile by email', () => {
     const stored = await connection.db.select().from(documentLinks);
     expect(stored).toHaveLength(1);
     expect(stored[0]?.tokenHash).toBe(before?.tokenHash);
-    const token = /\/document\/([\w-]+)"/.exec(sent[1]?.html ?? '')?.[1];
+    const token = /\/document\/([\w-]+)\?lang=en"/.exec(sent[1]?.html ?? '')?.[1];
     expect(token).toMatch(/^[\w-]{32,}$/);
     await request(server.app)
       .post(`/v1/documents/open/${token}`)
+      .set(CLIENT_HEADER, 'web')
+      .expect(200);
+  });
+
+  it('does not leave any more when someone made a newer link', async () => {
+    const { server, agent, at } = await prepare();
+    failures = [new SendError('unreachable', true)];
+    await agent.post(`${at}/approve`).expect(200);
+    await server.mailer.settled();
+    const { url } = issuedLinkSchema.parse((await agent.post(`${at}/link`).expect(200)).body);
+    await skipPause();
+    server.mailer.kick();
+    await server.mailer.settled();
+    expect(sent).toHaveLength(1);
+    const { pathname } = new URL(url ?? '');
+    await request(server.app)
+      .post(pathname.replace('/document', '/v1/documents/open'))
       .set(CLIENT_HEADER, 'web')
       .expect(200);
   });

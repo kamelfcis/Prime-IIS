@@ -16,7 +16,7 @@ import {
 } from '@prime/shared';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Paperclip, RotateCw, Send } from 'lucide-react';
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { z } from 'zod';
 import { api, noAnswer, send } from '../../lib/api';
 import { useText, type Texts } from '../../lib/i18n';
@@ -65,6 +65,7 @@ const ar = {
   } as Record<EmailTemplate, string>,
   errors: {
     unreachable: 'خدمة الإيميل ما ردّتش.',
+    link_replaced: 'اتعمل رابط جديد بعد الإيميل ده، فالإيميل مش هيتبعت.',
     recipient_not_allowed: 'السيرفر ده للتجربة، ومش بيبعت غير للعناوين المسموح بيها.',
     provider_401: 'مفتاح خدمة الإيميل غير صحيح.',
     provider_403: 'الدومين لسه مش متأكد عند خدمة الإيميل.',
@@ -104,6 +105,7 @@ const TEXT: Texts<typeof ar> = {
     },
     errors: {
       unreachable: 'The email service did not answer.',
+      link_replaced: 'A newer link was made after this email, so it is not sent.',
       recipient_not_allowed: 'This is a test server. It only writes to allowed addresses.',
       provider_401: 'The key of the email service is wrong.',
       provider_403: 'The email service has not verified the domain yet.',
@@ -126,8 +128,9 @@ export function useEmails({ type, id }: Owner) {
       const answer = await api(`/v1/emails?type=${type}&id=${id}`, emailsSchema, { signal });
       const before = client.getQueryData<z.infer<typeof emailsSchema>>(['emails', type, id]);
       // An email that has left can change the status of its quotation
-      if (before?.emails.some(isMoving) && !answer.emails.some(isMoving)) {
-        setTimeout(() => void refreshAll(client));
+      const wasDone = new Set(before?.emails.filter((email) => !isMoving(email)).map((e) => e.id));
+      if (before && answer.emails.some((email) => !isMoving(email) && !wasDone.has(email.id))) {
+        setTimeout(() => void refreshAll(client), 300);
       }
       return answer;
     },
@@ -214,8 +217,8 @@ function Compose({
   const errorText = useText(ERROR_TEXT);
   const client = useQueryClient();
   const formId = useId();
-  // The same for every press of the button, so that nothing is sent twice
-  const [key] = useState(() => crypto.randomUUID());
+  // Pressing again sends the same key, so nothing is sent twice. Another text gets another key
+  const attempt = useRef({ key: '', content: '' });
   const [to, setTo] = useState(firstTo);
   /** Null until someone types. Then the server writes its standard text. */
   const [typed, setTyped] = useState<string | null>(null);
@@ -240,8 +243,12 @@ function Compose({
     setBusy(true);
     setError(null);
     try {
-      const body = { key, message: typed ?? '', ...(hasFixedAddress ? {} : { to }) };
-      await send('POST', path, z.unknown(), body);
+      const body = { message: typed ?? '', ...(hasFixedAddress ? {} : { to }) };
+      const content = JSON.stringify(body);
+      if (attempt.current.content !== content) {
+        attempt.current = { key: crypto.randomUUID(), content };
+      }
+      await send('POST', path, z.unknown(), { ...body, key: attempt.current.key });
       toast(text.queued);
       onSent();
     } catch (problem) {

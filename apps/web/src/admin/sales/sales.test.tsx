@@ -258,6 +258,18 @@ describe('emails', () => {
     expect(last('POST /v1/quotations/q1/email')?.key).toBe(first?.key);
   });
 
+  it('counts a changed text as another email', async () => {
+    const dialog = await compose();
+    answers['POST /v1/quotations/q1/email'] = () => refuse(500, 'internal_error');
+    await user.click(dialog.getByRole('button', { name: 'Send email' }));
+    expect(await dialog.findByRole('alert')).toBeVisible();
+    const first = last('POST /v1/quotations/q1/email');
+    await user.type(dialog.getByLabelText('Email text'), '!');
+    await user.click(dialog.getByRole('button', { name: 'Send email' }));
+    await waitFor(() => expect(last('POST /v1/quotations/q1/email')).not.toBe(first));
+    expect(last('POST /v1/quotations/q1/email')?.key).not.toBe(first?.key);
+  });
+
   it('can be seen but not sent while the server is not connected', async () => {
     log.isReady = false;
     const dialog = await compose();

@@ -17,6 +17,7 @@ import { eq } from 'drizzle-orm';
 import type { ObjectStore } from '../../storage';
 import { formatPhone } from '../../print/html';
 import type { QuotationDocument } from '../quotations/document';
+import { onWebsite } from '../references';
 import { drawLetter, writeLetter, type Letter } from './letter';
 
 export type Email = {
@@ -36,7 +37,6 @@ export type EmailRequest = {
   /** A preview names the file without reading it. */
   withFiles: boolean;
 };
-const DEFAULT_WEBSITE = 'https://www.primeiis.com';
 
 const NEEDS: Record<InquiryNeed, string> = {
   part: 'قطع غيار أو معدات',
@@ -63,7 +63,7 @@ export function quotationMessage(document: QuotationDocument): string {
 }
 
 export function createComposer({ db, store }: { db: Database; store: ObjectStore }) {
-  async function readCompany(language: Language): Promise<{ website: string } & Letter['company']> {
+  async function readCompany(language: Language): Promise<Letter['company']> {
     const [[company], [logo]] = await Promise.all([
       db.select().from(companySettings),
       db.select().from(mediaAssets).where(eq(mediaAssets.id, 'logo-horizontal-reversed-png')),
@@ -73,7 +73,7 @@ export function createComposer({ db, store }: { db: Database; store: ObjectStore
     return {
       name: company.name,
       fullName: company.fullNameEn,
-      website: (company.website ?? DEFAULT_WEBSITE).replace(/\/$/, ''),
+      website: company.website,
       // Mail programs of customers cannot reach a computer in development
       logoUrl: logoUrl?.startsWith('https://') ? logoUrl : null,
       contacts: [
@@ -185,7 +185,10 @@ export function createComposer({ db, store }: { db: Database; store: ObjectStore
         { label: 'الهاتف', value: row.phone ?? '', isLtr: true },
         { label: 'الإيميل', value: row.email ?? '', isLtr: true },
       ].filter(({ value }) => value),
-      button: { label: 'افتح الطلب', url: `${company.website}/admin/requests?id=${row.id}` },
+      button: {
+        label: 'افتح الطلب',
+        url: onWebsite(company.website, `/admin/requests?id=${row.id}`),
+      },
       company,
     });
   }
@@ -207,7 +210,7 @@ export function createComposer({ db, store }: { db: Database; store: ObjectStore
           { label: 'الإيميل', value: row.email, isLtr: true },
           { label: 'اللغة', value: row.language === 'ar' ? 'العربية' : 'الإنجليزية' },
         ],
-        button: { label: 'راجع الطلب', url: `${company.website}/admin/profile-requests` },
+        button: { label: 'راجع الطلب', url: onWebsite(company.website, '/admin/profile-requests') },
         company,
       });
     }
@@ -225,7 +228,7 @@ export function createComposer({ db, store }: { db: Database; store: ObjectStore
       ],
       button: {
         label: isArabic ? 'افتح ملف الشركة' : 'Open the company profile',
-        url: request.link ?? DEFAULT_WEBSITE,
+        url: request.link ?? onWebsite(null, '/'),
       },
       note: isArabic
         ? `الرابط خاص بك ويعمل لمدة ${PROFILE_LINK_DAYS} يومًا.`

@@ -1,5 +1,6 @@
 import {
   companySettings,
+  documentLinks,
   emailMessages,
   profileRequests,
   quotations,
@@ -7,7 +8,7 @@ import {
   type Database,
 } from '@prime/database';
 import { EMAIL_TEMPLATES, type EmailTemplate, type Language } from '@prime/shared';
-import { and, asc, eq, lt, lte, or } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lt, lte, ne, or } from 'drizzle-orm';
 import type { Logger } from 'pino';
 import { ulid } from 'ulid';
 import type { ObjectStore } from '../../storage';
@@ -139,7 +140,21 @@ export function createMailer({
       if (!request) throw new SendError('not_possible', false);
       // Every try has the same link. A first try may have arrived although its answer got lost
       const token = hash(`document-link:${row.id}`);
-      link = await db.transaction((tx) => issueLink(tx, hash, request, token));
+      link = await db.transaction(async (tx) => {
+        const [newer] = await tx
+          .select({ hash: documentLinks.tokenHash })
+          .from(documentLinks)
+          .where(
+            and(
+              eq(documentLinks.profileRequestId, request.id),
+              ne(documentLinks.tokenHash, hash(token)),
+              gte(documentLinks.createdAt, row.createdAt),
+            ),
+          );
+        // Someone made another link in the meantime. This one must not end it
+        if (newer) throw new SendError('link_replaced', false);
+        return issueLink(tx, hash, request, token);
+      });
     }
     const [company] = await db.select().from(companySettings);
     const message = typeof row.payload?.message === 'string' ? row.payload.message : '';
@@ -160,27 +175,40 @@ export function createMailer({
     return providerId;
   }
 
-  /** An issued quotation counts as sent when it really left, not when someone pressed the button. */
-  async function afterSending(row: Row): Promise<void> {
-    if (row.templateKey !== 'quotation' || !row.entityId) return;
-    const [quotation] = await db.select().from(quotations).where(eq(quotations.id, row.entityId));
-    if (quotation?.status !== 'issued') return;
-    await db.transaction(async (tx) => {
-      const [changed] = await tx
-        .update(quotations)
-        .set({ status: 'sent', updatedAt: nextVersion(quotation.updatedAt) })
-        .where(and(eq(quotations.id, quotation.id), eq(quotations.status, 'issued')))
-        .returning({ id: quotations.id });
-      if (!changed) return;
-      await tx.insert(quotationStatusHistory).values({
-        id: ulid(),
-        quotationId: quotation.id,
-        fromStatus: 'issued',
-        toStatus: 'sent',
-        changedBy: typeof row.payload?.sentBy === 'string' ? row.payload.sentBy : null,
-        note: row.recipient,
+  /**
+   * An issued quotation counts as sent when its email really left. Looks at what is stored, so a
+   * server that stopped in between catches up later, without sending anything again.
+   */
+  async function finishQuotations(): Promise<void> {
+    const rows = await db
+      .select({ email: emailMessages, quotation: quotations })
+      .from(emailMessages)
+      .innerJoin(quotations, eq(quotations.id, emailMessages.entityId))
+      .where(
+        and(
+          eq(emailMessages.templateKey, 'quotation'),
+          inArray(emailMessages.status, ['sent', 'delivered']),
+          eq(quotations.status, 'issued'),
+        ),
+      );
+    for (const { email, quotation } of rows) {
+      await db.transaction(async (tx) => {
+        const [changed] = await tx
+          .update(quotations)
+          .set({ status: 'sent', updatedAt: nextVersion(quotation.updatedAt) })
+          .where(and(eq(quotations.id, quotation.id), eq(quotations.status, 'issued')))
+          .returning({ id: quotations.id });
+        if (!changed) return;
+        await tx.insert(quotationStatusHistory).values({
+          id: ulid(),
+          quotationId: quotation.id,
+          fromStatus: 'issued',
+          toStatus: 'sent',
+          changedBy: typeof email.payload?.sentBy === 'string' ? email.payload.sentBy : null,
+          note: email.recipient,
+        });
       });
-    });
+    }
   }
 
   async function sendWaiting(): Promise<void> {
@@ -192,7 +220,6 @@ export function createMailer({
           .update(emailMessages)
           .set({ status: 'sent', providerId, lastError: null, nextAttemptAt: null })
           .where(mine);
-        await afterSending(row);
         log.info({ email: row.id, template: row.templateKey }, 'email sent');
       } catch (error) {
         const code = error instanceof SendError ? error.code : 'internal';
@@ -211,13 +238,17 @@ export function createMailer({
           'email not sent',
         );
       }
+      await finishQuotations();
     }
   }
   function kick(): void {
     if (!isReady) return;
-    running = running.then(sendWaiting).catch((err: unknown) => {
-      log.error({ err }, 'the email queue could not be read');
-    });
+    running = running
+      .then(sendWaiting)
+      .then(finishQuotations)
+      .catch((err: unknown) => {
+        log.error({ err }, 'the email queue could not be read');
+      });
   }
 
   return {

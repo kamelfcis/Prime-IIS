@@ -125,6 +125,7 @@ export async function openDocument(
       method: 'POST',
       headers: { 'Content-Type': 'application/json', [CLIENT_HEADER]: 'web' },
       body: '{}',
+      signal: AbortSignal.timeout(15_000),
     });
     if (response.ok) return (await response.json()) as { url: string };
     return { failed: response.status === 404 ? 'ended' : 'loading' };
@@ -138,7 +139,9 @@ export async function loadCard(
   slug: string,
 ): Promise<{ card: DigitalCard } | { failed: 'missing' | 'loading' }> {
   try {
-    const response = await fetch(`${BASE_URL}/v1/cards/${encodeURIComponent(slug)}`);
+    const response = await fetch(`${BASE_URL}/v1/cards/${encodeURIComponent(slug)}`, {
+      signal: AbortSignal.timeout(15_000),
+    });
     if (response.ok) return { card: (await response.json()) as DigitalCard };
     return { failed: response.status === 404 ? 'missing' : 'loading' };
   } catch {

@@ -21,12 +21,12 @@ import { auditEntry } from '../audit/write';
 import { changedFields, nextVersion, requireSeen } from '../content/changes';
 import { readPictures, requirePictures } from '../content/pictures';
 import type { ModuleContext } from '../index';
+import { onWebsite } from '../references';
 import { drawCard, type CardData } from './card';
 
 type Reader = Pick<Database, 'select'>;
 type Row = { employee: typeof employees.$inferSelect; card: typeof businessCards.$inferSelect };
 const exists = isNull(employees.deletedAt);
-const DEFAULT_WEBSITE = 'https://www.primeiis.com';
 
 /** "@primeiis" for Instagram, "/in/name" for LinkedIn, as on the approved card. */
 const handleOf = (url: string) => {
@@ -63,7 +63,7 @@ export function employeeRoutes({ db, library, printer, originOf }: ModuleContext
     const targetOf = (slug: string) =>
       company.cardQrMode === 'linktree' && linkPage
         ? linkPage
-        : `${(company.website ?? DEFAULT_WEBSITE).replace(/\/$/, '')}${cardPath(slug)}`;
+        : onWebsite(company.website, cardPath(slug));
     return { company, links, targetOf };
   }
   const toValues = ({ employee, card }: Row): EmployeeInput => ({
@@ -126,7 +126,7 @@ export function employeeRoutes({ db, library, printer, originOf }: ModuleContext
   }
   return [
     /** What the QR code opens. Everyone who has the card may read it. */
-    route('public', 'get', '/cards/:slug', async ({ req, res }): Promise<DigitalCard> => {
+    route('public', 'get', '/cards/:slug', async ({ req }): Promise<DigitalCard> => {
       const [row] = await db
         .select({ employee: employees, card: businessCards })
         .from(businessCards)
@@ -142,7 +142,6 @@ export function employeeRoutes({ db, library, printer, originOf }: ModuleContext
       const { employee } = row;
       const { company, links } = await readCompany(db);
       const picture = await readPictures(db, library, [employee.photoMediaId]);
-      res.setHeader('Cache-Control', 'public, max-age=60');
       return {
         name: { ar: employee.nameAr, en: employee.nameEn },
         title: { ar: employee.titleAr, en: employee.titleEn },
