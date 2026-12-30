@@ -152,4 +152,50 @@ export type SiteSnapshot = z.infer<typeof siteSnapshotSchema>;
 export type SiteOf<Id extends SiteSnapshot['template']> = Extract<SiteSnapshot, { template: Id }>;
 
 export const siteQuerySchema = z.object({ language: z.enum(LANGUAGES) });
-export const sitePreviewQuerySchema = siteQuerySchema.extend({ template: z.enum(TEMPLATE_IDS) });
+export const sitePreviewQuerySchema = siteQuerySchema.extend({ token: z.string().max(400) });
+
+const [inA, inB, inC] = siteSnapshotSchema.options;
+const inAllTemplates = z.object({ a: inA, b: inB, c: inC });
+/** One publication: the whole website in both languages and every template, ready to draw. */
+export const publishedContentSchema = z.object({ ar: inAllTemplates, en: inAllTemplates });
+export type PublishedContent = z.infer<typeof publishedContentSchema>;
+
+const templateId = z.enum(TEMPLATE_IDS);
+/** "current" is what the person saw as active, so two people cannot overwrite each other unseen. */
+export const switchTemplateSchema = z.object({ template: templateId, current: templateId });
+export const restoreTemplateSchema = z.object({ current: templateId });
+export const createPreviewSchema = z.object({ template: templateId });
+export const previewLinkSchema = z.object({ token: z.string(), expiresAt: z.string() });
+export type PreviewLink = z.infer<typeof previewLinkSchema>;
+
+/** What the dashboard shows about the website as a whole. */
+export const websiteStatusSchema = z.object({
+  active: templateId,
+  /** The one that was active before, for "restore". */
+  previous: templateId.nullable(),
+  templates: z.array(
+    z.object({
+      id: templateId,
+      nameAr: z.string(),
+      nameEn: z.string(),
+      descriptionAr: z.string(),
+      descriptionEn: z.string(),
+    }),
+  ),
+  history: z.array(
+    z.object({
+      id: z.string(),
+      from: templateId.nullable(),
+      to: templateId,
+      reason: z.enum(['activate', 'restore']),
+      actorName: z.string().nullable(),
+      at: z.string(),
+    }),
+  ),
+  publishedAt: z.string().nullable(),
+  /** Something was edited after the last publication. */
+  hasChanges: z.boolean(),
+  /** False while visitors still see the version before. It repairs itself. */
+  isLive: z.boolean(),
+});
+export type WebsiteStatus = z.infer<typeof websiteStatusSchema>;

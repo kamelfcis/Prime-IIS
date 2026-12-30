@@ -9,3 +9,4 @@
 - Phase 04: sign-in, sessions, attempt limits, roles, users, audit log, first-owner command.
 - Phase 05: picture library, uploads in several sizes, Cloudflare R2 storage, private documents, import of the approved files.
 - Phase 06: website templates A, B and C in Arabic and English on shared content, with previews for signed-in people.
+- Phase 07: switching templates from the dashboard, signed previews, history, publishing, finished pages from storage.

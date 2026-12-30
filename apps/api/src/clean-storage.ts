@@ -1,4 +1,5 @@
-import { mediaAssets, type Database } from '@prime/database';
+import { mediaAssets, publishedSnapshots, websiteSettings, type Database } from '@prime/database';
+import { eq } from 'drizzle-orm';
 import { keysOf, notDeleted } from './modules/media/library';
 import type { ObjectStore, Visibility } from './storage';
 
@@ -16,12 +17,23 @@ export async function cleanStorage(
   const used = new Set(rows.flatMap((row) => keysOf(row).map((key) => `${row.visibility} ${key}`)));
   // An empty library beside a full storage means the wrong database, not a lot of waste
   if (!used.size) throw new Error('The library is empty, so nothing is removed');
+  // A replaced picture stays until the website is published again
+  const [live] = await db
+    .select({ content: publishedSnapshots.content })
+    .from(websiteSettings)
+    .innerJoin(
+      publishedSnapshots,
+      eq(publishedSnapshots.revision, websiteSettings.publishedRevision),
+    );
+  const published = JSON.stringify(live?.content ?? {});
   const unused: { visibility: Visibility; key: string }[] = [];
   for (const visibility of ['public', 'private'] as const) {
     const files = await store.list(visibility);
     const old = files.filter(
       ({ key, modifiedAt }) =>
-        !used.has(`${visibility} ${key}`) && modifiedAt.getTime() < Date.now() - days * DAY_MS,
+        !used.has(`${visibility} ${key}`) &&
+        !published.includes(key) &&
+        modifiedAt.getTime() < Date.now() - days * DAY_MS,
     );
     unused.push(...old.map(({ key }) => ({ visibility, key })));
     if (apply)

@@ -24,6 +24,7 @@ const R2_SETTINGS = {
   R2_SECRET_ACCESS_KEY: optional(z.string()),
   R2_PUBLIC_BUCKET: optional(bucket),
   R2_PRIVATE_BUCKET: optional(bucket),
+  R2_SITE_BUCKET: optional(bucket),
   R2_PUBLIC_BASE_URL: optional(
     z.string().regex(/^https:\/\/[^/?#]+$/, 'must look like https://assets.example.com'),
   ),
@@ -43,6 +44,7 @@ const schema = z
       .regex(/^(file:.+|libsql:\/\/[^/?#]+)$/, 'must be file:… or libsql://…, without options')
       .default(DEFAULT_DATABASE_URL),
     DATABASE_AUTH_TOKEN: z.string().optional(),
+    WEBSITE_DIR: z.string().min(1).default('./apps/web/dist-render'),
     STORAGE_DIR: z.string().min(1).default('./apps/api/data/storage'),
     ...R2_SETTINGS,
     // An empty line in .env counts as "not set"
@@ -75,11 +77,20 @@ const schema = z
       for (const name of R2_NAMES.filter((item) => !env[item])) {
         ctx.addIssue({ code: 'custom', path: [name], message: 'is required for R2' });
       }
-      if (env.R2_PUBLIC_BUCKET && env.R2_PUBLIC_BUCKET === env.R2_PRIVATE_BUCKET) {
+      const others = {
+        R2_PRIVATE_BUCKET: env.R2_PUBLIC_BUCKET,
+        R2_SITE_BUCKET: env.R2_PUBLIC_BUCKET,
+      };
+      for (const [name, other] of Object.entries(others)) {
+        if (other && env[name as keyof typeof others] === other) {
+          ctx.addIssue({ code: 'custom', path: [name], message: 'must not be the public bucket' });
+        }
+      }
+      if (env.R2_SITE_BUCKET && env.R2_SITE_BUCKET === env.R2_PRIVATE_BUCKET) {
         ctx.addIssue({
           code: 'custom',
-          path: ['R2_PRIVATE_BUCKET'],
-          message: 'must not be the public bucket',
+          path: ['R2_SITE_BUCKET'],
+          message: 'must not be the private bucket',
         });
       }
     }
@@ -119,6 +130,8 @@ export type Config = {
   /** Turns visitor addresses into codes that nobody can turn back. */
   hashSecret: string;
   storage: StorageSettings;
+  /** Holds render.js, which draws the finished pages. */
+  websiteDir: string;
   database: { url: string; authToken?: string | undefined };
 };
 
@@ -148,9 +161,11 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
           secretAccessKey: data.R2_SECRET_ACCESS_KEY ?? '',
           publicBucket: data.R2_PUBLIC_BUCKET ?? '',
           privateBucket: data.R2_PRIVATE_BUCKET ?? '',
+          siteBucket: data.R2_SITE_BUCKET ?? '',
           publicBaseUrl: data.R2_PUBLIC_BASE_URL ?? '',
         }
       : { kind: 'local', folder: data.STORAGE_DIR, baseUrl: `http://localhost:${data.PORT}` },
+    websiteDir: data.WEBSITE_DIR,
     database: { url: data.DATABASE_URL, authToken: data.DATABASE_AUTH_TOKEN },
   };
 }

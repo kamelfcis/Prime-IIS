@@ -15,6 +15,7 @@ describe('loadConfig', () => {
         folder: './apps/api/data/storage',
         baseUrl: 'http://localhost:4000',
       },
+      websiteDir: './apps/web/dist-render',
       database: { url: 'file:./apps/api/data/primeiis.db', authToken: undefined },
     });
   });
@@ -37,6 +38,11 @@ describe('loadConfig', () => {
       'one bucket for public and private files',
       { R2_PUBLIC_BUCKET: 'one-bucket', R2_PRIVATE_BUCKET: 'one-bucket' },
       'must not be the public bucket',
+    ],
+    [
+      'website pages beside private files',
+      { R2_PRIVATE_BUCKET: 'one-bucket', R2_SITE_BUCKET: 'one-bucket' },
+      'must not be the private bucket',
     ],
     ['production without a secret', { NODE_ENV: 'production' }, 'HASH_SECRET'],
     ['a short secret', { HASH_SECRET: 'too short' }, 'HASH_SECRET'],

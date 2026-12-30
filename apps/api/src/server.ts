@@ -3,6 +3,7 @@ import { createApp } from './app';
 import { loadConfig, type Config } from './config';
 import { createLogger } from './logger';
 import { createModules } from './modules';
+import { loadRenderer } from './modules/site/renderer';
 import { createStore } from './storage';
 
 const SHUTDOWN_LIMIT_MS = 10_000;
@@ -34,15 +35,26 @@ const database = await openDatabase().catch((err: unknown) => {
 });
 
 const store = createStore(config.storage);
+const renderer = await loadRenderer(config.websiteDir);
+if (!renderer) {
+  if (config.env === 'production') {
+    logger.fatal({ folder: config.websiteDir }, 'the built website is missing');
+    process.exit(1);
+  }
+  logger.warn('the website is not built, so it reads its content from the API');
+}
+const { website, ...modules } = createModules({
+  db: database.db,
+  store,
+  renderer,
+  logger,
+  hashSecret: config.hashSecret,
+  secureCookie: config.env === 'production',
+});
 const app = createApp({
   config,
   logger,
-  ...createModules({
-    db: database.db,
-    store,
-    hashSecret: config.hashSecret,
-    secureCookie: config.env === 'production',
-  }),
+  ...modules,
   ...(store.router ? { files: store.router } : {}),
   readinessChecks: {
     storage: store.check,
@@ -58,6 +70,7 @@ const server = app.listen(config.port, config.host, (error?: Error) => {
     process.exit(1);
   }
   logger.info({ host: config.host, port: config.port }, 'API is running');
+  website.start();
 });
 
 let stopping = false;
@@ -70,8 +83,10 @@ function stop(signal: string) {
     process.exit(1);
   }, SHUTDOWN_LIMIT_MS).unref();
   server.close(() => {
-    database.close();
-    process.exit(0);
+    void website.settled().then(() => {
+      database.close();
+      process.exit(0);
+    });
   });
   server.closeIdleConnections();
 }

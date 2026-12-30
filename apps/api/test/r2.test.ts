@@ -20,6 +20,7 @@ beforeEach(() => {
     secretAccessKey: SECRET,
     publicBucket: 'the-public',
     privateBucket: 'the-private',
+    siteBucket: 'the-site',
     publicBaseUrl: 'https://assets.example.com',
   });
 });
@@ -43,6 +44,18 @@ it('sends public and private files to their own bucket, signed and never with th
   expect(open?.headers.get('cache-control')).toContain('immutable');
   expect(closed?.headers.get('cache-control')).toBeNull();
   expect(JSON.stringify(requests.map(({ headers }) => [...headers]))).not.toContain(SECRET);
+});
+
+it('reads and replaces the small files of the website, which nobody may keep', async () => {
+  await store.put('site', { ...file, key: 'current.json' });
+  expect(requests[0]?.url).toContain('/the-site/current.json');
+  expect(requests[0]?.headers.get('cache-control')).toBeNull();
+  answer = () => new Response('{"version":"1"}');
+  expect(await store.read('site', 'current.json')).toBe('{"version":"1"}');
+  answer = () => new Response('<Error><Code>NoSuchKey</Code></Error>', { status: 404 });
+  expect(await store.read('site', 'current.json')).toBeNull();
+  // A missing bucket is a wrong setting, not an empty one
+  await expect(store.list('site')).rejects.toThrow('404 NoSuchKey');
 });
 
 it('makes links that end and carry the file name', async () => {
@@ -80,9 +93,9 @@ it('tells a missing file from a failure, and hides addresses in the error', asyn
   await expect(store.put('public', file)).rejects.toThrow('R2 answered 403 AccessDenied to PUT');
 });
 
-it('checks both buckets, but not on every call', async () => {
+it('checks all buckets, but not on every call', async () => {
   answer = () => new Response('<ListBucketResult/>');
   await store.check();
   await store.check();
-  expect(requests).toHaveLength(2);
+  expect(requests).toHaveLength(3);
 });

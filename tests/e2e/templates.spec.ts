@@ -40,18 +40,15 @@ test('all three templates show the same sections and content', async ({ page }) 
   }
 });
 
-test('visitors cannot open a preview', async ({ page }) => {
-  await page.context().clearCookies();
-  await open(page, '/en?template=b');
-  await expect(
-    page.getByText('Template previews need a signed-in dashboard account.'),
-  ).toBeVisible();
+test('a wrong preview link shows no content', async ({ page }) => {
+  await open(page, '/en?preview=b.9999999999999.x');
+  await expect(page.getByText(/preview link has expired/)).toBeVisible();
 });
 
 test('a preview keeps its template when the language changes', async ({ page }) => {
   await openTemplate(page, 'b', 'en');
   await page.getByRole('link', { name: 'العربية' }).click();
-  await expect(page).toHaveURL(/\/ar\?template=b$/);
+  await expect(page).toHaveURL(/\/ar\?preview=b\./);
   await expect(page.getByRole('slider')).toBeVisible();
 });
 
@@ -70,7 +67,7 @@ test('A: the part number continues in the quotation form', async ({ page }) => {
 
 test('B: the motor opens, and the parts can be chosen with the keyboard', async ({ page }) => {
   const urls = frames(page);
-  await open(page, '/en?template=b');
+  await openTemplate(page, 'b', 'en', { still: false });
   // The motor closes and opens once by itself
   const slider = page.getByRole('slider');
   await expect.poll(() => slider.inputValue(), { timeout: 15_000 }).toBe('0');
@@ -99,7 +96,8 @@ for (const [name, prepare] of [
   test(`B: the motor pictures wait for a touch ${name}`, async ({ page }) => {
     const urls = frames(page);
     await prepare(page);
-    await page.goto('/en?template=b', { waitUntil: 'networkidle' });
+    await openTemplate(page, 'b', 'en', { still: false });
+    await page.waitForLoadState('networkidle');
     await expect(page.getByRole('slider')).toHaveValue('23');
     expect(urls).toEqual([]);
     await page.getByRole('slider').press('ArrowLeft');
@@ -130,7 +128,7 @@ test('from another page, the menu leads to the section and moves focus there', a
 test('C: the speed follows the frequency, and the rotor respects reduced motion', async ({
   page,
 }) => {
-  await open(page, '/en?template=c');
+  await openTemplate(page, 'c', 'en', { still: false });
   const slider = page.getByRole('slider');
   const rotor = page.locator('svg[role=img] g');
   const angle = () => rotor.getAttribute('transform');
@@ -171,11 +169,39 @@ test('pictures are sent in a size that fits', async ({ page }) => {
   expect(used.every((width) => width === '480')).toBe(true);
 });
 
-test('the homepage still works when the API is down', async ({ page }) => {
-  await page.route('**/v1/site?*', (route) => route.abort());
+test('the finished homepage needs neither the API nor scripts', async ({ page, browser }) => {
+  await page.route('http://localhost:4000/v1/**', (route) => route.abort());
   await open(page, '/en');
-  await expect(page.getByText('The website could not be loaded')).toBeVisible();
-  await page.unroute('**/v1/site?*');
-  await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('#products')).toBeVisible();
+  await page.getByRole('link', { name: 'العربية' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/القطعة الكهربائية/);
+
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await context.newPage();
+  await plain.goto('/en');
+  await expect(plain).toHaveTitle(/^PRIME IIS \|/);
+  await expect(plain.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(plain.locator('link[hreflang=ar]')).toHaveAttribute('href', /\/ar$/);
+  await expect(plain.getByText('Motor maintenance', { exact: true }).first()).toBeVisible();
+  expect((await plain.goto('/en/missing'))?.status()).toBe(404);
+  await context.close();
+});
+
+test('the browser takes over the finished page without drawing it again', async ({ page }) => {
+  const faults: string[] = [];
+  page.on('pageerror', (error) => faults.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && faults.push(message.text()));
+  for (const address of ['/ar', '/en?utm_source=mail#brands']) {
+    await page.goto(address, { waitUntil: 'commit' });
+    // Marks the element that came from the server
+    await page.waitForSelector('h1');
+    await page.evaluate(() => document.querySelector('h1')?.setAttribute('data-first', ''));
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('h1[data-first]')).toBeVisible();
+  }
+  await expect(page.locator('#brands')).toBeInViewport();
+  await page.getByLabel('Start with a part number or model').fill('6SL3210');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel(/^Part number, model or fault/)).toHaveValue('6SL3210');
+  expect(faults).toEqual([]);
 });

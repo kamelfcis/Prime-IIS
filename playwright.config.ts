@@ -26,7 +26,19 @@ export default defineConfig({
   },
   projects: [
     { name: 'sign in', testMatch: 'sign-in.setup.ts' },
-    { name: 'chromium', use: { storageState: OWNER_STATE }, dependencies: ['sign in'] },
+    {
+      name: 'chromium',
+      testIgnore: 'switching.spec.ts',
+      use: { storageState: OWNER_STATE },
+      dependencies: ['sign in'],
+    },
+    // Changes what every visitor sees, so it runs alone at the end
+    {
+      name: 'switching',
+      testMatch: 'switching.spec.ts',
+      use: { storageState: OWNER_STATE },
+      dependencies: ['chromium'],
+    },
   ],
   webServer: [
     {
@@ -40,7 +52,7 @@ export default defineConfig({
         // Never the real buckets, even if .env has a key
         ...Object.fromEntries(
           ['ACCOUNT_ID', 'ACCESS_KEY_ID', 'SECRET_ACCESS_KEY', 'PUBLIC_BUCKET', 'PRIVATE_BUCKET']
-            .concat('PUBLIC_BASE_URL')
+            .concat('SITE_BUCKET', 'PUBLIC_BASE_URL')
             .map((name) => [`R2_${name}`, '']),
         ),
         STORAGE_DIR: `./${STORAGE}`,
@@ -56,6 +68,8 @@ export default defineConfig({
     {
       command: 'pnpm --filter @prime/web run preview',
       url: WEB,
+      // The finished pages that the API writes
+      env: { STORAGE_DIR: `./${STORAGE}` },
       reuseExistingServer: !process.env.CI,
     },
   ],

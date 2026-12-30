@@ -83,6 +83,9 @@ export const AUDIT_ACTIONS = [
   'media.replaced',
   'media.deleted',
   'document.opened',
+  'template.activated',
+  'template.restored',
+  'website.published',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

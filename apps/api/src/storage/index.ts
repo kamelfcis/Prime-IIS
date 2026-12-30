@@ -3,14 +3,18 @@ import { createLocalStore } from './local';
 import { createR2Store } from './r2';
 
 export type Visibility = 'public' | 'private';
+/** "site" holds the finished pages of the website. */
+export type Bucket = Visibility | 'site';
 export type StoredFile = { key: string; body: Buffer; contentType: string };
 
 /** Where files live. The rest of the API does not know which kind it talks to. */
 export type ObjectStore = {
-  put: (visibility: Visibility, file: StoredFile) => Promise<void>;
-  remove: (visibility: Visibility, keys: readonly string[]) => Promise<void>;
-  exists: (visibility: Visibility, key: string) => Promise<boolean>;
-  list: (visibility: Visibility) => Promise<{ key: string; modifiedAt: Date }[]>;
+  put: (bucket: Bucket, file: StoredFile) => Promise<void>;
+  remove: (bucket: Bucket, keys: readonly string[]) => Promise<void>;
+  exists: (bucket: Bucket, key: string) => Promise<boolean>;
+  list: (bucket: Bucket) => Promise<{ key: string; modifiedAt: Date }[]>;
+  /** A small text file, or null when it does not exist. */
+  read: (bucket: Bucket, key: string) => Promise<string | null>;
   publicUrl: (key: string) => string;
   /** A download address for one private file that stops working by itself. */
   signedUrl: (key: string, options: { seconds: number; filename: string }) => Promise<string>;
@@ -27,6 +31,7 @@ export type R2Settings = {
   secretAccessKey: string;
   publicBucket: string;
   privateBucket: string;
+  siteBucket: string;
   publicBaseUrl: string;
 };
 export type LocalSettings = { kind: 'local'; folder: string; baseUrl: string };

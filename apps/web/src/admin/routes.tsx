@@ -12,9 +12,11 @@ import { ScreenGuard } from './ScreenGuard';
 import { OverviewScreen } from './OverviewScreen';
 import { PlannedScreen } from './PlannedScreen';
 import { UsersScreen } from './UsersScreen';
+import { TemplatesScreen } from './website/TemplatesScreen';
 
 /** Finished screens by address. The others say which phase builds them. */
 const SCREENS: Record<string, ReactNode> = {
+  templates: <TemplatesScreen />,
   media: <MediaScreen />,
   users: <UsersScreen />,
   audit: <AuditScreen />,

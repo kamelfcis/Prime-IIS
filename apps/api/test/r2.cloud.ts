@@ -10,11 +10,16 @@ const { storage } = loadConfig(process.env);
 if (storage.kind !== 'r2') throw new Error('The R2 settings are missing');
 const store = createStore(storage);
 const folder = `test/${randomUUID()}`;
-const keys = { picture: `${folder}/1.webp`, document: `${folder}/1.pdf` };
+const keys = {
+  picture: `${folder}/1.webp`,
+  document: `${folder}/1.pdf`,
+  page: `${folder}/current.json`,
+};
 
 afterAll(async () => {
   await store.remove('public', [keys.picture, keys.document]);
   await store.remove('private', [keys.document]);
+  await store.remove('site', [keys.page]);
 });
 
 it('stores a picture that everyone can open', async () => {
@@ -45,6 +50,14 @@ it('keeps a document closed, except through a signed link', async () => {
   expect(opened.headers.get('content-disposition')).toContain('test.pdf');
   await new Promise((resolve) => setTimeout(resolve, 4000));
   expect((await fetch(url)).status).toBe(403);
+});
+
+it('replaces and reads the pointer of the website, and shows it to nobody else', async () => {
+  await store.put('site', { key: keys.page, body: Buffer.from('1'), contentType: 'text/plain' });
+  await store.put('site', { key: keys.page, body: Buffer.from('2'), contentType: 'text/plain' });
+  expect(await store.read('site', keys.page)).toBe('2');
+  expect((await fetch(store.publicUrl(keys.page))).status).toBe(404);
+  expect(await store.read('site', `${folder}/missing`)).toBeNull();
 });
 
 it('removes files', async () => {

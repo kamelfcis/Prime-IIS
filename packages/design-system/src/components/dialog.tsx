@@ -45,7 +45,7 @@ export function Dialog({
   footer,
   size = 'medium',
   ...state
-}: OverlayProps & { footer?: ReactNode; size?: 'medium' | 'large' }) {
+}: OverlayProps & { footer?: ReactNode; size?: 'medium' | 'large' | 'full' }) {
   return (
     <Radix.Root {...rootProps(state)}>
       {trigger && <Radix.Trigger asChild>{trigger}</Radix.Trigger>}
@@ -56,9 +56,10 @@ export function Dialog({
           className={cn(
             'fixed inset-0 z-(--layer-dialog) flex flex-col bg-popover text-popover-foreground outline-none data-[state=open]:animate-rise-in',
             'md:inset-0 md:m-auto md:h-fit md:max-h-[86dvh] md:rounded-lg md:shadow-lg',
-            size === 'large'
-              ? 'md:w-[min(900px,calc(100vw-48px))]'
-              : 'md:w-[min(560px,calc(100vw-48px))]',
+            size === 'full' &&
+              'md:h-[calc(100dvh-48px)] md:max-h-none md:w-[min(1600px,calc(100vw-48px))]',
+            size === 'large' && 'md:w-[min(900px,calc(100vw-48px))]',
+            size === 'medium' && 'md:w-[min(560px,calc(100vw-48px))]',
           )}
         >
           <div className="flex items-start justify-between gap-3 border-b py-3 ps-5 pe-3">

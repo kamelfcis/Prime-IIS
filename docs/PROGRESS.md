@@ -8,8 +8,42 @@
 | 03 Database | PASSED, approved 2026-12-29 |
 | 04 Sign-in and security | PASSED, approved 2026-12-30, with its new screens |
 | 05 Picture storage and library | Approved 2026-12-30. Three criteria BLOCKED until the R2 key exists |
-| 06 Website templates A, B and C | **AWAITING APPROVAL** |
-| 07 to 12 | NOT STARTED |
+| 06 Website templates A, B and C | PASSED, approved 2026-12-30, with its differences from the designs |
+| 07 Switching templates | **AWAITING APPROVAL.** Tested with local storage, real R2 waits for the key |
+| 08 to 12 | NOT STARTED |
+
+## Phase 07 report
+
+**Summary.** The website template changes from the dashboard, without a new build. Visitors get finished pages from storage, which search engines can read and which stay online if the server is down.
+
+**Built**
+
+| Part | What works |
+|---|---|
+| Dashboard, Website templates | Three templates with picture, description and status. Preview, activation with confirmation, going back, history |
+| Preview | Phone, tablet and desktop in both languages, before anything changes. A link for others, valid for 30 minutes |
+| Publishing | One publication with the whole content. The dashboard shows when edits are not published yet |
+| Finished pages | Drawn by the API for both languages, stored in a new folder, then switched on with one small file |
+| Repair | At every start, and every 30 seconds after a problem, the website is brought in line with the database |
+| Cloudflare | A Pages Function that serves the finished pages, with a real 404 |
+
+**Files changed in the original design folder:** none.
+
+**New design, waiting for approval:** the website templates screen and its preview window.
+
+**Decisions:** D-86 to D-94 in [DECISIONS](DECISIONS.md).
+
+**Tests:** see [TEST_REPORT](TEST_REPORT.md).
+
+**Responsive check:** the new screen and the preview window fit all 11 widths in both languages. axe has no findings at 390 and 1440 px.
+
+**Acceptance criteria:** all 5 passed with local storage, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md).
+
+**Cloudflare:** the bucket `primeiis-site` exists. The Pages project follows in Phase 11, so the function has only run in tests.
+
+**Blockers for Phase 08:** none.
+
+**Next:** Phase 08, editing all content from the dashboard.
 
 ## Phase 06 report
 

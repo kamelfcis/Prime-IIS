@@ -7,6 +7,7 @@ import {
   openAdmin,
   openLogin,
   openPictures,
+  openPreview,
   openTemplate,
   WIDTHS,
 } from './helpers';
@@ -21,6 +22,8 @@ const PAGES: Record<string, (page: Page, language: 'ar' | 'en') => Promise<void>
   'dashboard screen': (page, language) => openAdmin(page, '/quotations', language),
   'collapsed sidebar': (page, language) => openAdmin(page, '/services', language, 'collapsed'),
   'sign-in': (page, language) => openLogin(page, language),
+  'website templates': (page, language) => openAdmin(page, '/templates', language),
+  'template preview': (page, language) => openPreview(page, language),
   pictures: (page, language) => openPictures(page, language),
   'picture details': (page, language) => openPictures(page, language, true),
   users: (page, language) => openAdmin(page, '/users', language),

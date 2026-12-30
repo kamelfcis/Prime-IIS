@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import type { Database } from '@prime/database';
 import type { Request } from 'express';
+import type { Logger } from 'pino';
 import { networkOf } from '../http/address';
 import type { FindUser, Route } from '../http/routes';
 import { auditRoutes } from './audit/routes';
@@ -10,12 +11,17 @@ import { createSessions, type Sessions } from './auth/sessions';
 import type { ObjectStore } from '../storage';
 import { createLibrary, type Library } from './media/library';
 import { mediaRoutes } from './media/routes';
+import type { SiteRenderer } from './site/renderer';
 import { siteRoutes } from './site/routes';
+import { createWebsite, type Website } from './site/website';
 import { userRoutes } from './users/routes';
 
 export type ModuleSettings = {
   db: Database;
   store: ObjectStore;
+  /** Draws the finished pages. Without it, the website reads its content from the API. */
+  renderer?: SiteRenderer | null;
+  logger: Pick<Logger, 'error' | 'info'>;
   hashSecret: string;
   secureCookie: boolean;
 };
@@ -24,6 +30,7 @@ export type ModuleContext = {
   sessions: Sessions;
   store: ObjectStore;
   library: Library;
+  website: Website;
   /** For values we must recognise again but do not want to read, such as addresses. */
   hash: (value: string) => string;
   ipHashOf: (req: Request) => string;
@@ -31,18 +38,29 @@ export type ModuleContext = {
 };
 
 /** Every module of the API. New modules add their routes here. */
-export function createModules({ db, store, hashSecret, secureCookie }: ModuleSettings): {
+export function createModules({
+  db,
+  store,
+  renderer = null,
+  logger,
+  hashSecret,
+  secureCookie,
+}: ModuleSettings): {
+  website: Website;
   routes: Route[];
   findUser: FindUser;
 } {
   const hash = (value: string) => createHmac('sha256', hashSecret).update(value).digest('hex');
   const ipHashOf = (req: Request) => hash(networkOf(req.ip));
   const sessions = createSessions({ db, secureCookie });
+  const library = createLibrary({ db, store });
+  const website = createWebsite({ db, library, store, renderer, log: logger });
   const context: ModuleContext = {
     db,
     sessions,
     store,
-    library: createLibrary({ db, store }),
+    library,
+    website,
     hash,
     ipHashOf,
     originOf: (req, actorId) => ({
@@ -52,6 +70,7 @@ export function createModules({ db, store, hashSecret, secureCookie }: ModuleSet
     }),
   };
   return {
+    website,
     routes: [
       ...authRoutes(context),
       ...userRoutes(context),

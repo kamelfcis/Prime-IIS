@@ -11,7 +11,7 @@
 | K-08 | Low | Linktree's WhatsApp links lack the country code | Client edits Linktree |
 | K-09 | Low | The LinkedIn link is a personal profile | Client decides |
 | K-11 | Low | Prices of external services can change | Check again in Phase 11 |
-| K-12 | Low | The first script is 459 KB (148 KB compressed), mostly React and its router. A template adds 5 to 9 KB, forms 9 KB | Was 572 KB. Phase 07 sends finished pages, so text no longer waits for the script. Speed is measured in Phase 10 |
+| K-12 | Low | The first script is 460 KB (148 KB compressed), mostly React and its router | Text and pictures no longer wait for it, because the pages arrive finished. Speed is measured in Phase 10 |
 | K-13 | Low | Each horizontal logo SVG is 31 KB (11 KB compressed), partly embedded origin data | The website uses it from the library. A lighter copy can replace it there |
 | K-14 | Medium | The secret `TURSO_API_TOKEN` opens the whole Turso account | Phase 04 changed the schema, so the job ran again. Delete the secret, and the token in Turso, after this phase. The job then shows as skipped. Add a new one when the schema changes |
 | K-15 | Low | Two old packages inside the migration generator are marked as deprecated | Development only, not in the product. Goes away with Drizzle 1.0 |
@@ -22,3 +22,5 @@
 | K-20 | Low | Cloudflare placed both buckets in Eastern North America | Pictures come from Cloudflare's cache near the visitor, so only the first request is slower. While the buckets are empty they can be created again in Europe |
 | K-21 | Low | The original of an uploaded picture is not kept, only WebP up to 2400 px | Enough for the website. Keep originals for print elsewhere |
 | K-22 | Medium | Forms open WhatsApp and store nothing | Until Phase 09 (D-81) |
+| K-23 | Medium | The pages name the files of one website build. If Cloudflare removes those files before the API has drawn the pages again, visitors see a page without its styles for a moment | Phase 11 sets the order: first the new files beside the old ones, then the API, then the old files go |
+| K-24 | Low | Switches from two servers at once are refused by the database, but both draw their pages first | Only one API runs (see ARCHITECTURE) |

@@ -2,7 +2,7 @@
 
 Public website (templates A, B and C) and admin dashboard for PRIME IIS, in Arabic and English.
 
-**Status: Phase 06, awaiting approval.** The three website templates, database, sign-in, users, audit log and picture library run. Switching templates and editing content come in later phases. See [PROGRESS](docs/PROGRESS.md).
+**Status: Phase 07, awaiting approval.** The three website templates and switching between them, database, sign-in, users, audit log and picture library run. Editing content comes in Phase 08. See [PROGRESS](docs/PROGRESS.md).
 
 ## Run it
 

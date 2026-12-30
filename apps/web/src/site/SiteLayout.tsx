@@ -7,7 +7,13 @@ import { SkipLink } from '../lib/SkipLink';
 import { useFocusOnNavigation } from '../lib/use-focus-on-navigation';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { FALLBACK, isTemplateId, TEMPLATES } from '../templates/registry';
-import { SiteContext, useSiteData, type Failure, type SiteRequest } from './site-data';
+import {
+  PREVIEW_PARAMETER,
+  SiteContext,
+  useSiteData,
+  type Failure,
+  type SiteRequest,
+} from './site-data';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { SITE_TEXT } from './texts';
@@ -46,6 +52,8 @@ function PreviewBar() {
       className="bg-primary px-4 py-2 text-center text-small font-semibold text-primary-foreground"
     >
       <meta name="robots" content="noindex" />
+      {/* The address holds the key to the preview, so other websites must not see it */}
+      <meta name="referrer" content="no-referrer" />
       {preview}
     </aside>
   );
@@ -81,8 +89,7 @@ export function SiteLayout() {
   const known = isLanguage(lang);
   const language = known ? lang : DEFAULT_LANGUAGE;
   useDocument(language, 'site');
-  const wanted = search.get('template');
-  const preview = isTemplateId(wanted) ? wanted : null;
+  const preview = search.get(PREVIEW_PARAMETER);
 
   return (
     <UiProvider language={language}>
@@ -96,7 +103,8 @@ export function SiteLayout() {
           <NotFoundPage />
         </main>
       )}
-      <ScrollRestoration />
+      {/* Every newly loaded page has the key "default", so the key alone would mix them up */}
+      <ScrollRestoration getKey={({ key, pathname, hash }) => `${key} ${pathname}${hash}`} />
     </UiProvider>
   );
 }

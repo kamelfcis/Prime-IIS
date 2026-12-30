@@ -84,11 +84,11 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P07-01 | A, B and C can be previewed. | NOT STARTED |  |
-| P07-02 | Template activation persists. | NOT STARTED |  |
-| P07-03 | Public website updates without redeployment. | NOT STARTED |  |
-| P07-04 | Content remains unchanged. | NOT STARTED |  |
-| P07-05 | Switching tests pass. | NOT STARTED |  |
+| P07-01 | A, B and C can be previewed. | PASSED | `switching.spec.ts`, `website.test.tsx` |
+| P07-02 | Template activation persists. | PASSED | `site.test.ts` (new start, new build), `switching.spec.ts` (new page load) |
+| P07-03 | Public website updates without redeployment. | PASSED | `switching.spec.ts`, with local storage. On Cloudflare in Phase 11 |
+| P07-04 | Content remains unchanged. | PASSED | `site.test.ts` and `switching.spec.ts` compare the content before and after A, B, C, A |
+| P07-05 | Switching tests pass. | PASSED | `switching.spec.ts`, `site.test.ts` |
 
 ### Phase 08: Dashboard Content Management
 
@@ -169,12 +169,12 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | R2-08 | §6 | Repeatable migration of approved files with a report | 05 | `src/import-assets` | Second run uploads nothing | `media.test.ts` | PASSED |  |  |
 | TPL-01 | §7 | All three templates in one application on the same content | 06 | `templates/a, b, c` | Same facts in all three | `site.test.ts`, `templates.spec.ts` | PASSED |  |  |
 | TPL-02 | §7 | Central registry with safe fallback | 06 | `templates/registry` | Unknown id shows A and logs an error | `routes.test.tsx`, `site.test.ts` | PASSED |  |  |
-| TPL-03 | §7 | Existing addresses stay valid; SEO data stays correct | 07 | `modules/publishing` | Address list and metadata equal before and after | switch.e2e | NOT STARTED |  |  |
-| TPL-04 | §7 | Preview without publishing, at three widths, both languages | 07 | `features/dashboard/appearance` | Public site unchanged; link expires | preview.e2e | NOT STARTED |  |  |
-| TPL-05 | §7 | Activate with confirmation, no deployment | 07 | `modules/templates` | Public site changes within a minute | switch.e2e | NOT STARTED |  |  |
-| TPL-06 | §7 | Restore, history, audit | 07 | `modules/templates` | Previous template returns; rows written | switch.e2e | NOT STARTED |  |  |
-| TPL-07 | §7 | No permission, no activation | 07 | `modules/templates` | 403 | permissions.int | NOT STARTED |  |  |
-| TPL-08 | §7 | A, B, C, A without losing content; survives restart | 07 | `modules/templates` | Content checksum equal | switch.e2e | NOT STARTED |  |  |
+| TPL-03 | §7 | Existing addresses stay valid; SEO data stays correct | 07 | `modules/site` | Address list and metadata equal before and after | `switching.spec.ts` | PASSED |  |  |
+| TPL-04 | §7 | Preview without publishing, at three widths, both languages | 07 | `admin/website` | Public site unchanged; link expires | `switching.spec.ts`, `site.test.ts` | PASSED |  |  |
+| TPL-05 | §7 | Activate with confirmation, no deployment | 07 | `modules/site` | Public site changes within a minute | `switching.spec.ts`, `site-server.test.ts` | PASSED |  |  |
+| TPL-06 | §7 | Restore, history, audit | 07 | `modules/site` | Previous template returns; rows written | `switching.spec.ts`, `site.test.ts` | PASSED |  |  |
+| TPL-07 | §7 | No permission, no activation | 07 | `modules/site` | 403 | `site.test.ts`, `accounts.test.ts` | PASSED |  |  |
+| TPL-08 | §7 | A, B, C, A without losing content; survives restart | 07 | `modules/site` | Content checksum equal | `switching.spec.ts`, `site.test.ts` | PASSED |  |  |
 | DS-01 | §8 | Central tokens from the approved files | 02 | `packages/design-system` | Generated file matches tokens.json | tokens.unit | PASSED |  |  |
 | DS-02 | §8 | All listed components in RTL and LTR | 02 | `packages/design-system` | Gallery screenshots in both | gallery.visual | PASSED |  |  |
 | RSP-01 | §9 | 11 widths, both languages | 02, 06, 08, 10 | `tests/responsive` | No sideways scroll, clipping or overlap | responsive | IN PROGRESS |  |  |
@@ -222,12 +222,12 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | E2E-03 | Upload a service image. | 05 | NOT STARTED |
 | E2E-04 | Publish the service. | 08 | NOT STARTED |
 | E2E-05 | Verify it appears on the public website. | 08 | NOT STARTED |
-| E2E-06 | Preview Template B. | 07 | NOT STARTED |
-| E2E-07 | Verify public website remains on Template A. | 07 | NOT STARTED |
-| E2E-08 | Activate Template B. | 07 | NOT STARTED |
-| E2E-09 | Verify published service remains visible. | 07 | NOT STARTED |
-| E2E-10 | Activate Template C. | 07 | NOT STARTED |
-| E2E-11 | Restore Template A. | 07 | NOT STARTED |
+| E2E-06 | Preview Template B. | 07 | PASSED |
+| E2E-07 | Verify public website remains on Template A. | 07 | PASSED |
+| E2E-08 | Activate Template B. | 07 | PASSED |
+| E2E-09 | Verify published service remains visible. | 07 | PASSED |
+| E2E-10 | Activate Template C. | 07 | PASSED |
+| E2E-11 | Restore Template A. | 07 | PASSED |
 | E2E-12 | Switch between Arabic and English. | 06 | PASSED |
 | E2E-13 | Submit a customer inquiry. | 09 | NOT STARTED |
 | E2E-14 | Submit a company profile request. | 09 | NOT STARTED |

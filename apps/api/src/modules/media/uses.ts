@@ -32,5 +32,17 @@ export async function findUses(db: Reader, mediaId: string): Promise<MediaUse[]>
     return sql`select ${sql.raw(`'${getTableName(table)}'`)} as "table", cast(${id} as text) as "id", ${nameAr} as "nameAr", ${nameEn} as "nameEn" from ${table} where ${column} = ${mediaId}${inUse}`;
   });
   const rows = await db.all<MediaUse>(sql.join(parts, sql` union all `));
+  // Visitors can still see it, although nothing in the dashboard uses it any more
+  if (!rows.length) {
+    rows.push(
+      ...(await db.all<MediaUse>(sql`
+        select 'published_snapshots' as "table", '' as "id",
+          'الموقع المنشور. انشر التغييرات الأول' as "nameAr",
+          'The published website. Publish the changes first' as "nameEn"
+        from website_settings
+        join published_snapshots on revision = published_revision
+        where instr(content, ${`/${mediaId}/`}) > 0`)),
+    );
+  }
   return rows.map(({ table, id, nameAr, nameEn }) => ({ table, id: id ?? '', nameAr, nameEn }));
 }

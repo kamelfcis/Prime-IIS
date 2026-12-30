@@ -1,0 +1,157 @@
+import { PERMISSION_KEYS, type Me, type WebsiteStatus } from '@prime/shared';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { routes } from '../../app/routes';
+
+const OWNER: Me = {
+  id: 'u1',
+  email: 'owner@example.com',
+  name: 'Test Owner',
+  role: 'owner',
+  permissions: PERMISSION_KEYS,
+  language: 'en',
+  sidebar: 'expanded',
+  mustChangePassword: false,
+};
+const template = (id: 'a' | 'b' | 'c', nameEn: string) => ({
+  id,
+  nameEn,
+  nameAr: `قالب ${id}`,
+  descriptionAr: 'وصف',
+  descriptionEn: 'Description',
+});
+let status: WebsiteStatus;
+let me: Me;
+let calls: { name: string; body: unknown }[];
+let isRefused: boolean;
+
+beforeEach(() => {
+  me = OWNER;
+  calls = [];
+  isRefused = false;
+  status = {
+    active: 'a',
+    previous: null,
+    templates: [
+      template('a', 'Corporate'),
+      template('b', 'Cinematic'),
+      template('c', 'Technology'),
+    ],
+    history: [],
+    publishedAt: '2026-12-30T00:00:00.000Z',
+    hasChanges: false,
+    isLive: true,
+  };
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+    const name = `${init.method ?? 'GET'} ${new URL(url).pathname}`;
+    const body = init.body ? JSON.parse(String(init.body)) : {};
+    if (init.method === 'POST') calls.push({ name, body });
+    if (name === 'GET /v1/auth/me') return Response.json(me);
+    if (name === 'GET /v1/website') return Response.json(status);
+    if (name === 'POST /v1/website/preview-links') {
+      return Response.json({
+        token: `${body.template}.1.x`,
+        expiresAt: '2026-12-30T01:00:00.000Z',
+      });
+    }
+    if (isRefused) {
+      return Response.json(
+        { error: { code: 'conflict', message: 'x', requestId: 'r' } },
+        { status: 409 },
+      );
+    }
+    if (name === 'POST /v1/website/publish') {
+      status = { ...status, hasChanges: false };
+      return new Response(null, { status: 204 });
+    }
+    const to = name.endsWith('restore') ? status.previous : body.template;
+    status = {
+      ...status,
+      active: to,
+      previous: status.active,
+      history: [
+        {
+          id: 'h1',
+          from: status.active,
+          to,
+          reason: name.endsWith('restore') ? 'restore' : 'activate',
+          actorName: 'Test Owner',
+          at: '2026-12-30T00:10:00.000Z',
+        },
+      ],
+    };
+    return Response.json(status);
+  });
+});
+async function open() {
+  const router = createMemoryRouter(routes, { initialEntries: ['/admin/templates'] });
+  render(<RouterProvider router={router} />);
+  await screen.findByRole('heading', { name: 'Corporate' });
+}
+const card = (name: string) =>
+  within(screen.getByRole('heading', { name }).closest('li') as HTMLElement);
+
+it('asks before it activates, and shows the result', async () => {
+  await open();
+  expect(card('Corporate').getByText('Visitors see this')).toBeVisible();
+  expect(card('Corporate').queryByRole('button', { name: /Activate/ })).not.toBeInTheDocument();
+  await userEvent.click(card('Cinematic').getByRole('button', { name: 'Activate Cinematic' }));
+  const dialog = screen.getByRole('alertdialog', { name: 'Activate Cinematic?' });
+  expect(calls).toEqual([]);
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Activate' }));
+  expect(await card('Cinematic').findByText('Visitors see this')).toBeVisible();
+  expect(calls).toEqual([
+    { name: 'POST /v1/website/activate', body: { template: 'b', current: 'a' } },
+  ]);
+});
+
+it('goes back to the template before', async () => {
+  status = { ...status, active: 'b', previous: 'a' };
+  await open();
+  await userEvent.click(screen.getByRole('button', { name: 'Go back to Corporate' }));
+  const dialog = screen.getByRole('alertdialog');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Go back to Corporate' }));
+  expect(await card('Corporate').findByText('Visitors see this')).toBeVisible();
+  expect(calls[0]).toEqual({ name: 'POST /v1/website/restore', body: { current: 'b' } });
+});
+
+it('says so when someone else was faster', async () => {
+  isRefused = true;
+  await open();
+  await userEvent.click(screen.getByRole('button', { name: 'Activate Cinematic' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Activate' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Someone else may have changed it');
+});
+
+it('previews in both languages without changing anything', async () => {
+  await open();
+  await userEvent.click(screen.getByRole('button', { name: 'Preview of Technology' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Preview of Technology' }));
+  const link = await dialog.findByRole('link', { name: 'Open in a page' });
+  expect(link).toHaveAttribute('href', '/en?preview=c.1.x');
+  await userEvent.click(dialog.getByRole('button', { name: 'العربية' }));
+  expect(link).toHaveAttribute('href', '/ar?preview=c.1.x');
+  expect(calls.map(({ name }) => name)).toEqual(['POST /v1/website/preview-links']);
+});
+
+it('publishes changes, for those who may', async () => {
+  status = { ...status, hasChanges: true };
+  await open();
+  await userEvent.click(screen.getByRole('button', { name: 'Publish changes' }));
+  await vi.waitFor(() =>
+    expect(
+      screen.queryByText('Some changes are not visible to visitors yet'),
+    ).not.toBeInTheDocument(),
+  );
+});
+
+it('hides publishing from others, and tells when the website still updates', async () => {
+  me = { ...OWNER, permissions: ['templates.activate'] };
+  status = { ...status, hasChanges: true, isLive: false };
+  await open();
+  expect(screen.getByText('Some changes are not visible to visitors yet')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Publish changes' })).not.toBeInTheDocument();
+  expect(screen.getByText(/still updating/)).toBeVisible();
+});

@@ -1,21 +1,33 @@
-import type { Language, SiteSnapshot, TemplateId } from '@prime/shared';
+import type { Language, SiteSnapshot } from '@prime/shared';
 import { createContext, use, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 
+export const PREVIEW_PARAMETER = 'preview';
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
 /** No right to see a preview, or anything else that went wrong. */
 export type Failure = 'access' | 'loading';
-export type SiteRequest = { language: Language; preview: TemplateId | null };
+/** "preview" is the token of a preview link. */
+export type SiteRequest = { language: Language; preview: string | null };
 /** Kept while the visitor is here, so going back or changing language is immediate. */
 const loaded = new Map<string, { site: SiteSnapshot; at: number }>();
 /** As long as the API allows. After that, the page asks again while it shows what it has. */
 const FRESH_MS = 30_000;
 const addressOf = ({ language, preview }: SiteRequest) =>
   preview
-    ? `/v1/site/preview?language=${language}&template=${preview}`
+    ? `/v1/site/preview?language=${language}&token=${encodeURIComponent(preview)}`
     : `/v1/site?language=${language}`;
 
 export const forgetSite = () => loaded.clear();
+/** The content that came inside a finished page. It is the newest there is, so nobody asks again. */
+export const rememberSite = (site: SiteSnapshot) =>
+  loaded.set(addressOf({ language: site.language, preview: null }), { site, at: Infinity });
+
+/** Keeps the preview when a link stays on the website. */
+export function usePreviewSearch(): string {
+  const token = useSearchParams()[0].get(PREVIEW_PARAMETER);
+  return token ? `?${PREVIEW_PARAMETER}=${encodeURIComponent(token)}` : '';
+}
 
 /**
  * Loads the content of the website. The API has checked its shape, and leaving the checks out

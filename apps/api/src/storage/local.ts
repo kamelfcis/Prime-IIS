@@ -1,21 +1,21 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { access, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { repositoryRoot } from '@prime/database';
 import express, { Router } from 'express';
 import {
   attachment,
+  type Bucket,
   CACHE_FOREVER,
   type LocalSettings,
   type ObjectStore,
-  type Visibility,
 } from './index';
 
 /** Files on this computer, for development and tests. Production always uses R2. */
 export function createLocalStore({ folder, baseUrl }: LocalSettings): ObjectStore {
   const root = path.resolve(repositoryRoot(), folder);
-  const folderOf = (visibility: Visibility) => path.join(root, visibility);
-  function fileOf(visibility: Visibility, key: string): string {
+  const folderOf = (visibility: Bucket) => path.join(root, visibility);
+  function fileOf(visibility: Bucket, key: string): string {
     const file = path.resolve(folderOf(visibility), key);
     if (!file.startsWith(folderOf(visibility) + path.sep)) throw new Error('A key left its folder');
     return file;
@@ -59,7 +59,10 @@ export function createLocalStore({ folder, baseUrl }: LocalSettings): ObjectStor
     async put(visibility, { key, body }) {
       const file = fileOf(visibility, key);
       await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, body);
+      // Nobody ever reads half a file
+      const part = `${file}.${randomBytes(4).toString('hex')}.part`;
+      await writeFile(part, body);
+      await rename(part, file);
     },
     async remove(visibility, keys) {
       await Promise.all(keys.map((key) => rm(fileOf(visibility, key), { force: true })));
@@ -87,6 +90,11 @@ export function createLocalStore({ folder, baseUrl }: LocalSettings): ObjectStor
           }),
       );
     },
+    read: (visibility, key) =>
+      readFile(fileOf(visibility, key), 'utf8').catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return null;
+        throw error;
+      }),
     publicUrl: (key) => `${baseUrl}/files/public/${key}`,
     async signedUrl(key, { seconds, filename }) {
       const expires = String(Date.now() + seconds * 1000);
