@@ -1,7 +1,7 @@
 import { readPrintFile } from './files';
 
 /** Text that was marked as safe HTML. Everything else is escaped. */
-class Html {
+export class Html {
   constructor(readonly text: string) {}
   toString() {
     return this.text;
@@ -47,16 +47,27 @@ function fontFaces(): string {
   return fonts;
 }
 
-const LOGO_FILE = 'PRIME-IIS_horizontal_color.svg';
-let logo: Html | undefined;
-export function printLogo(): Html {
-  logo ??= new Html(
-    readPrintFile(LOGO_FILE, `apps/web/src/assets/${LOGO_FILE}`)
+/** Only for HTML that we made ourselves. */
+export const raw = (text: string) => new Html(text);
+
+const logos = new Map<string, Html>();
+export function printLogo(name = 'horizontal_color'): Html {
+  const known = logos.get(name);
+  if (known) return known;
+  const file = `PRIME-IIS_${name}.svg`;
+  const logo = raw(
+    readPrintFile(file, `apps/web/src/assets/${file}`)
       .toString('utf8')
       .replace(/^[\s\S]*?(?=<svg)/, ''),
   );
+  logos.set(name, logo);
   return logo;
 }
+
+export const formatPhone = (phone: string) =>
+  phone.startsWith('+20') && phone.length === 13
+    ? `+20 ${phone.slice(3, 6)} ${phone.slice(6, 9)} ${phone.slice(9)}`
+    : phone;
 
 export function toDocument({
   title,

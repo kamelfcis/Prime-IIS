@@ -10,6 +10,7 @@ import { authRoutes } from './auth/routes';
 import { createSessions, type Sessions } from './auth/sessions';
 import type { Printer } from '../print/printer';
 import type { ObjectStore } from '../storage';
+import { employeeRoutes } from './employees/routes';
 import { inquiryRoutes } from './inquiries/routes';
 import { quotationRoutes } from './quotations/routes';
 import { createLibrary, type Library } from './media/library';
@@ -95,6 +96,7 @@ export function createModules({
       ...siteRoutes(context),
       ...inquiryRoutes(context),
       ...quotationRoutes(context),
+      ...employeeRoutes(context),
     ],
     findUser: sessions.findUser,
   };

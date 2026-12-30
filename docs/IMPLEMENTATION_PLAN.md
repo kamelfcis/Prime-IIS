@@ -17,6 +17,7 @@ Phases run in the order of the specification. Each one ends with a report, a com
 | **10** Quality | Full test, speed, accessibility and security report | Someone from the client to try the main tasks | |
 | **11** Launch | Live system | Server details, domain access, production keys | Existing mail records on the domain |
 | **12** Delivery | Guides and handover | Final acceptance | |
+| **13** Quotations by email, live | Asked for by the owner on 2026-12-30: one step sends the quotation from the company's domain through Resend, with the PDF attached and a branded text that fills in customer, number, date and total. The code and its tests are part of Phase 09. This phase verifies the domain and sends for real | Resend key, access to the domain's DNS | Emails that land in spam |
 
 ## How a phase is checked
 

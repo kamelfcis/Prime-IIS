@@ -1,4 +1,4 @@
-import { CLIENT_HEADER, type Language, type SiteSnapshot } from '@prime/shared';
+import { CLIENT_HEADER, type DigitalCard, type Language, type SiteSnapshot } from '@prime/shared';
 import { createContext, use, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -113,5 +113,18 @@ export async function sendForm(path: string, body: object): Promise<FormAnswer> 
     return { failed: response.status === 429 ? 'limit' : 'unreachable' };
   } catch {
     return { failed: 'unreachable' };
+  }
+}
+
+/** The digital business card behind a QR code. */
+export async function loadCard(
+  slug: string,
+): Promise<{ card: DigitalCard } | { failed: 'missing' | 'loading' }> {
+  try {
+    const response = await fetch(`${BASE_URL}/v1/cards/${encodeURIComponent(slug)}`);
+    if (response.ok) return { card: (await response.json()) as DigitalCard };
+    return { failed: response.status === 404 ? 'missing' : 'loading' };
+  } catch {
+    return { failed: 'loading' };
   }
 }

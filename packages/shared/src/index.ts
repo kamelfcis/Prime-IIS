@@ -3,6 +3,7 @@ export * from './api';
 export * from './client-header';
 export * from './content';
 export * from './domain';
+export * from './employees';
 export * from './inquiries';
 export * from './language';
 export * from './media';

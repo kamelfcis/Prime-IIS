@@ -5,7 +5,7 @@ import {
   type QuotationInput,
   type Totals,
 } from '@prime/shared';
-import { html, ltr, printLogo, toDocument, type Part } from '../../print/html';
+import { formatPhone, html, ltr, printLogo, toDocument, type Part } from '../../print/html';
 
 /** Everything on the paper. An issued quotation stores exactly this and is drawn from it again. */
 export type QuotationDocument = {
@@ -131,10 +131,6 @@ function formatDate(date: string, language: Language): string {
     timeZone: 'UTC',
   }).format(new Date(`${date}T00:00:00Z`));
 }
-const formatPhone = (phone: string) =>
-  phone.startsWith('+20') && phone.length === 13
-    ? `+20 ${phone.slice(3, 6)} ${phone.slice(6, 9)} ${phone.slice(9)}`
-    : phone;
 
 export function drawQuotation({
   reference,
