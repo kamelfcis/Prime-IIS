@@ -19,7 +19,7 @@ Not covered yet: Safari and Firefox (Phase 10), real phones, and the templates t
 
 ## Phase 10: the whole system
 
-36 views of the website, dashboard, cards and private links fit all 11 widths in both languages. That makes 792 cases, checked on every pull request. axe finds nothing at 390 and 1440 px.
+36 views of the website, dashboard, cards, private links and component gallery fit all 11 widths in both languages. That makes 792 cases, checked on every pull request. axe finds nothing at 390 and 1440 px.
 
 Daily work was also done from start to end at 375 px with touch: asking for an offer, writing and issuing a quotation, editing an entry, and adding a picture.
 
