@@ -97,6 +97,82 @@ export async function openEditor(page: Page, path: string, language: 'ar' | 'en'
 }
 
 /** A quotation with two items, opened for editing. */
+type Method = 'get' | 'post' | 'put';
+async function callApi(page: Page, method: Method, path: string, data?: object) {
+  const response = await page.request[method](`${API}/v1${path}`, {
+    headers: { [CLIENT_HEADER]: 'test' },
+    ...(data ? { data } : {}),
+  });
+  expect(response.ok(), `${method} ${path}: ${response.status()}`).toBe(true);
+  return response.json();
+}
+
+/** The number is fake. No real person belongs into a public test. */
+export const EMPLOYEE = {
+  nameAr: 'موظف تجريبي باسم طويل نسبيًا',
+  nameEn: 'Sample Person',
+  titleAr: 'مهندس مبيعات أنظمة التحكم',
+  titleEn: 'Automation Sales Engineer',
+  phone: '+201000000000',
+  whatsapp: '+201000000000',
+  email: 'sample.person@example.com',
+  mediaId: null,
+  isPublic: true,
+};
+/** One sample employee for every test. */
+async function getEmployee(page: Page): Promise<{ id: string; slug: string }> {
+  const { employees } = await callApi(page, 'get', '/employees');
+  const known = employees.find(
+    ({ values }: { values: { email: string } }) => values.email === EMPLOYEE.email,
+  );
+  return known ?? callApi(page, 'post', '/employees', EMPLOYEE);
+}
+export async function openEmployee(page: Page, language: 'ar' | 'en'): Promise<void> {
+  const { id } = await getEmployee(page);
+  await openAdmin(page, `/cards?id=${id}`, language);
+  await expect(page.locator('iframe')).toBeVisible();
+}
+export async function openCard(page: Page, language: 'ar' | 'en'): Promise<void> {
+  const { slug } = await getEmployee(page);
+  await open(page, `/card/${slug}?lang=${language}`);
+}
+
+/** A draft of the company profile, on a page with a picture and many texts. */
+export async function openProfile(page: Page, language: 'ar' | 'en'): Promise<void> {
+  const { versions } = await callApi(page, 'get', '/profiles');
+  const known = versions.find(
+    (version: { language: string; status: string }) =>
+      version.language === language && version.status === 'draft',
+  );
+  const { id } = known ?? (await callApi(page, 'post', '/profiles', { language }));
+  await openAdmin(page, `/profile?id=${id}`, language);
+  await page.getByRole('list').getByRole('button', { name: /^3/ }).click();
+  await expect(page.getByRole('switch').first()).toBeVisible();
+}
+export async function openProfileRequest(page: Page, language: 'ar' | 'en'): Promise<void> {
+  const email = `long.address.of.a.buyer.${language}@example.com`;
+  const find = async () => (await callApi(page, 'get', `/profile-requests?q=${email}`)).requests[0];
+  if (!(await find())) await callApi(page, 'post', '/profile-requests', { email, language });
+  await openAdmin(page, `/profile-requests?id=${(await find()).id}`, language);
+  await expect(page.getByRole('button', { name: /^(وافق|Approve)$/ })).toBeVisible();
+}
+
+/** The email to a customer with a quotation. Nothing is ever sent from the tests. */
+export async function openEmail(page: Page, language: 'ar' | 'en'): Promise<void> {
+  const draft = await callApi(page, 'post', '/quotations', {});
+  const saved = await callApi(page, 'put', `/quotations/${draft.id}`, {
+    ...draft.values,
+    language,
+    customerCompany: 'Nile Foods',
+    seenAt: draft.updatedAt,
+    items: [{ description: 'Drive', partNumber: '', quantity: '1', unitPrice: '100' }],
+  });
+  await callApi(page, 'post', `/quotations/${draft.id}/issue`, { seenAt: saved.updatedAt });
+  await openAdmin(page, `/quotations?id=${draft.id}`, language);
+  await page.getByRole('button', { name: /^(ابعت بالإيميل|Send by email)$/ }).click();
+  await expect(page.getByRole('dialog').locator('iframe')).toBeVisible();
+}
+
 export async function openQuotation(page: Page, language: 'ar' | 'en'): Promise<void> {
   const send = async (method: 'post' | 'put', path: string, data: object) =>
     (

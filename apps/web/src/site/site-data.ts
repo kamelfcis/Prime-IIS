@@ -1,4 +1,4 @@
-import { CLIENT_HEADER, type Language, type SiteSnapshot } from '@prime/shared';
+import { CLIENT_HEADER, type DigitalCard, type Language, type SiteSnapshot } from '@prime/shared';
 import { createContext, use, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -113,5 +113,38 @@ export async function sendForm(path: string, body: object): Promise<FormAnswer> 
     return { failed: response.status === 429 ? 'limit' : 'unreachable' };
   } catch {
     return { failed: 'unreachable' };
+  }
+}
+
+/** Asks for the file behind a link from an email. Every call counts as one download. */
+export async function openDocument(
+  token: string,
+): Promise<{ url: string } | { failed: 'ended' | 'loading' }> {
+  try {
+    const response = await fetch(`${BASE_URL}/v1/documents/open/${encodeURIComponent(token)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', [CLIENT_HEADER]: 'web' },
+      body: '{}',
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (response.ok) return (await response.json()) as { url: string };
+    return { failed: response.status === 404 ? 'ended' : 'loading' };
+  } catch {
+    return { failed: 'loading' };
+  }
+}
+
+/** The digital business card behind a QR code. */
+export async function loadCard(
+  slug: string,
+): Promise<{ card: DigitalCard } | { failed: 'missing' | 'loading' }> {
+  try {
+    const response = await fetch(`${BASE_URL}/v1/cards/${encodeURIComponent(slug)}`, {
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (response.ok) return { card: (await response.json()) as DigitalCard };
+    return { failed: response.status === 404 ? 'missing' : 'loading' };
+  } catch {
+    return { failed: 'loading' };
   }
 }

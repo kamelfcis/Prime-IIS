@@ -1,7 +1,7 @@
 import { Button, cn, Field } from '@prime/design-system';
 import { INQUIRY_NEEDS } from '@prime/shared';
 import { MessageCircle } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useText, type Texts } from '../lib/i18n';
 import { formatPhone, sendForm, useSite, whatsappLink } from './site-data';
 import { Heading, Section, Text } from './ui';
@@ -21,7 +21,6 @@ const TEXT: Texts<{
   send: string;
   detailsMissing: string;
   contactMissing: string;
-  ready: string;
   down: string;
   failed: string;
   received: (reference: string) => string;
@@ -59,7 +58,6 @@ const TEXT: Texts<{
     phoneInvalid: 'اكتب رقم هاتف صحيحًا.',
     emailInvalid: 'اكتب بريدًا إلكترونيًا صحيحًا.',
     tooMany: 'أرسلت عدة طلبات. انتظر قليلًا ثم جرّب مرة أخرى، أو تواصل معنا على واتساب.',
-    ready: 'طلبك جاهز. أرسله على واتساب.',
     down: 'تعذّر الإرسال من الموقع الآن، وطلبك جاهز. أرسله على واتساب، ويمكنك إرفاق صورة لوحة البيانات في المحادثة.',
     failed: 'تعذّر الإرسال. راجع البيانات ثم جرّب مرة أخرى.',
     open: 'أرسل على واتساب',
@@ -92,7 +90,6 @@ const TEXT: Texts<{
     phoneInvalid: 'Enter a valid phone number.',
     emailInvalid: 'Enter a valid email address.',
     tooMany: 'You sent several requests. Wait a little and try again, or contact us on WhatsApp.',
-    ready: 'Your request is ready. Send it on WhatsApp.',
     down: 'The website cannot send right now, but your request is ready. Send it on WhatsApp, where you can also attach a photo of the nameplate.',
     failed: 'It could not be sent. Check the details and try again.',
     open: 'Send on WhatsApp',
@@ -105,14 +102,13 @@ const LABELS = '[&_label]:text-[15px]';
 
 /** Opens a ready message. The way out when the server cannot be reached. */
 export function ReadyMessage({
+  intro,
   message,
-  isDown = false,
   onEdit,
   className,
 }: {
+  intro: string;
   message: string;
-  /** The server could not be reached. */
-  isDown?: boolean;
   onEdit: () => void;
   className?: string;
 }) {
@@ -127,7 +123,7 @@ export function ReadyMessage({
       role="status"
       className={cn('flex flex-col items-start gap-5 border p-6 outline-none', className)}
     >
-      <Text>{isDown ? text.down : text.ready}</Text>
+      <Text>{intro}</Text>
       <div className="flex flex-wrap gap-3">
         {company.whatsapp && (
           <Button asChild variant="primary" size="large">
@@ -145,10 +141,8 @@ export function ReadyMessage({
   );
 }
 
-/** After the request has arrived in the dashboard. */
-function Receipt({ reference }: { reference: string }) {
-  const text = useText(TEXT);
-  const { company } = useSite();
+/** After something has arrived in the dashboard. */
+export function ReceiptBox({ children }: { children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => box.current?.focus({ preventScroll: true }), []);
   return (
@@ -158,6 +152,16 @@ function Receipt({ reference }: { reference: string }) {
       role="status"
       className="flex flex-col items-start gap-4 border p-6 outline-none"
     >
+      {children}
+    </div>
+  );
+}
+
+function Receipt({ reference }: { reference: string }) {
+  const text = useText(TEXT);
+  const { company } = useSite();
+  return (
+    <ReceiptBox>
       <p className="text-[21px] font-semibold">{text.received(reference)}</p>
       <Text>{text.receivedBody}</Text>
       {company.whatsapp && (
@@ -168,7 +172,7 @@ function Receipt({ reference }: { reference: string }) {
           </a>
         </Button>
       )}
-    </div>
+    </ReceiptBox>
   );
 }
 
@@ -253,7 +257,9 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
   if (reference) return <Receipt reference={reference} />;
   return (
     <>
-      {message && <ReadyMessage isDown message={message} onEdit={() => setReady(null)} />}
+      {message && (
+        <ReadyMessage intro={text.down} message={message} onEdit={() => setReady(null)} />
+      )}
       <form
         ref={form}
         noValidate

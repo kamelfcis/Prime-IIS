@@ -22,6 +22,13 @@
       "when": 1798580488021,
       "tag": "0002_temporary_passwords",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798616540364,
+      "tag": "0003_email_payload",
+      "breakpoints": true
     }
   ]
 }

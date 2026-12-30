@@ -113,3 +113,25 @@ export function sendFile<T>(
     request.send(file);
   });
 }
+
+/** Saves a file that the API makes. */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', [CLIENT_HEADER]: 'web' },
+      body: '{}',
+    });
+  } catch {
+    throw new ApiError('unreachable', 'The API cannot be reached');
+  }
+  if (!response.ok) readAnswer(response, await response.text(), z.never());
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

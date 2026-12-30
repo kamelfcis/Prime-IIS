@@ -67,7 +67,8 @@ export function createSiteServer({
   }): Promise<Response | null> {
     const { pathname, searchParams } = new URL(request.url);
     if (!['GET', 'HEAD'].includes(request.method)) return null;
-    if (/^\/(admin|gallery)(\/|$)/.test(pathname) || searchParams.has('preview')) return null;
+    if (/^\/(admin|gallery|card|document)(\/|$)/.test(pathname) || searchParams.has('preview'))
+      return null;
 
     const version = await currentVersion();
     if (!version) return null;

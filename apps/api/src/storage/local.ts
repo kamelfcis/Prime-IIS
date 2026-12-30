@@ -34,7 +34,11 @@ export function createLocalStore({ folder, baseUrl }: LocalSettings): ObjectStor
     express.static(folderOf('public'), {
       index: false,
       redirect: false,
-      setHeaders: (res) => void res.setHeader('Cache-Control', CACHE_FOREVER),
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', CACHE_FOREVER);
+        // Previews of documents have no origin of their own, and these files are public anyway
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      },
     }),
   );
   router.get('/files/private/*key', (req, res, next) => {
@@ -92,6 +96,11 @@ export function createLocalStore({ folder, baseUrl }: LocalSettings): ObjectStor
     },
     read: (visibility, key) =>
       readFile(fileOf(visibility, key), 'utf8').catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return null;
+        throw error;
+      }),
+    readBytes: (visibility, key) =>
+      readFile(fileOf(visibility, key)).catch((error: NodeJS.ErrnoException) => {
         if (error.code === 'ENOENT') return null;
         throw error;
       }),

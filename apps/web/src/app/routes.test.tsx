@@ -242,4 +242,34 @@ describe('quotation request', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Request profile' }));
     expect(screen.getByText('Enter a valid email address.')).toBeVisible();
   });
+
+  it('sends the request for the profile, and offers WhatsApp when the server is down', async () => {
+    open('/en');
+    await title();
+    await userEvent.type(screen.getByLabelText(/^Work email/), 'buyer@example.com');
+    answer = new Error('down');
+    await userEvent.click(screen.getByRole('button', { name: 'Request profile' }));
+    const link = await screen.findByRole('link', { name: 'Send on WhatsApp' });
+    expect(decodeURIComponent(link.getAttribute('href') ?? '')).toContain('buyer@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Change the request' }));
+    answer = Response.json({ reference: 'OK' }, { status: 201 });
+    await userEvent.click(screen.getByRole('button', { name: 'Request profile' }));
+    expect(await screen.findByText('We have your request')).toBeVisible();
+    expect(addresses.at(-1)).toBe('/v1/profile-requests');
+  });
+});
+
+describe('the page behind a link from an email', () => {
+  it('asks for the file only after a click, and says when the link has ended', async () => {
+    open('/document/key?lang=en');
+    const button = await screen.findByRole('button', { name: 'Download the file' });
+    expect(addresses).toEqual([]);
+    answer = new Error('down');
+    await userEvent.click(button);
+    expect(await screen.findByText(/could not be opened/)).toBeVisible();
+    answer = Response.json({}, { status: 404 });
+    await userEvent.click(button);
+    expect(await screen.findByText('This link has ended')).toBeVisible();
+    expect(addresses).toEqual(['/v1/documents/open/key', '/v1/documents/open/key']);
+  });
 });

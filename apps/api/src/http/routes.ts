@@ -71,6 +71,7 @@ export function createRouter(routes: readonly Route[], findUser: FindUser): Rout
       if (limitBytes) await readFile(req, res, limitBytes);
       const result = await handle({ req, res, user });
       if (result === undefined) res.status(204).end();
+      else if (Buffer.isBuffer(result)) res.send(result);
       else res.json(result);
     });
   }

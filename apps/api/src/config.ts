@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { DEFAULT_DATABASE_URL } from '@prime/database';
 import { z } from 'zod';
+import type { EmailSettings } from './modules/emails/resend';
 import type { StorageSettings } from './storage';
 
 /** True for "https://www.example.com", false for wildcards, paths and a slash at the end. */
@@ -47,6 +48,25 @@ const schema = z
     WEBSITE_DIR: z.string().min(1).default('./apps/web/dist-render'),
     STORAGE_DIR: z.string().min(1).default('./apps/api/data/storage'),
     ...R2_SETTINGS,
+    // Sending emails through Resend
+    RESEND_API_KEY: optional(z.string().regex(/^re_\w+$/, 'is not a Resend key')),
+    EMAIL_FROM: optional(
+      z
+        .string()
+        .regex(
+          /^[^<>]+ <[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>$/,
+          'must look like Name <mail@example.com>',
+        ),
+    ),
+    EMAIL_ALLOWED: z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((part) => part.trim().toLowerCase())
+          .filter(Boolean),
+      ),
     // Chrome or Chromium, for PDF files
     CHROMIUM_PATH: optional(z.string()),
     // An empty line in .env counts as "not set"
@@ -72,6 +92,13 @@ const schema = z
         code: 'custom',
         path: ['DATABASE_AUTH_TOKEN'],
         message: 'is required for a remote database',
+      });
+    }
+    if (env.RESEND_API_KEY && !env.EMAIL_FROM) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EMAIL_FROM'],
+        message: 'is required for sending emails',
       });
     }
     // All or nothing: half a set would only fail at the first upload
@@ -136,6 +163,8 @@ export type Config = {
   websiteDir: string;
   /** The browser that makes PDF files, if there is one. */
   chromiumPath: string | null;
+  /** Null until the provider is connected. */
+  email: EmailSettings | null;
   database: { url: string; authToken?: string | undefined };
 };
 
@@ -171,6 +200,15 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       : { kind: 'local', folder: data.STORAGE_DIR, baseUrl: `http://localhost:${data.PORT}` },
     websiteDir: data.WEBSITE_DIR,
     chromiumPath: data.CHROMIUM_PATH ?? null,
+    email:
+      data.RESEND_API_KEY && data.EMAIL_FROM
+        ? {
+            apiKey: data.RESEND_API_KEY,
+            from: data.EMAIL_FROM,
+            // Tests and development must never write to real customers
+            allowed: data.NODE_ENV === 'production' ? null : data.EMAIL_ALLOWED,
+          }
+        : null,
     database: { url: data.DATABASE_URL, authToken: data.DATABASE_AUTH_TOKEN },
   };
 }

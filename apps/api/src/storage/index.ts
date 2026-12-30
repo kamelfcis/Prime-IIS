@@ -15,6 +15,7 @@ export type ObjectStore = {
   list: (bucket: Bucket) => Promise<{ key: string; modifiedAt: Date }[]>;
   /** A small text file, or null when it does not exist. */
   read: (bucket: Bucket, key: string) => Promise<string | null>;
+  readBytes: (bucket: Bucket, key: string) => Promise<Buffer | null>;
   publicUrl: (key: string) => string;
   /** A download address for one private file that stops working by itself. */
   signedUrl: (key: string, options: { seconds: number; filename: string }) => Promise<string>;

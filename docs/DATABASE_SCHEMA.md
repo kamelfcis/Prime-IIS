@@ -42,6 +42,7 @@ Every entity in section 5 of the specification has a table.
 - **Template texts:** `website_template_configs.presentation` holds the headlines and pictures of one template in both languages. The API checks its shape and uses the approved texts if it is damaged. Pictures named there have rows in `media_usages`, so they cannot be deleted by mistake.
 - **Publishing:** editing changes drafts. Publishing saves the whole public content as one `published_snapshots` row. The website reads only that.
 - **Deletion:** catalogue, media and employees are soft-deleted. A deleted service frees its address for a new one. Issued quotations cannot be deleted, replaced or reopened.
+- **Emails** keep only what a person wrote, in `payload`. Everything else is read when the email is sent.
 - **Issued quotations** are locked by triggers. The full document is stored as a snapshot, with its PDF. A change means a new revision linked to the old one.
 - **Numbers** come from `document_sequences` inside the issuing transaction, so two people cannot get the same one.
 - **Audit log** entries cannot be changed or deleted through the application. Someone with direct database access can still remove the triggers.

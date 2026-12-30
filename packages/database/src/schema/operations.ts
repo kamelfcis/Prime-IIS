@@ -16,6 +16,8 @@ export const emailMessages = sqliteTable(
     language: text('language', { enum: LANGUAGES }).notNull(),
     recipient: text('recipient').notNull(),
     subject: text('subject').notNull(),
+    /** What a person wrote, and who sent it. The rest is read again when it is sent. */
+    payload: json<JsonObject>('payload'),
     entityType: text('entity_type'),
     entityId: text('entity_id'),
     status: text('status', { enum: EMAIL_STATUSES }).notNull().default('queued'),

@@ -148,3 +148,13 @@
 | D-112 | A visitor's request also works without the server: a ready WhatsApp message (replaces D-81) | No request gets lost |
 | D-113 | One address can send 5 requests in 10 minutes, and a hidden field catches simple programs | No captcha, which would annoy real customers |
 | D-114 | A copy of an issued quotation remembers its origin and has no end date | The old date has probably passed |
+| D-115 | The address of a digital card never changes and is never given to someone else | It is printed on paper |
+| D-116 | A digital card is public only while its switch is on | An employee who leaves disappears at once, although the printed code stays |
+| D-117 | A version of the company profile stores only what differs from the 16 approved pages | The approved design stays the source, and "back to the original" always works |
+| D-118 | A detail that the company has not given is left out of the profile. A text in [brackets] stops the approval | No customer sees a gap or a made-up detail |
+| D-119 | Nobody gets the profile before a person approves. The link works 14 days and 10 downloads, and only its hash is stored | The specification asks for approval, and a stolen database opens nothing |
+| D-120 | The file behind a link opens after a click | Mail programs look at every link and would use up the downloads |
+| D-121 | An email is stored first and sent afterwards, up to 6 tries over about 13 hours. Our id goes along, so the provider sends it only once | A short failure loses nothing, and nobody gets the same email twice |
+| D-122 | A quotation becomes "sent" when the email has left, not when the button is pressed | The status says what really happened |
+| D-123 | Outside production, only listed addresses get emails | A test can never reach a real customer |
+| D-124 | When emails are connected, the link to the profile goes to the customer only. Without them, the dashboard shows it once | The work goes on without the provider, and fewer people see the link |

@@ -11,8 +11,37 @@
 | 06 Website templates A, B and C | PASSED, approved 2026-12-30, with its differences from the designs |
 | 07 Switching templates | PASSED, approved 2026-12-30, with its new screen. The storage is tested on real R2, the Pages function follows in Phase 11 |
 | 08 Content management | PASSED, approved 2026-12-30, with its new screens |
-| 09 Business operations | **IN PROGRESS.** Part 1 is built: requests, quotations and their PDF. Company profile, business cards and emails follow |
-| 10 to 12 | NOT STARTED |
+| 09 Business operations | Part 1 (requests, quotations) approved 2026-12-30. Part 2 (cards, company profile, emails) is built and **waits for approval**. Real sending is BLOCKED until Phase 13 |
+| 10 to 13 | NOT STARTED |
+
+## Phase 09, part 2
+
+**Summary.** The team makes business cards and the company profile in the dashboard, decides who gets the profile, and sends quotations by email with the PDF attached. No email leaves until Resend is connected.
+
+**Built**
+
+| Part | What works |
+|---|---|
+| Business cards | One entry per employee, print file with 3 mm bleed, and a digital card behind the QR code with "Save contact" |
+| Company profile | Versions in Arabic and English. Texts, pictures, order and hidden pages, with the page beside the form. Approving prints the PDF and freezes the version |
+| Requests for the profile | From the website to the dashboard. A person approves or rejects. The link is private and ends after 14 days or 10 downloads |
+| Emails | Quotation with its PDF, answer to a request, link to the profile, notes to the team. Seen before sending, tried again after a failure, never sent twice |
+
+**Files changed in the original design folder:** none.
+
+**New designs, waiting for approval:** the screens for cards, company profile and profile requests, the email window, the emails themselves, the digital card, and the page behind a private link.
+
+**Decisions:** D-115 to D-124 in [DECISIONS](DECISIONS.md).
+
+**Tests:** see [TEST_REPORT](TEST_REPORT.md).
+
+**Responsive check:** seven new views fit all 11 widths in both languages. axe has no findings at 390 and 1440 px.
+
+**Blocked:** real delivery of emails (P09-06, E2E-18). It needs the Resend key and the verified domain, and is planned as Phase 13.
+
+**Needed from the client:** job titles, phones, emails and English names of the employees, and the company's phone, email and address.
+
+**Next:** Phase 10.
 
 ## Phase 09, part 1
 
@@ -24,8 +53,6 @@
 | Requests | List, search, status, internal notes, history, and a quotation with one click |
 | Quotations | Draft with items, discount, tax and terms, with the paper beside the form. Issuing freezes it. Copies, status with history |
 | PDF | Real Arabic text in the approved design, several pages if needed, stored in the private storage |
-
-**Still to do in this phase:** company profile with approval, employees and business cards with QR, emails.
 
 **Rules used until the accountant answers (D-13):** each line is rounded to two decimals, half up. The discount applies to the sum, and the tax to what is left. One tax rate per quotation. Numbers look like PIIS-2026-001, start again each year, and a deleted draft leaves a gap.
 

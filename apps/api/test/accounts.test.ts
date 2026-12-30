@@ -349,6 +349,11 @@ describe('permissions', () => {
       'get /site/preview',
       // The form on the website, with a limit per address
       'post /inquiries',
+      // What the QR code on a business card opens
+      'get /cards/:slug',
+      // Each document needs its own secret key
+      'post /profile-requests',
+      'post /documents/open/:token',
     ]);
   });
 

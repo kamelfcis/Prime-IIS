@@ -61,6 +61,8 @@ export default defineConfig({
             .concat('SITE_BUCKET', 'PUBLIC_BASE_URL')
             .map((name) => [`R2_${name}`, '']),
         ),
+        // Never a real email
+        RESEND_API_KEY: '',
         CHROMIUM_PATH: executablePath ?? chromium.executablePath(),
         STORAGE_DIR: `./${STORAGE}`,
         DATABASE_URL: `file:./${DATABASE}`,

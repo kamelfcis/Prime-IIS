@@ -87,6 +87,10 @@ export function createR2Store(settings: R2Settings): ObjectStore {
       const response = await call('GET', address(visibility, key), {}, true);
       return response.ok ? response.text() : null;
     },
+    async readBytes(visibility, key) {
+      const response = await call('GET', address(visibility, key), {}, true);
+      return response.ok ? Buffer.from(await response.arrayBuffer()) : null;
+    },
     publicUrl: (key) => `${settings.publicBaseUrl}/${key}`,
     async signedUrl(key, { seconds, filename }) {
       const query = new URLSearchParams({

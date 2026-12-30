@@ -3,6 +3,7 @@ import { createApp } from './app';
 import { loadConfig, type Config } from './config';
 import { createLogger } from './logger';
 import { createModules } from './modules';
+import { createResend } from './modules/emails/resend';
 import { loadRenderer } from './modules/site/renderer';
 import { createPrinter } from './print/printer';
 import { createStore } from './storage';
@@ -46,11 +47,13 @@ if (!renderer) {
 }
 const printer = config.chromiumPath ? createPrinter(config.chromiumPath) : null;
 if (!printer) logger.warn('CHROMIUM_PATH is not set, so no PDF files can be made');
-const { website, ...modules } = createModules({
+if (!config.email) logger.warn('RESEND_API_KEY is not set, so no emails are sent');
+const { website, mailer, ...modules } = createModules({
   db: database.db,
   store,
   renderer,
   printer,
+  email: config.email && { settings: config.email, send: createResend(config.email) },
   logger,
   hashSecret: config.hashSecret,
   secureCookie: config.env === 'production',
@@ -75,6 +78,7 @@ const server = app.listen(config.port, config.host, (error?: Error) => {
   }
   logger.info({ host: config.host, port: config.port }, 'API is running');
   website.start();
+  mailer.start();
 });
 
 let stopping = false;
@@ -87,7 +91,8 @@ function stop(signal: string) {
     process.exit(1);
   }, SHUTDOWN_LIMIT_MS).unref();
   server.close(() => {
-    void Promise.all([website.settled(), printer?.close()]).then(() => {
+    mailer.stop();
+    void Promise.all([website.settled(), mailer.settled(), printer?.close()]).then(() => {
       database.close();
       process.exit(0);
     });

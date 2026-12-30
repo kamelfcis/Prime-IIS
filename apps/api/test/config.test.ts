@@ -6,6 +6,7 @@ describe('loadConfig', () => {
     expect(loadConfig({})).toEqual({
       env: 'development',
       chromiumPath: null,
+      email: null,
       host: '127.0.0.1',
       port: 4000,
       logLevel: 'info',
