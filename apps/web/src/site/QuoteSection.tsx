@@ -22,6 +22,8 @@ const TEXT: Texts<{
   detailsMissing: string;
   contactMissing: string;
   ready: string;
+  down: string;
+  failed: string;
   received: (reference: string) => string;
   receivedBody: string;
   sending: string;
@@ -57,8 +59,9 @@ const TEXT: Texts<{
     phoneInvalid: 'اكتب رقم هاتف صحيحًا.',
     emailInvalid: 'اكتب بريدًا إلكترونيًا صحيحًا.',
     tooMany: 'أرسلت عدة طلبات. انتظر قليلًا ثم جرّب مرة أخرى، أو تواصل معنا على واتساب.',
-    ready:
-      'تعذّر الإرسال من الموقع الآن، وطلبك جاهز. أرسله على واتساب، ويمكنك إرفاق صورة لوحة البيانات في المحادثة.',
+    ready: 'طلبك جاهز. أرسله على واتساب.',
+    down: 'تعذّر الإرسال من الموقع الآن، وطلبك جاهز. أرسله على واتساب، ويمكنك إرفاق صورة لوحة البيانات في المحادثة.',
+    failed: 'تعذّر الإرسال. راجع البيانات ثم جرّب مرة أخرى.',
     open: 'أرسل على واتساب',
     edit: 'تعديل الطلب',
   },
@@ -89,8 +92,9 @@ const TEXT: Texts<{
     phoneInvalid: 'Enter a valid phone number.',
     emailInvalid: 'Enter a valid email address.',
     tooMany: 'You sent several requests. Wait a little and try again, or contact us on WhatsApp.',
-    ready:
-      'The website cannot send right now, but your request is ready. Send it on WhatsApp, where you can also attach a photo of the nameplate.',
+    ready: 'Your request is ready. Send it on WhatsApp.',
+    down: 'The website cannot send right now, but your request is ready. Send it on WhatsApp, where you can also attach a photo of the nameplate.',
+    failed: 'It could not be sent. Check the details and try again.',
     open: 'Send on WhatsApp',
     edit: 'Change the request',
   },
@@ -102,10 +106,13 @@ const LABELS = '[&_label]:text-[15px]';
 /** Opens a ready message. The way out when the server cannot be reached. */
 export function ReadyMessage({
   message,
+  isDown = false,
   onEdit,
   className,
 }: {
   message: string;
+  /** The server could not be reached. */
+  isDown?: boolean;
   onEdit: () => void;
   className?: string;
 }) {
@@ -120,7 +127,7 @@ export function ReadyMessage({
       role="status"
       className={cn('flex flex-col items-start gap-5 border p-6 outline-none', className)}
     >
-      <Text>{text.ready}</Text>
+      <Text>{isDown ? text.down : text.ready}</Text>
       <div className="flex flex-wrap gap-3">
         {company.whatsapp && (
           <Button asChild variant="primary" size="large">
@@ -218,7 +225,8 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
       show({
         ...(phone ? { contact: text.phoneInvalid } : {}),
         ...(email ? { email: text.emailInvalid } : {}),
-        ...(details ? { details: text.detailsMissing } : {}),
+        ...(details === 'required' ? { details: text.detailsMissing } : {}),
+        ...(phone || email || details === 'required' ? {} : { form: text.failed }),
       });
       return;
     }
@@ -245,7 +253,7 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
   if (reference) return <Receipt reference={reference} />;
   return (
     <>
-      {message && <ReadyMessage message={message} onEdit={() => setReady(null)} />}
+      {message && <ReadyMessage isDown message={message} onEdit={() => setReady(null)} />}
       <form
         ref={form}
         noValidate
@@ -258,11 +266,19 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
       >
         <Field label={text.company}>
           {(control) => (
-            <input {...control} name="company" autoComplete="organization" className={INPUT} />
+            <input
+              {...control}
+              name="company"
+              maxLength={160}
+              autoComplete="organization"
+              className={INPUT}
+            />
           )}
         </Field>
         <Field label={text.name}>
-          {(control) => <input {...control} name="name" autoComplete="name" className={INPUT} />}
+          {(control) => (
+            <input {...control} name="name" maxLength={120} autoComplete="name" className={INPUT} />
+          )}
         </Field>
         <Field label={text.contactPhone} error={errors.contact}>
           {(control) => (
@@ -306,6 +322,7 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
               key={`${language} ${partNumber}`}
               {...control}
               name="details"
+              maxLength={3000}
               rows={4}
               defaultValue={partNumber}
               className={cn(INPUT, 'resize-y')}

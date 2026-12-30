@@ -10,7 +10,10 @@ const LIMIT_MS = 30_000;
 /** An idle browser takes about 150 MB, so it does not stay open. */
 const IDLE_MS = 60_000;
 
-export function createPrinter(executablePath: string): Printer {
+export function createPrinter(
+  executablePath: string,
+  { limitMs = LIMIT_MS, launch = chromium.launch.bind(chromium) } = {},
+): Printer {
   let browser: Promise<Browser> | null = null;
   let idle: NodeJS.Timeout | undefined;
   // One file at a time, to limit memory
@@ -19,7 +22,7 @@ export function createPrinter(executablePath: string): Printer {
   async function open(): Promise<Browser> {
     const current = await browser?.catch(() => null);
     if (current?.isConnected()) return current;
-    browser = chromium.launch({ executablePath, timeout: LIMIT_MS });
+    browser = launch({ executablePath, timeout: LIMIT_MS });
     return browser;
   }
   async function close(): Promise<void> {
@@ -49,9 +52,25 @@ export function createPrinter(executablePath: string): Printer {
       idle.unref();
     }
   }
+  /** A browser that hangs must not block every later file. It is given up, and the next one is new. */
+  async function withDeadline<T>(work: Promise<T>): Promise<T> {
+    let timer: NodeJS.Timeout | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Printing took too long')), limitMs);
+    });
+    try {
+      return await Promise.race([work, deadline]);
+    } catch (error) {
+      work.catch(() => {});
+      void close().catch(() => {});
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   return {
     print(html) {
-      const job = queue.then(() => printNow(html));
+      const job = queue.then(() => withDeadline(printNow(html)));
       queue = job.catch(() => {});
       return job;
     },

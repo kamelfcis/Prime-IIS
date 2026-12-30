@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
+
+// The first screen of a file loads the whole dashboard, which takes longer on a busy computer
+configure({ asyncUtilTimeout: 5000 });
 
 /** jsdom has no layout. Tests choose the window width here. */
 export function setWindowWidth(width: number): void {

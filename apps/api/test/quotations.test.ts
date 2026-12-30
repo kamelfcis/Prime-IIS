@@ -327,6 +327,20 @@ describe('quotations', () => {
     });
   });
 
+  it('leave out a phone number that needs a guess', async () => {
+    const app = createTestApp();
+    await ask({ ...REQUEST, phone: '02 2345 6789' }, app).expect(201);
+    const agent = await signIn('sales', app);
+    const [inquiry] = await connection.db.select().from(inquiries);
+    expect(inquiry?.phone).toBe('0223456789');
+    const draft = await start(agent, { inquiryId: inquiry?.id });
+    expect(draft.values.customerPhone).toBeNull();
+    await agent
+      .post(`/v1/quotations/${draft.id}/preview`)
+      .send({ ...draft.values, items: FORM.items })
+      .expect(200);
+  });
+
   it('delete drafts, and are listed by text and status', async () => {
     const agent = await signIn();
     const draft = await start(agent);

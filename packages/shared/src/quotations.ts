@@ -3,7 +3,7 @@ import { emailSchema } from './accounts';
 import { optional, orNull, phone, QUOTE_CURRENCIES, required, seenAtSchema } from './content';
 import { QUOTATION_STATUSES } from './domain';
 import { LANGUAGES } from './language';
-import { calculateTotals, MAX_AMOUNT_MINOR, parseDecimal } from './money';
+import { calculateTotals, MAX_AMOUNT_MINOR, parseDecimal, toWesternDigits } from './money';
 
 export type QuotationStatus = (typeof QUOTATION_STATUSES)[number];
 /** Which status may follow. "draft" ends by issuing, which is a step of its own. */
@@ -82,6 +82,18 @@ export const totalsOf = ({
     discount,
     tax,
   );
+
+const UNITS: [RegExp, number][] = [
+  [/^(days?|يوم|يوما|يومًا|أيام|ايام)$/i, 1],
+  [/^(weeks?|أسبوع|اسبوع|أسابيع|اسابيع)$/i, 7],
+];
+/** "15 days" or "٢ أسبوع" as days. Null for anything else, because a guess would end up on paper. */
+export function readValidity(text: string | null): number | null {
+  const [, amount = '', unit = ''] =
+    /^(\d{1,3})\s*(\S+)$/.exec(toWesternDigits(text ?? '').trim()) ?? [];
+  const days = Number(amount) * (UNITS.find(([pattern]) => pattern.test(unit))?.[1] ?? 0);
+  return days >= 1 && days <= 365 ? days : null;
+}
 
 const status = z.enum(QUOTATION_STATUSES);
 export const quotationRowSchema = z.object({

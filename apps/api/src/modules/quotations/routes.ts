@@ -16,6 +16,7 @@ import {
   quotationQuerySchema,
   quotationStatusSchema,
   QUOTE_CURRENCIES,
+  readValidity,
   seenAtSchema,
   toDecimal,
   totalsOf,
@@ -24,6 +25,7 @@ import {
   type QuotationInput,
 } from '@prime/shared';
 import { and, asc, count, desc, eq, isNull, like, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/sqlite-core';
 import { ulid } from 'ulid';
 import { z } from 'zod';
 import { HttpError } from '../../http/errors';
@@ -40,12 +42,13 @@ type Row = typeof quotations.$inferSelect;
 type Reader = Pick<Database, 'select'>;
 const LINK_SECONDS = 5 * 60;
 
+const notFound = () => new HttpError('not_found', 'This quotation does not exist');
 async function getRow(db: Reader, id: unknown): Promise<Row> {
   const [row] = await db
     .select()
     .from(quotations)
     .where(eq(quotations.id, String(id)));
-  if (!row) throw new HttpError('not_found', 'This quotation does not exist');
+  if (!row) throw notFound();
   return row;
 }
 async function getDraft(db: Reader, id: unknown, seenAt: string): Promise<Row> {
@@ -56,13 +59,15 @@ async function getDraft(db: Reader, id: unknown, seenAt: string): Promise<Row> {
   requireSeen(row.updatedAt, seenAt);
   return row;
 }
-/** What the form shows. The numbers become text again, without any rounding. */
-async function readForm(db: Reader, row: Row): Promise<QuotationForm> {
-  const items = await db
+const itemsOf = (db: Reader, id: string) =>
+  db
     .select()
     .from(quotationItems)
-    .where(eq(quotationItems.quotationId, row.id))
+    .where(eq(quotationItems.quotationId, id))
     .orderBy(asc(quotationItems.position));
+const readForm = async (db: Reader, row: Row) => toForm(row, await itemsOf(db, row.id));
+/** What the form shows. The numbers become text again, without any rounding. */
+function toForm(row: Row, items: (typeof quotationItems.$inferSelect)[]): QuotationForm {
   return {
     language: row.language,
     customerCompany: row.customerCompany,
@@ -152,9 +157,11 @@ export function quotationRoutes({ db, store, library, printer, originOf }: Modul
     };
   }
   async function present(id: string): Promise<Quotation> {
-    const row = await getRow(db, id);
-    const [values, history, [before]] = await Promise.all([
-      readForm(db, row),
+    const before = alias(quotations, 'before');
+    // Together, so that a save in between cannot mix two versions
+    const [rows, items, history, origins] = await db.batch([
+      db.select().from(quotations).where(eq(quotations.id, id)),
+      itemsOf(db, id),
       db
         .select({ entry: quotationStatusHistory, actorName: adminUsers.name })
         .from(quotationStatusHistory)
@@ -162,10 +169,13 @@ export function quotationRoutes({ db, store, library, printer, originOf }: Modul
         .where(eq(quotationStatusHistory.quotationId, id))
         .orderBy(asc(quotationStatusHistory.createdAt), asc(quotationStatusHistory.id)),
       db
-        .select({ id: quotations.id, reference: quotations.reference })
+        .select({ id: before.id, reference: before.reference })
         .from(quotations)
-        .where(eq(quotations.id, row.revisionOf ?? '')),
+        .innerJoin(before, eq(before.id, quotations.revisionOf))
+        .where(eq(quotations.id, id)),
     ]);
+    const [row] = rows;
+    if (!row) throw notFound();
     const { subtotalMinor, discountMinor, taxMinor, totalMinor } = row;
     return {
       id: row.id,
@@ -174,8 +184,8 @@ export function quotationRoutes({ db, store, library, printer, originOf }: Modul
       updatedAt: row.updatedAt.toISOString(),
       issueDate: row.issueDate,
       inquiryId: row.inquiryId,
-      revisionOf: before ?? null,
-      values,
+      revisionOf: origins[0] ?? null,
+      values: toForm(row, items),
       totals: { subtotalMinor, discountMinor, taxMinor, totalMinor },
       history: history.map(({ entry, actorName }) => ({
         id: entry.id,
@@ -300,18 +310,19 @@ export function quotationRoutes({ db, store, library, printer, originOf }: Modul
         const inquiry = inquiryId ? await getInquiry(tx, inquiryId) : null;
         const language = inquiry?.language ?? 'ar';
         const { company } = await readCompany(tx, language);
-        const days = Number(/\d+/.exec(company.quoteValidity ?? '')?.[0] ?? 0);
-        const until = new Date(Date.now() + days * 24 * 60 * 60_000);
+        const days = readValidity(company.quoteValidity);
         const row = await create(tx, origin, {
           language,
           inquiryId: inquiry?.id ?? null,
           customerCompany: inquiry?.company ?? '',
           customerContact: inquiry?.contactName || null,
-          customerPhone: inquiry?.phone ?? null,
+          // Without a country code we would have to guess. The request still shows the number
+          customerPhone: inquiry?.phone?.startsWith('+') ? inquiry.phone : null,
           customerEmail: inquiry?.email ?? null,
           currency: company.quoteCurrency,
           taxBp: company.quoteTaxBp,
-          validUntil: days > 0 && days <= 365 ? todayInCairo(until) : null,
+          validUntil:
+            days === null ? null : todayInCairo(new Date(Date.now() + days * 24 * 60 * 60_000)),
           paymentTerms: company.quotePaymentTerms,
           conditions: company.quoteConditions,
         });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculateTotals, formatMoney, parseDecimal, toDecimal } from './money';
+import { readValidity } from './quotations';
 
 describe('totals, checked by hand', () => {
   it.each([
@@ -73,4 +74,16 @@ it('writes what it can read again', () => {
   expect(formatMoney(333501, 'EGP')).toBe('3,335.01 EGP');
   expect(formatMoney(5)).toBe('0.05');
   expect(formatMoney(123456789012)).toBe('1,234,567,890.12');
+});
+
+it.each([
+  ['15 days', 15],
+  ['١٥ يوم', 15],
+  ['2 weeks', 14],
+  ['30 days after order', null],
+  ['1 month', null],
+  ['', null],
+  [null, null],
+])('reads the validity %s', (text, days) => {
+  expect(readValidity(text)).toBe(days);
 });

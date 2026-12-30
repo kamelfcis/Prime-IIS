@@ -253,6 +253,7 @@ function NextStatus({ quotation, onDone }: { quotation: Quotation; onDone: () =>
           <Input
             {...control}
             maxLength={500}
+            disabled={isBusy}
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
@@ -282,7 +283,8 @@ function Editor({ quotation, open }: { quotation: Quotation; open: (id: string |
       try {
         return await send('PUT', `${PATH}/${id}`, quotationSchema, { ...values, seenAt });
       } finally {
-        refresh();
+        // Issuing right after needs the new version
+        await refreshAll(client);
       }
     },
     text.saved,
@@ -372,7 +374,12 @@ function Editor({ quotation, open }: { quotation: Quotation; open: (id: string |
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <Badge status={QUOTATION_TONES[status]}>{text.quotationStatuses[status]}</Badge>
         <p className="text-[19px] font-semibold">
-          {text.total}: <bdi>{total === null ? '-' : formatMoney(total, values.currency)}</bdi>
+          {text.total}:{' '}
+          <bdi>
+            {total === null
+              ? '-'
+              : formatMoney(total, (isDraft ? values : quotation.values).currency)}
+          </bdi>
         </p>
         {isDraft && form.isDirty && <p className="text-muted-foreground">{text.saveFirst}</p>}
       </div>

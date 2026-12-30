@@ -8,6 +8,25 @@
 | `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
 
+## Phase 09, part 1, 2026-12-30
+
+| Check | Result |
+|---|---|
+| Unit, component and API tests | 487 of 487 passed |
+| Browser tests, Chromium | 218 of 218 passed |
+| PDF | Printed by a real Chromium in Arabic and English, one page and several. Letters are connected and can be copied |
+| Types, linting, formatting, secret scan, build | Passed |
+
+**The browser test** sends a request on the website as a visitor, finds it in the dashboard, turns it into a quotation, issues it and downloads the PDF.
+
+**Faults found, now fixed**
+
+- The new form made the first script of the website 100 KB larger.
+- The live preview slid under the header while scrolling, also on the text screen of Phase 08.
+- The automatic review (CodeRabbit) found 13 points, all fixed. The important one: a browser that hangs while printing would have blocked every later PDF.
+
+**Not tested:** the PDF on the real server (Phase 11), printing on paper, and the totals by the accountant.
+
 ## Phase 08, 2026-12-30
 
 | Check | Result |

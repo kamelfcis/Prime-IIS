@@ -180,6 +180,10 @@ describe('quotation request', () => {
     expect(await form.findByText('Enter a valid email address.')).toBeVisible();
     expect(form.getByLabelText('Email')).toHaveFocus();
 
+    answer = Response.json({ error: { code: 'x', fields: { company: 'x' } } }, { status: 422 });
+    await userEvent.click(send);
+    expect(await form.findByText(/It could not be sent/)).toBeVisible();
+
     answer = Response.json({ error: { code: 'too_many_attempts' } }, { status: 429 });
     await userEvent.click(send);
     expect(await form.findByText(/You sent several requests/)).toBeVisible();
@@ -216,6 +220,7 @@ describe('quotation request', () => {
     await userEvent.type(form.getByLabelText('Phone or WhatsApp'), '01001234567');
     await userEvent.click(form.getByRole('button', { name: 'Send request' }));
 
+    expect(await form.findByText(/cannot send right now/)).toBeVisible();
     const link = new URL(
       (await form.findByRole('link', { name: 'Send on WhatsApp' })).getAttribute('href') ?? '',
     );

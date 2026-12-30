@@ -12,6 +12,7 @@ const refuse = (status: number, code: string, fields?: object) =>
 
 type Call = { name: string; body: Record<string, unknown> };
 let calls: Call[];
+let pages: (string | null)[];
 let answers: Record<string, (call: Call) => Response>;
 let quotation: { status: string; updatedAt: string; values: QuotationForm } & Record<
   string,
@@ -38,6 +39,7 @@ const INQUIRY = {
 
 beforeEach(() => {
   calls = [];
+  pages = [];
   quotation = {
     id: 'q1',
     reference: 'PIIS-2026-001',
@@ -105,6 +107,7 @@ beforeEach(() => {
     const name = `${init.method ?? 'GET'} ${new URL(address).pathname}`;
     const call = { name, body: init.body ? JSON.parse(String(init.body)) : {} };
     calls.push(call);
+    if (name === 'GET /v1/inquiries') pages.push(new URL(address).searchParams.get('page'));
     return answers[name]?.(call) ?? refuse(404, 'not_found');
   });
 });
@@ -182,4 +185,17 @@ it('turns a request into a quotation', async () => {
   await user.click(screen.getByRole('button', { name: 'Make a quotation' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/admin/quotations'));
   expect(last('POST /v1/quotations')).toEqual({ inquiryId: 'i1' });
+});
+
+it('goes back a page when the last one becomes empty', async () => {
+  const total = { value: 26 };
+  answers['GET /v1/inquiries'] = () =>
+    Response.json({ inquiries: total.value === 26 ? [INQUIRY] : [], total: total.value });
+  await open('requests', 'Requests');
+  await user.click(await screen.findByRole('button', { name: /next/i }));
+  await waitFor(() => expect(pages.at(-1)).toBe('2'));
+  total.value = 25;
+  await user.type(screen.getByRole('searchbox'), ' ');
+  window.dispatchEvent(new Event('visibilitychange'));
+  await waitFor(() => expect(pages.at(-1)).toBe('1'));
 });

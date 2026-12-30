@@ -76,6 +76,11 @@ export function EntryList<Answer, Row extends { id: string }, Status extends str
     refetchInterval: 60_000,
   });
   const total = list.data === undefined ? 0 : totalOf(list.data);
+  const lastPage = Math.max(1, Math.ceil(total / pageSize));
+  // Someone else changed entries, and this page does not exist any more
+  if (list.data !== undefined && !list.isPlaceholderData && page > lastPage) {
+    setFilter({ status, page: lastPage });
+  }
   return (
     <Card>
       <div className="flex flex-wrap gap-3 border-b p-4">
@@ -128,7 +133,7 @@ export function EntryList<Answer, Row extends { id: string }, Status extends str
       {total > pageSize && (
         <Pagination
           page={page}
-          totalPages={Math.ceil(total / pageSize)}
+          totalPages={lastPage}
           onPageChange={(next) => setFilter((now) => ({ ...now, page: next }))}
         />
       )}

@@ -33,6 +33,10 @@ import { INQUIRY_TONES, QUOTATION_TONES, SALES_TEXT } from './texts';
 
 const PATH = '/v1/inquiries';
 
+/** Enough to recognise the request in the list. */
+const shorten = (message: string) =>
+  message.length > 90 ? `${message.slice(0, 90).trimEnd()}…` : message;
+
 function Detail({ inquiry, onBack }: { inquiry: Inquiry; onBack: () => void }) {
   const text = useText(SALES_TEXT);
   const errorText = useText(ERROR_TEXT);
@@ -156,6 +160,7 @@ function Detail({ inquiry, onBack }: { inquiry: Inquiry; onBack: () => void }) {
                     {...control}
                     rows={3}
                     maxLength={3000}
+                    disabled={isBusy}
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
                   />
@@ -171,6 +176,7 @@ function Detail({ inquiry, onBack }: { inquiry: Inquiry; onBack: () => void }) {
           <Panel title={text.status}>
             <Select
               aria-label={text.status}
+              disabled={isBusy}
               value={inquiry.status}
               onValueChange={(status) =>
                 void run(async () => {
@@ -276,9 +282,7 @@ export function RequestsScreen() {
             {
               id: 'message',
               header: text.message,
-              cell: (row) => (
-                <span className="line-clamp-2 max-w-80 wrap-anywhere">{row.message}</span>
-              ),
+              cell: (row) => shorten(row.message),
             },
             {
               id: 'date',
