@@ -52,11 +52,11 @@ Every route is declared with who may use it; the code does not compile without. 
 
 ## Public forms
 
-Turnstile, a hidden field, limits per address, length limits, and plain-text storage. The profile form always gives the same answer and never sends the document by itself.
+A hidden field that catches simple programs, 5 requests per address in 10 minutes, length limits, and plain-text storage. Turnstile is not built in. If spam still arrives after the launch, it can be added (K-30). The profile form always gives the same answer and never sends the document by itself.
 
 ## Headers and content
 
-Strict Content Security Policy, HSTS, `nosniff`, and no framing except our own preview. All text is escaped by React; no raw HTML is accepted from the dashboard.
+A Content Security Policy is written into every page during the build (`apps/web/vite.config.ts`): scripts only from our own address, requests only to our own API. In addition HSTS, `nosniff`, no camera, microphone or location, and no framing except our own preview. The dashboard, cards and private links tell search engines to stay away. All text is escaped by React; no raw HTML is accepted from the dashboard.
 
 ## Server
 
@@ -64,6 +64,20 @@ Strict Content Security Policy, HSTS, `nosniff`, and no framing except our own p
 - Limit remote desktop to known addresses or a private tunnel. It should not be open to the internet.
 - The API runs under its own account without administrator rights.
 - Keep the repository private before a deployment runner is installed.
+
+## Review in Phase 10
+
+| Looked at | How | Result |
+|---|---|---|
+| Rights | Every closed address without a session and with every role | Refused as planned |
+| Strange input | Every address with broken ids and bodies, and every field of the main forms spoiled one at a time | No failure of the server |
+| Traces | Everything a person can change, done once | Exactly one entry in the log for each |
+| Secrets | All files and the whole Git history | None |
+| Packages | `pnpm audit` | None in the product. One moderate finding in a development tool (K-15) |
+| Code that writes HTML or SQL by itself | Read line by line | Texts of people are always escaped |
+| Pages and content policy | Every screen opened, messages of the browser collected | Nothing refused, no faults |
+
+This is our own review. An independent penetration test was not made.
 
 ## Emails and private links
 

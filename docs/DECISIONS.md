@@ -158,3 +158,6 @@
 | D-122 | A quotation becomes "sent" when the email has left, not when the button is pressed | The status says what really happened |
 | D-123 | Outside production, only listed addresses get emails | A test can never reach a real customer |
 | D-124 | When emails are connected, the link to the profile goes to the customer only. Without them, the dashboard shows it once | The work goes on without the provider, and fewer people see the link |
+| D-125 | The content policy is a part of the built page, not of a server setting | The finished pages, the dashboard and the local tests all get the same rules |
+| D-126 | The first screen loads its two fonts early | Without it, the Arabic text changed its size while people read |
+| D-127 | Firefox and WebKit run the same journeys in GitHub Actions, without comparing pictures | Each browser draws letters a little differently |
