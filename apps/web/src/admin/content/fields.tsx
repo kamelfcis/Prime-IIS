@@ -138,6 +138,7 @@ export function PictureField({
   error,
   hint,
   isLight = false,
+  removeLabel,
 }: {
   label: string;
   /** The picture that is saved now. A newly chosen one brings its own data. */
@@ -149,6 +150,8 @@ export function PictureField({
   hint?: string;
   /** A white picture, which only shows on a dark background. */
   isLight?: boolean;
+  /** Another text for the button that removes it, or null to leave the button out. */
+  removeLabel?: string | null;
 }) {
   const text = useText(CONTENT_TEXT);
   const { language, permissions } = useSession();
@@ -191,10 +194,10 @@ export function PictureField({
             }}
           />
         )}
-        {value && (
+        {value && removeLabel !== null && (
           <Button variant="ghost" onClick={() => onChange(null)}>
             <X aria-hidden />
-            {text.removePicture}
+            {removeLabel ?? text.removePicture}
           </Button>
         )}
       </div>

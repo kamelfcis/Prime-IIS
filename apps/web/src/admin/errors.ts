@@ -22,7 +22,7 @@ const ar = {
     taken: 'الإيميل ده له حساب بالفعل.',
     too_many: 'العدد أكبر من المسموح.',
     invalid_url: 'اكتب الرابط كامل، ويبدأ بـ https://',
-    invalid_phone: 'اكتب الرقم بكود الدولة، زي ‎+20 100 000 0000.',
+    invalid_phone: 'اكتب الرقم بكود الدولة، زي \u2066+20 100 000 0000\u2069.',
     invalid_number: 'اكتب رقم من 0 إلى 100.',
     permission_needed: 'اكتب مكان حفظ موافقة صاحب الماركة على استخدام اللوجو.',
     missing: 'الاختيار ده اتمسح. اختار غيره.',
@@ -32,6 +32,11 @@ const ar = {
     date_passed: 'التاريخ ده فات.',
     no_items: 'ضيف بند واحد على الأقل.',
     total_too_large: 'الإجمالي أكبر من المسموح.',
+    placeholder: 'فيه خانة بين أقواس [ ] لسه مكتوبتش. اكتبها أو اخفي الصفحة.',
+    picture_missing: 'فيه صورة اتمسحت من مكتبة الصور. اختار غيرها.',
+    no_profile: 'مفيش نسخة معتمدة من البروفايل باللغة دي. اعتمد واحدة الأول.',
+    ended: 'العرض ده خلص، ومش هينفع يتبعت.',
+    no_email: 'العميل ما سابش إيميل.',
   } as Record<string, string>,
 };
 
@@ -69,6 +74,11 @@ export const ERROR_TEXT: Texts<typeof ar> = {
       date_passed: 'This date has passed.',
       no_items: 'Add at least one item.',
       total_too_large: 'The total is larger than allowed.',
+      placeholder: 'A field in [brackets] is not written yet. Write it, or hide the page.',
+      picture_missing: 'A picture was deleted from the library. Choose another one.',
+      no_profile: 'No version of the profile is approved in this language. Approve one first.',
+      ended: 'This offer has ended and cannot be sent.',
+      no_email: 'The customer left no email.',
     },
   },
 };

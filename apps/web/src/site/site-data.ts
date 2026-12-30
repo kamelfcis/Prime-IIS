@@ -116,6 +116,23 @@ export async function sendForm(path: string, body: object): Promise<FormAnswer> 
   }
 }
 
+/** Asks for the file behind a link from an email. Every call counts as one download. */
+export async function openDocument(
+  token: string,
+): Promise<{ url: string } | { failed: 'ended' | 'loading' }> {
+  try {
+    const response = await fetch(`${BASE_URL}/v1/documents/open/${encodeURIComponent(token)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', [CLIENT_HEADER]: 'web' },
+      body: '{}',
+    });
+    if (response.ok) return (await response.json()) as { url: string };
+    return { failed: response.status === 404 ? 'ended' : 'loading' };
+  } catch {
+    return { failed: 'loading' };
+  }
+}
+
 /** The digital business card behind a QR code. */
 export async function loadCard(
   slug: string,

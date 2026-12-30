@@ -45,7 +45,14 @@ export const profileSchema = profileVersionSchema.extend({
       /** The cover and the back always stay. */
       canHide: z.boolean(),
       texts: z.array(z.object({ key: z.string(), approved: z.string() })),
-      pictures: z.array(z.object({ key: z.string(), picture: mediaItemSchema.nullable() })),
+      pictures: z.array(
+        z.object({
+          key: z.string(),
+          /** The picture of the approved page. */
+          approvedId: z.string(),
+          picture: mediaItemSchema.nullable(),
+        }),
+      ),
     }),
   ),
 });

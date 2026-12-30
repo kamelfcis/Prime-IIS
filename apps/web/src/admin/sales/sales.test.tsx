@@ -2,7 +2,7 @@ import { PERMISSION_KEYS, quotationInputSchema, totalsOf, type QuotationForm } f
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../../app/routes';
 
 const user = userEvent.setup({ delay: null });
@@ -198,4 +198,86 @@ it('goes back a page when the last one becomes empty', async () => {
   await user.type(screen.getByRole('searchbox'), ' ');
   window.dispatchEvent(new Event('visibilitychange'));
   await waitFor(() => expect(pages.at(-1)).toBe('1'));
+});
+
+describe('emails', () => {
+  const EMAIL = {
+    id: 'e1',
+    template: 'quotation',
+    recipient: 'mona@example.com',
+    subject: 'x',
+    status: 'failed',
+    attempts: 1,
+    error: 'provider_403',
+    createdAt: TIME(0),
+  };
+  let log: { isReady: boolean; emails: object[] };
+  beforeEach(() => {
+    log = { isReady: true, emails: [] };
+    quotation = {
+      ...quotation,
+      status: 'issued',
+      values: { ...quotation.values, customerEmail: 'mona@example.com' },
+    };
+    answers['GET /v1/emails'] = () => Response.json(log);
+    answers['POST /v1/quotations/q1/email/preview'] = () =>
+      Response.json({
+        subject: 'Quotation PIIS-2026-001',
+        html: '<p>x</p>',
+        attachment: 'PIIS-2026-001.pdf',
+        message: 'Standard text',
+      });
+    answers['POST /v1/quotations/q1/email'] = () =>
+      Response.json({ isQueued: true }, { status: 202 });
+  });
+  const compose = async () => {
+    await open('quotations?id=q1', 'PIIS-2026-001');
+    await user.click(screen.getByRole('button', { name: 'Send by email' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(await dialog.findByText('PIIS-2026-001.pdf')).toBeVisible();
+    return dialog;
+  };
+
+  it('starts with the address and the standard text, and sends what was changed', async () => {
+    const dialog = await compose();
+    expect(dialog.getByLabelText(/^To/)).toHaveValue('mona@example.com');
+    const message = dialog.getByLabelText('Email text');
+    expect(message).toHaveValue('Standard text');
+    await user.type(message, ' and more');
+    answers['POST /v1/quotations/q1/email'] = () =>
+      refuse(422, 'validation_failed', { to: 'invalid' });
+    await user.click(dialog.getByRole('button', { name: 'Send email' }));
+    expect(await dialog.findByText('Enter a valid email address.')).toBeVisible();
+    const first = last('POST /v1/quotations/q1/email');
+    expect(first).toMatchObject({ to: 'mona@example.com', message: 'Standard text and more' });
+    answers['POST /v1/quotations/q1/email'] = () =>
+      Response.json({ isQueued: true }, { status: 202 });
+    await user.click(dialog.getByRole('button', { name: 'Send email' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    // The same key, so the server recognises a second press
+    expect(last('POST /v1/quotations/q1/email')?.key).toBe(first?.key);
+  });
+
+  it('can be seen but not sent while the server is not connected', async () => {
+    log.isReady = false;
+    const dialog = await compose();
+    expect(dialog.getByText(/not set up on the server yet/)).toBeVisible();
+    expect(dialog.getByRole('button', { name: 'Send email' })).toBeDisabled();
+  });
+
+  it('show why one failed, and try it again', async () => {
+    log.emails = [EMAIL];
+    answers['POST /v1/emails/e1/retry'] = () => {
+      log.emails = [{ ...EMAIL, status: 'sent', error: null }];
+      return new Response(null, { status: 204 });
+    };
+    await open('quotations?id=q1', 'PIIS-2026-001');
+    expect(await screen.findByText(/has not verified the domain/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument(),
+    );
+    const entry = screen.getByText(/mona@example\.com/).closest('li') as HTMLElement;
+    expect(within(entry).getByText('Sent')).toBeVisible();
+  });
 });

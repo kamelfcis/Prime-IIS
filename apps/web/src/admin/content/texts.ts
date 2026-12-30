@@ -188,7 +188,7 @@ const ar = {
     cards: 'البيزنس كاردز',
   },
   contactHint: 'أي خانة فاضية بتختفي من الموقع.',
-  phoneHint: 'بكود الدولة، زي ‎+20 100 000 0000',
+  phoneHint: 'بكود الدولة، زي \u2066+20 100 000 0000\u2069',
   qrModes: { digital_card: 'صفحة الموظف نفسه', linktree: 'Linktree الشركة' },
   seoTitle: 'عنوان الصفحة',
   seoDescription: 'الوصف',

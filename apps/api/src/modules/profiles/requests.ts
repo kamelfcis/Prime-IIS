@@ -191,6 +191,10 @@ export function profileRequestRoutes({
       return { requests: await present(db, rows), total: totals[0]?.total ?? 0 };
     }),
 
+    route('profiles.approve', 'get', '/profile-requests/:id', ({ req }) =>
+      presentOne(db, String(req.params.id)),
+    ),
+
     route('profiles.approve', 'post', '/profile-requests/:id/approve', async ({ req, user }) => {
       const id = String(req.params.id);
       const answer = await db.transaction(async (tx) => {

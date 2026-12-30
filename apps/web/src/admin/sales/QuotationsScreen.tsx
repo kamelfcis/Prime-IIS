@@ -29,13 +29,14 @@ import {
   type QuotationStatus,
 } from '@prime/shared';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, Download, Eye, Plus, Stamp, Trash2 } from 'lucide-react';
+import { Copy, Download, Eye, Mail, Plus, Stamp, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { api, noAnswer, send } from '../../lib/api';
 import { useText } from '../../lib/i18n';
 import { refreshAll } from '../../lib/query-client';
 import { Columns, FormEnd, FormFields } from '../content/fields';
 import { useEntityForm, type Form } from '../content/use-form';
+import { EmailDialog, EmailLog } from '../emails/Emails';
 import { ERROR_TEXT, formErrors } from '../errors';
 import { useSettled } from '../media/use-media';
 import { PageHeader } from '../PageHeader';
@@ -363,10 +364,26 @@ function Editor({ quotation, open }: { quotation: Quotation; open: (id: string |
                 }
               />
             ) : (
-              <Button variant="primary" loading={isBusy} onClick={() => void download()}>
-                <Download aria-hidden />
-                {text.pdf}
-              </Button>
+              <>
+                <Button loading={isBusy} onClick={() => void download()}>
+                  <Download aria-hidden />
+                  {text.pdf}
+                </Button>
+                {(status === 'issued' || status === 'sent') && (
+                  <EmailDialog
+                    title={text.sendTitle(reference)}
+                    owner={{ type: 'quotations', id }}
+                    path={`${PATH}/${id}/email`}
+                    to={String(quotation.values.customerEmail ?? '')}
+                    trigger={
+                      <Button variant="primary">
+                        <Mail aria-hidden />
+                        {text.sendByEmail}
+                      </Button>
+                    }
+                  />
+                )}
+              </>
             )}
           </>
         }
@@ -480,6 +497,7 @@ function Editor({ quotation, open }: { quotation: Quotation; open: (id: string |
               </Panel>
             )
           )}
+          {!isDraft && <EmailLog type="quotations" id={id} />}
           <Panel title={text.history}>
             <Timeline
               entries={quotation.history.map((entry) => ({

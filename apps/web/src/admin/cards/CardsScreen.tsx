@@ -174,10 +174,12 @@ function Editor({
           });
         }
         const created = await send('POST', PATH, employeeSchema, values);
+        await refreshAll(client);
+        // After the form knows that everything is saved
         setTimeout(() => open(created.id));
         return created;
       } finally {
-        await refreshAll(client);
+        if (employee) await refreshAll(client);
       }
     },
     text.saved,

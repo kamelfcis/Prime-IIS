@@ -24,6 +24,7 @@ import { Link, useNavigate } from 'react-router';
 import { api, ApiError, send } from '../../lib/api';
 import { useText } from '../../lib/i18n';
 import { refreshAll } from '../../lib/query-client';
+import { EmailDialog, EmailLog, useEmails } from '../emails/Emails';
 import { ERROR_TEXT } from '../errors';
 import { useFormatTime } from '../format';
 import { PageHeader } from '../PageHeader';
@@ -47,6 +48,9 @@ function Detail({ inquiry, onBack }: { inquiry: Inquiry; onBack: () => void }) {
   const [note, setNote] = useState('');
   const [isBusy, setBusy] = useState(false);
   const at = `${PATH}/${inquiry.id}`;
+  const owner = { type: 'inquiries', id: inquiry.id } as const;
+  // Until the server can send, the mail program of the person does it
+  const sendsEmails = useEmails(owner).data?.isReady ?? false;
 
   /** Runs one change. Says so when it failed, and shows the newest state either way. */
   async function run(work: () => Promise<void>) {
@@ -108,14 +112,29 @@ function Detail({ inquiry, onBack }: { inquiry: Inquiry; onBack: () => void }) {
                 </a>
               </Button>
             )}
-            {email && (
-              <Button asChild>
-                <a href={`mailto:${email}?subject=${encodeURIComponent(inquiry.reference)}`}>
-                  <Mail aria-hidden />
-                  {text.reply}
-                </a>
-              </Button>
-            )}
+            {email &&
+              (sendsEmails ? (
+                <EmailDialog
+                  hasFixedAddress
+                  title={text.replyTitle(inquiry.reference)}
+                  owner={owner}
+                  path={`${at}/reply`}
+                  to={email}
+                  trigger={
+                    <Button>
+                      <Mail aria-hidden />
+                      {text.reply}
+                    </Button>
+                  }
+                />
+              ) : (
+                <Button asChild>
+                  <a href={`mailto:${email}?subject=${encodeURIComponent(inquiry.reference)}`}>
+                    <Mail aria-hidden />
+                    {text.reply}
+                  </a>
+                </Button>
+              ))}
             {mayQuote && (
               <Button variant="primary" loading={isBusy} onClick={() => void makeOffer()}>
                 <FileText aria-hidden />
@@ -202,6 +221,7 @@ function Detail({ inquiry, onBack }: { inquiry: Inquiry; onBack: () => void }) {
               />
             )}
           </Panel>
+          <EmailLog {...owner} />
           {inquiry.quotations.length > 0 && (
             <Panel title={text.offers}>
               <ul className="flex flex-col">

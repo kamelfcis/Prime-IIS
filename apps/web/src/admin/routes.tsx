@@ -12,6 +12,8 @@ import { UnsavedGuard } from './content/unsaved';
 import { LoginScreen } from './LoginScreen';
 import { MediaScreen } from './media/MediaScreen';
 import { ADMIN_SCREENS } from './navigation';
+import { ProfileRequestsScreen } from './profile/ProfileRequestsScreen';
+import { ProfileScreen } from './profile/ProfileScreen';
 import { RequireSession } from './RequireSession';
 import { QuotationsScreen } from './sales/QuotationsScreen';
 import { RequestsScreen } from './sales/RequestsScreen';
@@ -24,6 +26,8 @@ import { TemplatesScreen } from './website/TemplatesScreen';
 /** Finished screens by address. The others say which phase builds them. */
 const SCREENS: Record<string, ReactNode> = {
   requests: <RequestsScreen />,
+  'profile-requests': <ProfileRequestsScreen />,
+  profile: <ProfileScreen />,
   cards: <CardsScreen />,
   quotations: <QuotationsScreen />,
   content: <ContentScreen />,

@@ -209,7 +209,7 @@ export function profileRoutes({ db, store, library, printer, originOf }: ModuleC
         })),
         pictures: Object.entries(page.pictures).map(([key, id]) => {
           const place = `${page.id}.${key}`;
-          return { key: place, picture: picture(content.pictures[place] ?? id) };
+          return { key: place, approvedId: id, picture: picture(content.pictures[place] ?? id) };
         }),
       })),
     };

@@ -1,12 +1,11 @@
-import { Button, cn, UiProvider } from '@prime/design-system';
+import { Button, cn } from '@prime/design-system';
 import type { DigitalCard, Language } from '@prime/shared';
 import { Globe, Mail, MapPin, MessageCircle, Phone, UserPlus, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
-import { useDocument } from '../lib/i18n';
-import logo from '../assets/PRIME-IIS_horizontal_reversed.svg';
+import { useParams } from 'react-router';
 import { formatPhone, loadCard, whatsappLink } from '../site/site-data';
 import { toVcard } from '../site/vcard';
+import { SmallPage, useAddressLanguage } from './SmallPage';
 
 const TEXT = {
   ar: {
@@ -22,7 +21,6 @@ const TEXT = {
     failedBody: 'تأكد من الاتصال بالإنترنت ثم جرّب مرة أخرى.',
     retry: 'أعد المحاولة',
     home: 'موقع PRIME IIS',
-    other: 'English',
   },
   en: {
     save: 'Save contact',
@@ -37,7 +35,6 @@ const TEXT = {
     failedBody: 'Check your internet connection and try again.',
     retry: 'Try again',
     home: 'PRIME IIS website',
-    other: 'العربية',
   },
 };
 
@@ -158,8 +155,7 @@ function Card({ card, language, slug }: { card: DigitalCard; language: Language;
 }
 
 function Problem({ isMissing, onRetry }: { isMissing: boolean; onRetry: () => void }) {
-  const [params] = useSearchParams();
-  const language = params.get('lang') === 'en' ? 'en' : 'ar';
+  const language = useAddressLanguage();
   const text = TEXT[language];
   return (
     <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
@@ -179,9 +175,7 @@ function Problem({ isMissing, onRetry }: { isMissing: boolean; onRetry: () => vo
 /** What someone sees after scanning a business card. It stands alone, so it opens fast. */
 export function CardPage() {
   const { slug = '' } = useParams();
-  const [params, setParams] = useSearchParams();
-  const language: Language = params.get('lang') === 'en' ? 'en' : 'ar';
-  const text = TEXT[language];
+  const language = useAddressLanguage();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ card?: DigitalCard; failed?: 'missing' | 'loading' }>({});
 
@@ -192,41 +186,23 @@ export function CardPage() {
       isCurrent = false;
     };
   }, [slug, attempt]);
-  useDocument(language, 'site');
 
   const { card, failed } = result;
   return (
-    <UiProvider language={language}>
-      <title>{card ? `${card.name[language] || card.name.en} | PRIME IIS` : 'PRIME IIS'}</title>
-      <meta name="robots" content="noindex" />
-      <main className="flex min-h-dvh justify-center bg-secondary sm:py-10">
-        <div className="flex w-full max-w-115 flex-col self-start overflow-hidden bg-card max-sm:min-h-dvh sm:rounded-lg sm:shadow-md">
-          <header className="on-dark flex items-center justify-between gap-4 bg-navy-900 px-6 py-5 text-white">
-            <img src={logo} alt="PRIME IIS" className="h-11 w-auto" />
-            <Button
-              variant="ghost"
-              lang={language === 'ar' ? 'en' : 'ar'}
-              onClick={() =>
-                setParams({ lang: language === 'ar' ? 'en' : 'ar' }, { replace: true })
-              }
-            >
-              {text.other}
-            </Button>
-          </header>
-          <div aria-live="polite" className="min-h-60">
-            {card && <Card card={card} language={language} slug={slug} />}
-            {failed && (
-              <Problem
-                isMissing={failed === 'missing'}
-                onRetry={() => {
-                  setResult({});
-                  setAttempt((count) => count + 1);
-                }}
-              />
-            )}
-          </div>
-        </div>
-      </main>
-    </UiProvider>
+    <SmallPage
+      language={language}
+      title={card ? `${card.name[language] || card.name.en} | PRIME IIS` : 'PRIME IIS'}
+    >
+      {card && <Card card={card} language={language} slug={slug} />}
+      {failed && (
+        <Problem
+          isMissing={failed === 'missing'}
+          onRetry={() => {
+            setResult({});
+            setAttempt((count) => count + 1);
+          }}
+        />
+      )}
+    </SmallPage>
   );
 }
