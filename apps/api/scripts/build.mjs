@@ -24,7 +24,7 @@ await build({
 // Fonts and logo of the printed documents
 for (const [folder, pattern] of [
   ['../../../packages/design-system/src/styles/fonts/', /^(barlow|ibm).*-normal\.woff2$/],
-  ['../../web/src/assets/', /\.svg$/],
+  ['../../web/src/assets/', /\.(svg|webp)$/],
 ]) {
   const from = new URL(folder, import.meta.url);
   for (const name of readdirSync(from).filter((file) => pattern.test(file))) {

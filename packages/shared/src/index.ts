@@ -10,5 +10,6 @@ export * from './media';
 export * from './money';
 export * from './password';
 export * from './permissions';
+export * from './profiles';
 export * from './quotations';
 export * from './site';

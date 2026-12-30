@@ -95,6 +95,11 @@ export function createLocalStore({ folder, baseUrl }: LocalSettings): ObjectStor
         if (error.code === 'ENOENT') return null;
         throw error;
       }),
+    readBytes: (visibility, key) =>
+      readFile(fileOf(visibility, key)).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return null;
+        throw error;
+      }),
     publicUrl: (key) => `${baseUrl}/files/public/${key}`,
     async signedUrl(key, { seconds, filename }) {
       const expires = String(Date.now() + seconds * 1000);

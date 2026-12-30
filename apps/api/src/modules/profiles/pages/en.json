@@ -1,0 +1,334 @@
+[
+  {
+    "id": "01",
+    "title": "Cover",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #10243A; \">\n<img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; left: 0; bottom: 0; width: 794px; height: 790px; object-fit: cover\">\n<div style=\"position: absolute; left: 0; right: 0; top: 0; height: 470px; background: linear-gradient(#10243A 62%, rgba(16,36,58,0))\"></div>\n<div style=\"position: absolute; left: 60px; right: 60px; top: 60px; display: flex; flex-direction: column; gap: 72px\"><span style=\"display: block; width: 290px; height: auto; \">{{logo:horizontal_reversed}}</span>\n<div style=\"display: flex; flex-direction: column; gap: 16px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 84px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 23px; line-height: 1.55; color: #E1E8EF; text-wrap: pretty; \">{{text:1}}</p></div></div>\n</div>",
+    "texts": {
+      "0": "Company profile",
+      "1": "Industrial electrical solutions for factories"
+    },
+    "pictures": {
+      "0": "cover-motor"
+    }
+  },
+  {
+    "id": "02",
+    "title": "Contents",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; top: 0; right: 0; width: 330px; height: 1123px; object-fit: cover; object-position: 36% center; clip-path: polygon(100% 0, 100% 100%, 0 100%, 72% 0)\">\n<div style=\"position: absolute; left: 60px; top: 64px; width: 390px; display: flex; flex-direction: column; gap: 44px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1>\n<div style=\"display: flex; flex-direction: column\"><!--page:3--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:3}}</span><span style=\"font-weight: 500\">{{text:1}}</span></div><!--/page--><!--page:4--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:4}}</span><span style=\"font-weight: 500\">{{text:2}}</span></div><!--/page--><!--page:5--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:5}}</span><span style=\"font-weight: 500\">{{text:3}}</span></div><!--/page--><!--page:6--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:6}}</span><span style=\"font-weight: 500\">{{text:4}}</span></div><!--/page--><!--page:7--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:7}}</span><span style=\"font-weight: 500\">{{text:5}}</span></div><!--/page--><!--page:8--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:8}}</span><span style=\"font-weight: 500\">{{text:6}}</span></div><!--/page--><!--page:9--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:9}}</span><span style=\"font-weight: 500\">{{text:7}}</span></div><!--/page--><!--page:10--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:10}}</span><span style=\"font-weight: 500\">{{text:8}}</span></div><!--/page--><!--page:11--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:11}}</span><span style=\"font-weight: 500\">{{text:9}}</span></div><!--/page--><!--page:12--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:12}}</span><span style=\"font-weight: 500\">{{text:10}}</span></div><!--/page--><!--page:13--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:13}}</span><span style=\"font-weight: 500\">{{text:11}}</span></div><!--/page--><!--page:14--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:14}}</span><span style=\"font-weight: 500\">{{text:12}}</span></div><!--/page--><!--page:15--><div style=\"display: flex; gap: 22px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 18px\"><span style=\"width: 28px; font-weight: 600; color: #B84A06\">{{number:15}}</span><span style=\"font-weight: 500\">{{text:13}}</span></div><!--/page--></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #FFFFFF\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Contents",
+      "1": "Company overview",
+      "2": "Mission and vision",
+      "3": "Core services",
+      "4": "Industrial spare parts",
+      "5": "Electrical motors",
+      "6": "Drives and automation",
+      "7": "PLCs and electrical components",
+      "8": "Maintenance and repair",
+      "9": "Technical assistance",
+      "10": "Equipment brands",
+      "11": "Industrial applications",
+      "12": "Request a quotation",
+      "13": "Contact"
+    },
+    "pictures": {
+      "0": "picture-winding"
+    }
+  },
+  {
+    "id": "03",
+    "title": "Company overview",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; left: 0; top: 0; width: 100%; height: 450px; object-fit: cover; object-position: center 60%; \"><div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 494px; bottom: 84px; display: flex; flex-direction: column; gap: 26px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 50px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1>\n<p style=\"margin: 0; font-size: 19px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{about:overview}}</p>\n<div style=\"display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px\"><div style=\"display: flex; flex-direction: column; gap: 12px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 24px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:1}}</h2><div style=\"display: flex; flex-direction: column\"><div style=\"padding: 11px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:2}}</div><div style=\"padding: 11px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:3}}</div><div style=\"padding: 11px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:4}}</div><div style=\"padding: 11px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:5}}</div></div></div>\n<div style=\"display: flex; flex-direction: column; gap: 12px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 24px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:6}}</h2><div style=\"display: flex; flex-direction: column\"><div style=\"padding: 11px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:7}}</div><div style=\"padding: 11px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:8}}</div><div style=\"padding: 11px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:9}}</div><div style=\"padding: 11px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:10}}</div></div></div></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "We keep factory equipment supplied and running",
+      "1": "Who we work with",
+      "2": "Factories and industrial facilities",
+      "3": "Maintenance managers",
+      "4": "Electrical engineers",
+      "5": "Procurement departments",
+      "6": "How we work",
+      "7": "Technical consultation first",
+      "8": "Site visits when the job needs one",
+      "9": "A quotation for each request",
+      "10": "Long-term maintenance contracts"
+    },
+    "pictures": {
+      "0": "picture-drives"
+    }
+  },
+  {
+    "id": "04",
+    "title": "Mission and vision",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #10243A; \">\n<span style=\"display: block; position: absolute; width: 760px; height: auto; right: -300px; bottom: -150px\">{{logo:symbol_ghost}}</span><div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 90px; bottom: 84px; display: flex; flex-direction: column; gap: 90px\"><div style=\"display: flex; flex-direction: column; gap: 20px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 24px; line-height: 1.05; font-weight: 600; color: #F97316; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-family: var(--head); font-size: 44px; line-height: 1.05; font-weight: 600; letter-spacing: -0.01em; color: #FFFFFF; text-wrap: balance; \">{{about:mission}}</p></div>\n<div style=\"display: flex; flex-direction: column; gap: 20px; width: 530px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 24px; line-height: 1.05; font-weight: 600; color: #F97316; text-wrap: balance; \">{{text:2}}</h2><p style=\"margin: 0; font-family: var(--head); font-size: 34px; line-height: 1.05; font-weight: 500; letter-spacing: -0.01em; color: #FFFFFF; text-wrap: balance; \">{{about:vision}}</p></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #C2CFDC\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name_reversed}}</span><span style=\"color: #C2CFDC\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Our mission",
+      "2": "Our vision"
+    },
+    "pictures": {}
+  },
+  {
+    "id": "05",
+    "title": "Core services",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 64px; bottom: 84px; display: flex; flex-direction: column; gap: 26px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 19px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{text:1}}</p>\n<div style=\"display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px\"><div style=\"display: flex; flex-direction: column; gap: 18px\"><img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; width: 100%; height: 320px; object-fit: cover\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 29px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:2}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:3}}</p><div style=\"display: flex; flex-direction: column\"><div style=\"padding: 10px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; color: #10243A\">{{text:4}}</div><div style=\"padding: 10px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; color: #10243A\">{{text:5}}</div><div style=\"padding: 10px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; color: #10243A\">{{text:6}}</div><div style=\"padding: 10px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; color: #10243A\">{{text:7}}</div><div style=\"padding: 10px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; color: #10243A\">{{text:8}}</div></div></div>\n<div style=\"display: flex; flex-direction: column; gap: 18px\"><img src=\"{{picture:1}}\" alt=\"\" style=\"display: block; width: 100%; height: 320px; object-fit: cover\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 29px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:9}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:10}}</p><div style=\"display: flex; flex-direction: column\"><div style=\"padding: 10px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; color: #10243A\">{{text:11}}</div><div style=\"padding: 10px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; color: #10243A\">{{text:12}}</div><div style=\"padding: 10px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; color: #10243A\">{{text:13}}</div><div style=\"padding: 10px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; color: #10243A\">{{text:14}}</div></div></div></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Two core services",
+      "1": "Supply and repair sit side by side, so one team can answer whether a part should be replaced or fixed.",
+      "2": "Spare parts and equipment supply",
+      "3": "We source the part your line needs, from a single breaker to a full drive.",
+      "4": "PLCs",
+      "5": "Variable frequency drives",
+      "6": "Electrical motors",
+      "7": "Circuit breakers",
+      "8": "Automation and power components",
+      "9": "Maintenance and repair",
+      "10": "We find the fault, explain it, and repair what can be repaired.",
+      "11": "Motor maintenance",
+      "12": "Drive maintenance and repair",
+      "13": "Electrical troubleshooting",
+      "14": "Annual maintenance contracts"
+    },
+    "pictures": {
+      "0": "picture-plc",
+      "1": "picture-winding"
+    }
+  },
+  {
+    "id": "06",
+    "title": "Industrial spare parts",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; left: 0; top: 0; width: 100%; height: 290px; object-fit: cover; object-position: center; \"><div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 326px; bottom: 84px; display: flex; flex-direction: column; gap: 20px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 50px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 18px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{text:1}}</p>\n<table class=\"t\" style=\"width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip\"><thead><tr><th scope=\"col\" style=\"width: 25%; text-align: start; padding: 14px 14px; background: #10243A; color: #FFFFFF; font-size: 15px; font-weight: 600\">{{text:2}}</th><th scope=\"col\" style=\"width: 42%; text-align: start; padding: 14px 14px; background: #10243A; color: #FFFFFF; font-size: 15px; font-weight: 600\">{{text:3}}</th><th scope=\"col\" style=\"width: 33%; text-align: start; padding: 14px 14px; background: #10243A; color: #FFFFFF; font-size: 15px; font-weight: 600\">{{text:4}}</th></tr></thead><tbody><tr><th scope=\"row\" style=\"text-align: start; vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; font-weight: 600\">{{text:5}}</th><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:6}}</td><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:7}}</td></tr><tr><th scope=\"row\" style=\"text-align: start; vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; font-weight: 600\">{{text:8}}</th><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:9}}</td><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:10}}</td></tr><tr><th scope=\"row\" style=\"text-align: start; vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; font-weight: 600\">{{text:11}}</th><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:12}}</td><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:13}}</td></tr><tr><th scope=\"row\" style=\"text-align: start; vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; font-weight: 600\">{{text:14}}</th><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:15}}</td><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:16}}</td></tr><tr><th scope=\"row\" style=\"text-align: start; vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; font-weight: 600\">{{text:17}}</th><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:18}}</td><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:19}}</td></tr><tr><th scope=\"row\" style=\"text-align: start; vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 16px; line-height: 1.45; font-weight: 600\">{{text:20}}</th><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:21}}</td><td style=\"vertical-align: top; padding: 16px 14px; border-bottom: 1px solid #DAE1E7; font-size: 15.5px; line-height: 1.5; color: #4B5864\">{{text:22}}</td></tr></tbody></table></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Industrial spare parts",
+      "1": "This is a guide to categories, not a stock list. Tell us what you need and we confirm availability in the quotation.",
+      "2": "Category",
+      "3": "Typical items",
+      "4": "What to send us",
+      "5": "PLCs",
+      "6": "CPUs, I/O modules, power supplies, communication modules",
+      "7": "Part number or a photo of the label",
+      "8": "Variable frequency drives",
+      "9": "Drives, keypads, control boards, cooling fans",
+      "10": "Motor power, supply voltage, drive model",
+      "11": "Electrical motors",
+      "12": "Complete motors, bearings, fans, terminal boxes",
+      "13": "Photo of the nameplate",
+      "14": "Circuit breakers",
+      "15": "Miniature, moulded case and motor protection breakers",
+      "16": "Rated current, poles, breaking capacity",
+      "17": "Control components",
+      "18": "Contactors, relays, overloads, push buttons, terminals",
+      "19": "Coil voltage, rating, quantity",
+      "20": "Automation and power",
+      "21": "Sensors, power supplies, operator panels",
+      "22": "Model, signal type, supply voltage"
+    },
+    "pictures": {
+      "0": "picture-breakers"
+    }
+  },
+  {
+    "id": "07",
+    "title": "Electrical motors",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; left: 0; top: 0; width: 100%; height: 540px; object-fit: cover; object-position: center; \"><div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 576px; bottom: 84px; display: flex; flex-direction: column; gap: 20px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 18px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{text:1}}</p>\n<div style=\"display: flex; flex-direction: column; gap: 10px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 24px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:2}}</h2><div style=\"display: flex; flex-direction: column\"><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 190px; flex: none; font-weight: 600; color: #10243A\">{{text:3}}</div><div style=\"color: #4B5864\">{{text:4}}</div></div><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 190px; flex: none; font-weight: 600; color: #10243A\">{{text:5}}</div><div style=\"color: #4B5864\">{{text:6}}</div></div><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 190px; flex: none; font-weight: 600; color: #10243A\">{{text:7}}</div><div style=\"color: #4B5864\">{{text:8}}</div></div><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 190px; flex: none; font-weight: 600; color: #10243A\">{{text:9}}</div><div style=\"color: #4B5864\">{{text:10}}</div></div></div></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Electrical motors",
+      "1": "Supply of replacement motors and maintenance of the ones you already run. We match by nameplate data, so the new motor fits the same base, shaft and supply.",
+      "2": "What we read from the nameplate",
+      "3": "Power and voltage",
+      "4": "Rated output in kW or HP, supply voltage and connection",
+      "5": "Speed",
+      "6": "Rated rpm and number of poles",
+      "7": "Frame and mounting",
+      "8": "Frame size, foot or flange mounting, shaft size",
+      "9": "Duty and protection",
+      "10": "Duty type, IP rating and insulation class"
+    },
+    "pictures": {
+      "0": "picture-motor-light"
+    }
+  },
+  {
+    "id": "08",
+    "title": "Drives and automation",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; left: 0; top: 0; width: 100%; height: 570px; object-fit: cover; object-position: center; \"><div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 608px; bottom: 84px; display: flex; flex-direction: column; gap: 22px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 18px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{text:1}}</p>\n<div style=\"display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px\"><div style=\"display: flex; flex-direction: column; gap: 12px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 24px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:2}}</h2><div style=\"display: flex; flex-direction: column\"><div style=\"padding: 13px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:3}}</div><div style=\"padding: 13px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:4}}</div><div style=\"padding: 13px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:5}}</div></div></div><div style=\"display: flex; flex-direction: column; gap: 12px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 24px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:6}}</h2><div style=\"display: flex; flex-direction: column\"><div style=\"padding: 13px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:7}}</div><div style=\"padding: 13px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:8}}</div><div style=\"padding: 13px 0; border-top: 1px solid #DAE1E7; font-size: 16.5px; line-height: 1.45; color: #10243A\">{{text:9}}</div></div></div></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Drives and automation",
+      "1": "A variable frequency drive sets motor speed to match the load. We supply drives, repair them, and help you choose a replacement when a model is no longer made.",
+      "2": "Supply",
+      "3": "Drives for pumps, fans and conveyors",
+      "4": "Keypads, boards and cooling fans",
+      "5": "Replacements for older models",
+      "6": "Repair",
+      "7": "Fault code diagnosis",
+      "8": "Board and power stage repair",
+      "9": "Preventive cleaning and checks"
+    },
+    "pictures": {
+      "0": "picture-drives-dark"
+    }
+  },
+  {
+    "id": "09",
+    "title": "PLCs and electrical components",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; left: 0; top: 0; width: 100%; height: 500px; object-fit: cover; object-position: center; \"><div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 534px; bottom: 84px; display: flex; flex-direction: column; gap: 20px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 48px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 18px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{text:1}}</p>\n<div style=\"display: flex; flex-direction: column\"><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 190px; flex: none; font-weight: 600; color: #10243A\">{{text:2}}</div><div style=\"color: #4B5864\">{{text:3}}</div></div><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 190px; flex: none; font-weight: 600; color: #10243A\">{{text:4}}</div><div style=\"color: #4B5864\">{{text:5}}</div></div><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 190px; flex: none; font-weight: 600; color: #10243A\">{{text:6}}</div><div style=\"color: #4B5864\">{{text:7}}</div></div><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 190px; flex: none; font-weight: 600; color: #10243A\">{{text:8}}</div><div style=\"color: #4B5864\">{{text:9}}</div></div><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 190px; flex: none; font-weight: 600; color: #10243A\">{{text:10}}</div><div style=\"color: #4B5864\">{{text:11}}</div></div></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "PLCs and electrical components",
+      "1": "Control panels stop for small reasons: a failed module, a tired contactor, a breaker that no longer holds. We supply the part and check that it fits the panel.",
+      "2": "PLC hardware",
+      "3": "CPUs, digital and analog I/O, power supplies, communication modules",
+      "4": "Protection",
+      "5": "Circuit breakers, overload relays, fuses",
+      "6": "Switching",
+      "7": "Contactors, relays, soft starters",
+      "8": "Sensing and control",
+      "9": "Sensors, limit switches, push buttons, indicator lamps",
+      "10": "Panel wiring",
+      "11": "Terminal blocks, DIN rail, cable glands"
+    },
+    "pictures": {
+      "0": "picture-plc"
+    }
+  },
+  {
+    "id": "10",
+    "title": "Maintenance and repair",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; left: 0; top: 0; width: 100%; height: 350px; object-fit: cover; object-position: center; \"><div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 384px; bottom: 84px; display: flex; flex-direction: column; gap: 24px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1>\n<div style=\"display: flex; flex-direction: column\"><div style=\"display: flex; gap: 22px; padding: 15px 0; border-top: 1px solid #DAE1E7\"><div style=\"width: 34px; flex: none; font-family: var(--head); font-size: 30px; line-height: 1; font-weight: 700; color: #B84A06\">1</div><div style=\"display: flex; flex-direction: column; gap: 4px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 21px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:1}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:2}}</p></div></div><div style=\"display: flex; gap: 22px; padding: 15px 0; border-top: 1px solid #DAE1E7\"><div style=\"width: 34px; flex: none; font-family: var(--head); font-size: 30px; line-height: 1; font-weight: 700; color: #B84A06\">2</div><div style=\"display: flex; flex-direction: column; gap: 4px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 21px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:3}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:4}}</p></div></div><div style=\"display: flex; gap: 22px; padding: 15px 0; border-top: 1px solid #DAE1E7\"><div style=\"width: 34px; flex: none; font-family: var(--head); font-size: 30px; line-height: 1; font-weight: 700; color: #B84A06\">3</div><div style=\"display: flex; flex-direction: column; gap: 4px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 21px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:5}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:6}}</p></div></div><div style=\"display: flex; gap: 22px; padding: 15px 0; border-top: 1px solid #DAE1E7\"><div style=\"width: 34px; flex: none; font-family: var(--head); font-size: 30px; line-height: 1; font-weight: 700; color: #B84A06\">4</div><div style=\"display: flex; flex-direction: column; gap: 4px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 21px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:7}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:8}}</p></div></div></div>\n<div style=\"background: #10243A; padding: 28px 30px; display: flex; flex-direction: column; gap: 10px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 26px; line-height: 1.05; font-weight: 600; color: #FFFFFF; text-wrap: balance; \">{{text:9}}</h2><p style=\"margin: 0; font-size: 16.5px; line-height: 1.55; color: #E1E8EF; text-wrap: pretty; \">{{text:10}}</p></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Maintenance and repair",
+      "1": "You report the fault",
+      "2": "Send the equipment type, the symptoms and a photo of the nameplate.",
+      "3": "We inspect",
+      "4": "On your site or in the workshop, depending on the equipment.",
+      "5": "You get a quotation",
+      "6": "It states the fault, the repair and the lead time. Work starts after you approve.",
+      "7": "We repair and test",
+      "8": "The equipment is tested before it goes back into service.",
+      "9": "Annual maintenance contracts",
+      "10": "A plan built around your equipment list and shutdown schedule. Visits, scope and response times are agreed in writing for each site."
+    },
+    "pictures": {
+      "0": "picture-winding"
+    }
+  },
+  {
+    "id": "11",
+    "title": "Technical assistance",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 64px; bottom: 84px; display: flex; flex-direction: column; gap: 26px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 19px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{text:1}}</p>\n<div style=\"display: flex; flex-direction: column\"><div style=\"display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; border-top: 1px solid #DAE1E7\"><div style=\"display: flex; flex-direction: column; gap: 5px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 23px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:2}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:3}}</p></div><span style=\"flex: none; font-size: 14px; font-weight: 500; color: #B84A06; background: #FFF4EB; padding: 7px 12px; border-radius: 2px\">{{text:4}}</span></div><div style=\"display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; border-top: 1px solid #DAE1E7\"><div style=\"display: flex; flex-direction: column; gap: 5px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 23px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:5}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:6}}</p></div><span style=\"flex: none; font-size: 14px; font-weight: 500; color: #B84A06; background: #FFF4EB; padding: 7px 12px; border-radius: 2px\">{{text:7}}</span></div><div style=\"display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; border-top: 1px solid #DAE1E7\"><div style=\"display: flex; flex-direction: column; gap: 5px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 23px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:8}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:9}}</p></div><span style=\"flex: none; font-size: 14px; font-weight: 500; color: #B84A06; background: #FFF4EB; padding: 7px 12px; border-radius: 2px\">{{text:10}}</span></div><div style=\"display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; border-top: 1px solid #DAE1E7\"><div style=\"display: flex; flex-direction: column; gap: 5px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 23px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:11}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:12}}</p></div><span style=\"flex: none; font-size: 14px; font-weight: 500; color: #B84A06; background: #FFF4EB; padding: 7px 12px; border-radius: 2px\">{{text:13}}</span></div><div style=\"display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; border-top: 1px solid #DAE1E7\"><div style=\"display: flex; flex-direction: column; gap: 5px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 23px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:14}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:15}}</p></div><span style=\"flex: none; font-size: 14px; font-weight: 500; color: #B84A06; background: #FFF4EB; padding: 7px 12px; border-radius: 2px\">{{text:16}}</span></div></div></div><img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; left: 0; bottom: 84px; width: 794px; height: 290px; object-fit: cover\"><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Technical assistance",
+      "1": "These services depend on the job and on engineer availability. Ask us, and we confirm scope and dates before you commit.",
+      "2": "Technical assistance",
+      "3": "Help with selection, fault finding and replacement choices",
+      "4": "On request",
+      "5": "Electrical commissioning",
+      "6": "Checks and first start of electrical equipment",
+      "7": "On request",
+      "8": "PLC modifications",
+      "9": "Changes to existing control programs",
+      "10": "On request",
+      "11": "On-site PLC and drive training",
+      "12": "Practical sessions for your maintenance team",
+      "13": "On request",
+      "14": "Light revamping",
+      "15": "Electrical modernisation of older machines",
+      "16": "On request"
+    },
+    "pictures": {
+      "0": "picture-motor-exploded"
+    }
+  },
+  {
+    "id": "12",
+    "title": "Equipment brands",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 64px; bottom: 84px; display: flex; flex-direction: column; gap: 30px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 19px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{text:1}}</p>\n<div style=\"display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px\"><div style=\"background: #F6F8FA; padding: 34px 30px; height: 296px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between\"><div dir=\"ltr\" style=\"font-family: Barlow, Arial, sans-serif; font-size: 42px; line-height: 1; font-weight: 600; text-align: left\">{{text:2}}</div><p style=\"margin: 0; font-size: 17px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:3}}</p></div><div style=\"background: #F6F8FA; padding: 34px 30px; height: 296px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between\"><div dir=\"ltr\" style=\"font-family: Barlow, Arial, sans-serif; font-size: 42px; line-height: 1; font-weight: 600; text-align: left\">{{text:4}}</div><p style=\"margin: 0; font-size: 17px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:5}}</p></div><div style=\"background: #F6F8FA; padding: 34px 30px; height: 296px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between\"><div dir=\"ltr\" style=\"font-family: Barlow, Arial, sans-serif; font-size: 42px; line-height: 1; font-weight: 600; text-align: left\">{{text:6}}</div><p style=\"margin: 0; font-size: 17px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:7}}</p></div><div style=\"background: #F6F8FA; padding: 34px 30px; height: 296px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between\"><div dir=\"ltr\" style=\"font-family: Barlow, Arial, sans-serif; font-size: 42px; line-height: 1; font-weight: 600; text-align: left\">{{text:8}}</div><p style=\"margin: 0; font-size: 17px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:9}}</p></div></div>\n<div style=\"border-top: 1px solid #DAE1E7; padding-top: 22px\"><p style=\"margin: 0; font-size: 15px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:10}}</p></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Equipment brands",
+      "1": "Factories run a mix of manufacturers. These brands are within our supply scope, and you can ask us about others.",
+      "2": "ABB",
+      "3": "Drives, motors, breakers",
+      "4": "Siemens",
+      "5": "PLCs, drives, control gear",
+      "6": "Schneider Electric",
+      "7": "Breakers, contactors, drives",
+      "8": "OMRON",
+      "9": "PLCs, sensors, relays",
+      "10": "Brand names belong to their owners and are used here only to describe equipment we supply or service. They do not indicate an authorised distributor or partner agreement."
+    },
+    "pictures": {}
+  },
+  {
+    "id": "13",
+    "title": "Industrial applications",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 64px; bottom: 84px; display: flex; flex-direction: column; gap: 30px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 19px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{text:1}}</p>\n<div style=\"display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px\"><div style=\"border-top: 1px solid #DAE1E7; padding: 26px 0 0; height: 258px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px\"><svg viewBox=\"0 0 60 60\" aria-hidden=\"true\" style=\"width: 72px; height: 72px\" fill=\"none\" stroke=\"#10243A\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"26\" cy=\"36\" r=\"17\"/><circle cx=\"26\" cy=\"36\" r=\"5\"/><path d=\"M26 19H54V29H42M4 53H48M9 53V47M43 53V47\"/></svg><h2 style=\"margin: 0; font-family: var(--head); font-size: 25px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:2}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:3}}</p></div><div style=\"border-top: 1px solid #DAE1E7; padding: 26px 0 0; height: 258px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px\"><svg viewBox=\"0 0 60 60\" aria-hidden=\"true\" style=\"width: 72px; height: 72px\" fill=\"none\" stroke=\"#10243A\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"14\" cy=\"42\" r=\"8\"/><circle cx=\"46\" cy=\"42\" r=\"8\"/><path d=\"M14 34H46M14 50H46M20 16H40V34H20Z\"/></svg><h2 style=\"margin: 0; font-family: var(--head); font-size: 25px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:4}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:5}}</p></div><div style=\"border-top: 1px solid #DAE1E7; padding: 26px 0 0; height: 258px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px\"><svg viewBox=\"0 0 60 60\" aria-hidden=\"true\" style=\"width: 72px; height: 72px\" fill=\"none\" stroke=\"#10243A\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 34H52V52H8ZM14 52V57M46 52V57M16 34V22H30V34M38 34V14M32 14H44\"/></svg><h2 style=\"margin: 0; font-family: var(--head); font-size: 25px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:6}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:7}}</p></div><div style=\"border-top: 1px solid #DAE1E7; padding: 26px 0 0; height: 258px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px\"><svg viewBox=\"0 0 60 60\" aria-hidden=\"true\" style=\"width: 72px; height: 72px\" fill=\"none\" stroke=\"#10243A\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"30\" cy=\"32\" r=\"23\"/><circle cx=\"30\" cy=\"32\" r=\"4\"/><path d=\"M30 28C24 20 28 13 34 12C36 19 34 25 30 28M34 34C43 32 48 37 46 43C39 43 34 40 34 34M26 34C22 42 15 42 12 37C16 31 22 30 26 34\"/></svg><h2 style=\"margin: 0; font-family: var(--head); font-size: 25px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:8}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:9}}</p></div><div style=\"border-top: 1px solid #DAE1E7; padding: 26px 0 0; height: 258px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px\"><svg viewBox=\"0 0 60 60\" aria-hidden=\"true\" style=\"width: 72px; height: 72px\" fill=\"none\" stroke=\"#10243A\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 22H48V46C48 52 43 56 37 56H23C17 56 12 52 12 46ZM30 6V40M20 40H40M20 40V34M40 40V34M22 6H38\"/></svg><h2 style=\"margin: 0; font-family: var(--head); font-size: 25px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:10}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:11}}</p></div><div style=\"border-top: 1px solid #DAE1E7; padding: 26px 0 0; height: 258px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px\"><svg viewBox=\"0 0 60 60\" aria-hidden=\"true\" style=\"width: 72px; height: 72px\" fill=\"none\" stroke=\"#10243A\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M4 50H56M10 50V30H26V50M34 50V30H50V50M10 36H26M34 36H50M18 8V22M12 16L18 22L24 16M42 8V22M36 16L42 22L48 16\"/></svg><h2 style=\"margin: 0; font-family: var(--head); font-size: 25px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:12}}</h2><p style=\"margin: 0; font-size: 16px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:13}}</p></div></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Where this equipment runs",
+      "1": "Motors, drives and controls do the same few jobs in most plants. These are common machines and the parts they depend on.",
+      "2": "Pumps",
+      "3": "Motors, drives, level control",
+      "4": "Conveyors",
+      "5": "Geared motors, sensors, soft starters",
+      "6": "Compressors",
+      "7": "Motors, contactors, protection",
+      "8": "Fans and ventilation",
+      "9": "Drives that match airflow to demand",
+      "10": "Mixers and process",
+      "11": "PLCs, drives, speed control",
+      "12": "Packaging lines",
+      "13": "PLCs, sensors, operator panels"
+    },
+    "pictures": {}
+  },
+  {
+    "id": "14",
+    "title": "Request a quotation",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 64px; bottom: 84px; display: flex; flex-direction: column; gap: 22px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1><p style=\"margin: 0; font-size: 18px; line-height: 1.55; color: #10243A; text-wrap: pretty; \">{{text:1}}</p>\n<div style=\"background: #F6F8FA; padding: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px\"><div style=\"grid-column: span 1; display: flex; flex-direction: column; gap: 7px\"><span style=\"font-size: 14px; font-weight: 500\">{{text:2}}</span><div style=\"height: 38px; border: 1px solid #82909D; background: #FFFFFF\"></div></div><div style=\"grid-column: span 1; display: flex; flex-direction: column; gap: 7px\"><span style=\"font-size: 14px; font-weight: 500\">{{text:3}}</span><div style=\"height: 38px; border: 1px solid #82909D; background: #FFFFFF\"></div></div><div style=\"grid-column: span 1; display: flex; flex-direction: column; gap: 7px\"><span style=\"font-size: 14px; font-weight: 500\">{{text:4}}</span><div style=\"height: 38px; border: 1px solid #82909D; background: #FFFFFF\"></div></div><div style=\"grid-column: span 1; display: flex; flex-direction: column; gap: 7px\"><span style=\"font-size: 14px; font-weight: 500\">{{text:5}}</span><div style=\"height: 38px; border: 1px solid #82909D; background: #FFFFFF\"></div></div>\n<div style=\"grid-column: span 2; display: flex; flex-direction: column; gap: 12px\"><span style=\"font-size: 14px; font-weight: 500\">{{text:6}}</span><div style=\"display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px\"><div style=\"display: flex; align-items: center; gap: 10px; font-size: 15.5px\"><span style=\"width: 18px; height: 18px; border: 1.5px solid #10243A; box-sizing: border-box; background: #FFFFFF; flex: none\"></span>{{text:7}}</div><div style=\"display: flex; align-items: center; gap: 10px; font-size: 15.5px\"><span style=\"width: 18px; height: 18px; border: 1.5px solid #10243A; box-sizing: border-box; background: #FFFFFF; flex: none\"></span>{{text:8}}</div><div style=\"display: flex; align-items: center; gap: 10px; font-size: 15.5px\"><span style=\"width: 18px; height: 18px; border: 1.5px solid #10243A; box-sizing: border-box; background: #FFFFFF; flex: none\"></span>{{text:9}}</div><div style=\"display: flex; align-items: center; gap: 10px; font-size: 15.5px\"><span style=\"width: 18px; height: 18px; border: 1.5px solid #10243A; box-sizing: border-box; background: #FFFFFF; flex: none\"></span>{{text:10}}</div><div style=\"display: flex; align-items: center; gap: 10px; font-size: 15.5px\"><span style=\"width: 18px; height: 18px; border: 1.5px solid #10243A; box-sizing: border-box; background: #FFFFFF; flex: none\"></span>{{text:11}}</div><div style=\"display: flex; align-items: center; gap: 10px; font-size: 15.5px\"><span style=\"width: 18px; height: 18px; border: 1.5px solid #10243A; box-sizing: border-box; background: #FFFFFF; flex: none\"></span>{{text:12}}</div></div></div></div>\n<table class=\"t\" style=\"width: 100%; border-collapse: separate; border-spacing: 0\"><thead><tr><th scope=\"col\" style=\"width: 10%; text-align: start; padding: 11px 12px; background: #10243A; color: #FFFFFF; font-size: 14px; font-weight: 600\">{{text:13}}</th><th scope=\"col\" style=\"width: 42%; text-align: start; padding: 11px 12px; background: #10243A; color: #FFFFFF; font-size: 14px; font-weight: 600\">{{text:14}}</th><th scope=\"col\" style=\"width: 30%; text-align: start; padding: 11px 12px; background: #10243A; color: #FFFFFF; font-size: 14px; font-weight: 600\">{{text:15}}</th><th scope=\"col\" style=\"width: 18%; text-align: start; padding: 11px 12px; background: #10243A; color: #FFFFFF; font-size: 14px; font-weight: 600\">{{text:16}}</th></tr></thead><tbody><tr><th scope=\"row\" style=\"text-align: start; padding: 15px 12px; border-bottom: 1px solid #BDC8D1; font-size: 15px; font-weight: 500\">1</th><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td></tr><tr><th scope=\"row\" style=\"text-align: start; padding: 15px 12px; border-bottom: 1px solid #BDC8D1; font-size: 15px; font-weight: 500\">2</th><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td></tr><tr><th scope=\"row\" style=\"text-align: start; padding: 15px 12px; border-bottom: 1px solid #BDC8D1; font-size: 15px; font-weight: 500\">3</th><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td></tr><tr><th scope=\"row\" style=\"text-align: start; padding: 15px 12px; border-bottom: 1px solid #BDC8D1; font-size: 15px; font-weight: 500\">4</th><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td></tr><tr><th scope=\"row\" style=\"text-align: start; padding: 15px 12px; border-bottom: 1px solid #BDC8D1; font-size: 15px; font-weight: 500\">5</th><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td></tr><tr><th scope=\"row\" style=\"text-align: start; padding: 15px 12px; border-bottom: 1px solid #BDC8D1; font-size: 15px; font-weight: 500\">6</th><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td><td style=\"border-bottom: 1px solid #BDC8D1\"><br></td></tr></tbody></table>\n<div style=\"display: flex; justify-content: space-between; gap: 24px; background: #F97316; color: #10243A; padding: 20px 26px; font-size: 18px; font-weight: 600\"><!--if:sales--><span>{{text:17}} <span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:sales}}</span></span><!--/if--><!--if:whatsapp--><span>{{text:18}} <span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:whatsapp}}</span></span><!--/if--></div></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Request a quotation",
+      "1": "Fill this page and send it to us with photos of the nameplates. The more you can fill, the faster we can price it.",
+      "2": "Company",
+      "3": "Contact person",
+      "4": "Phone",
+      "5": "Email",
+      "6": "What do you need?",
+      "7": "PLC",
+      "8": "Drive (VFD)",
+      "9": "Motor",
+      "10": "Circuit breaker",
+      "11": "Repair",
+      "12": "Annual contract",
+      "13": "Item",
+      "14": "Description",
+      "15": "Part number",
+      "16": "Quantity",
+      "17": "Send to",
+      "18": "WhatsApp"
+    },
+    "pictures": {}
+  },
+  {
+    "id": "15",
+    "title": "Contact",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #FFFFFF; \">\n<img src=\"{{picture:0}}\" alt=\"\" style=\"display: block; position: absolute; left: 0; top: 0; width: 100%; height: 290px; object-fit: cover; object-position: center 40%; \"><div data-box=\"1\" style=\"position: absolute; left: 60px; right: 60px; top: 326px; bottom: 84px; display: flex; flex-direction: column; gap: 24px\"><h1 style=\"margin: 0; font-family: var(--head); font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-wrap: balance; \">{{text:0}}</h1>\n<div style=\"display: flex; flex-direction: column\"><!--if:phone--><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 170px; flex: none; font-weight: 600; color: #10243A\">{{text:1}}</div><div style=\"color: #10243A\"><span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:phone}}</span></div></div><!--/if--><!--if:whatsapp--><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 170px; flex: none; font-weight: 600; color: #10243A\">{{text:2}}</div><div style=\"color: #10243A\"><span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:whatsapp}}</span></div></div><!--/if--><!--if:email--><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 170px; flex: none; font-weight: 600; color: #10243A\">{{text:3}}</div><div style=\"color: #10243A\"><span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:email}}</span></div></div><!--/if--><!--if:website--><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 170px; flex: none; font-weight: 600; color: #10243A\">{{text:4}}</div><div style=\"color: #10243A\"><span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:website}}</span></div></div><!--/if--><!--if:address--><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 170px; flex: none; font-weight: 600; color: #10243A\">{{text:5}}</div><div style=\"color: #10243A\">{{fact:address}}</div></div><!--/if--><!--if:linkedin--><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 170px; flex: none; font-weight: 600; color: #10243A\">{{text:6}}</div><div style=\"color: #10243A\"><span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:linkedin}}</span></div></div><!--/if--><!--if:instagram--><div style=\"display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid #DAE1E7; font-size: 16px; line-height: 1.5\"><div style=\"width: 170px; flex: none; font-weight: 600; color: #10243A\">{{text:7}}</div><div style=\"color: #10243A\"><span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:instagram}}</span></div></div><!--/if--></div>\n<!--if:links--><div style=\"display: flex; align-items: center; gap: 28px\"><span style=\"display: block; width: 164px; height: 164px; flex: none\">{{qr}}</span><div style=\"display: flex; flex-direction: column; gap: 8px\"><h2 style=\"margin: 0; font-family: var(--head); font-size: 24px; line-height: 1.05; font-weight: 600; color: inherit; text-wrap: balance; \">{{text:8}}</h2><p style=\"margin: 0; font-size: 16.5px; line-height: 1.55; color: #4B5864; text-wrap: pretty; \">{{text:9}}</p></div></div><!--/if--></div><div style=\"position: absolute; left: 60px; right: 60px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4B5864\"><span style=\"display: block; width: 92px; height: auto; \">{{logo:name}}</span><span style=\"color: #4B5864\">{{number}}</span></div>\n</div>",
+    "texts": {
+      "0": "Talk to us about your equipment",
+      "1": "Phone",
+      "2": "WhatsApp",
+      "3": "Email",
+      "4": "Website",
+      "5": "Address",
+      "6": "LinkedIn",
+      "7": "Instagram",
+      "8": "All our links in one scan",
+      "9": "Point your phone camera at the code to reach our pages and message us."
+    },
+    "pictures": {
+      "0": "picture-breakers"
+    }
+  },
+  {
+    "id": "16",
+    "title": "Back cover",
+    "html": "<div dir=\"ltr\" lang=\"en\" style=\"width: 100%; height: 1123px; overflow: hidden; box-sizing: border-box; position: relative; font-family: var(--body); color: #10243A; background: #FFFFFF; background: #10243A; \">\n<span style=\"display: block; position: absolute; width: 980px; height: auto; left: -40px; top: 330px\">{{logo:symbol_ghost}}</span>\n<div style=\"position: absolute; left: 60px; right: 60px; top: 60px; display: flex; justify-content: space-between; align-items: flex-start; color: #FFFFFF\"><span style=\"display: block; width: 290px; height: auto; \">{{logo:horizontal_reversed}}</span><div style=\"font-size: 17px; line-height: 1.6\"><!--if:website--><div><span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:website}}</span></div><!--/if--><!--if:whatsapp--><div><span dir=\"ltr\" style=\"unicode-bidi: isolate\">{{fact:whatsapp}}</span></div><!--/if--></div></div>\n</div>",
+    "texts": {},
+    "pictures": {}
+  }
+]

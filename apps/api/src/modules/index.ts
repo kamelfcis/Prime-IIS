@@ -12,6 +12,8 @@ import type { Printer } from '../print/printer';
 import type { ObjectStore } from '../storage';
 import { employeeRoutes } from './employees/routes';
 import { inquiryRoutes } from './inquiries/routes';
+import { profileRequestRoutes } from './profiles/requests';
+import { profileRoutes } from './profiles/routes';
 import { quotationRoutes } from './quotations/routes';
 import { createLibrary, type Library } from './media/library';
 import { itemRoutes } from './content/items';
@@ -97,6 +99,8 @@ export function createModules({
       ...inquiryRoutes(context),
       ...quotationRoutes(context),
       ...employeeRoutes(context),
+      ...profileRoutes(context),
+      ...profileRequestRoutes(context),
     ],
     findUser: sessions.findUser,
   };
