@@ -47,6 +47,9 @@ it('answers with the finished page, or a real 404', async () => {
 it('answers with the privacy page and the files for search engines when they exist', async () => {
   expect(await get('/en/privacy')).toMatchObject({ status: 404, text: '1 en missing' });
   expect((await get('/sitemap.xml'))?.status).toBe(404);
+  // It can appear within the same version, so browsers must not keep the 404
+  expect((await get('/en/privacy'))?.headers.get('etag')).toBeNull();
+  expect((await get('/en'))?.headers.get('etag')).toBe('"1"');
   files['v/1/en/privacy.html'] = 'policy';
   files['v/1/sitemap.xml'] = '<urlset/>';
   files['v/1/robots.txt'] = 'User-agent: *';

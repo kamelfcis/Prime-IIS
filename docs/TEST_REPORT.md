@@ -12,7 +12,7 @@
 
 | Check | Result |
 |---|---|
-| Unit, component and API tests | 410 of 410 passed |
+| Unit, component and API tests | 423 of 423 passed |
 | Browser tests, Chromium | 204 of 204 passed |
 | Approved homepages | The screenshots of A, B and C are unchanged, although their sections can now be moved and hidden |
 | **Real Cloudflare R2** | **BLOCKED.** Waits for the key (K-19) |
@@ -24,8 +24,9 @@
 
 - The new footer made all three approved homepages 10 px taller.
 - On phones, "Delete" stood in a fixed bar while "Save" was further down. Both are now at the end of the form.
+- The automatic review (CodeRabbit) found 15 points, all fixed. The important ones: typed text got lost during a search, when the window became smaller, or while a save was still running, and an empty tax field became 0 %.
 
-**Were the tests able to fail?** 18 rules were broken one at a time. The tests noticed 16. For the other two (unusual link types, and switching a section while its text is being edited) the tests were extended and now notice them.
+**Were the tests able to fail?** 18 rules were broken one at a time. The tests noticed 16. For the other two (unusual link types, and switching a section while its text is being edited) the tests were extended and now notice them. Nine more rules from the review were broken too, and all were noticed.
 
 **Not tested:** real R2 and Cloudflare, real phones, Safari and Firefox (Phase 10).
 

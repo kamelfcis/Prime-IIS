@@ -22,7 +22,8 @@ export const webAddressSchema = z
   .string()
   .trim()
   .max(500, { error: 'too_long' })
-  .regex(/^https?:\/\/[^\s/]+\.[^\s]+$/i, { error: 'invalid_url' });
+  .regex(/^https?:\/\/[^\s/]+\.[^\s]+$/i, { error: 'invalid_url' })
+  .pipe(z.url({ error: 'invalid_url' }));
 /** International, because links to call or to WhatsApp need the country code. */
 const phone = z
   .string()
@@ -263,7 +264,10 @@ export const companyInputSchema = z.object({
   whatsapp: orNull(phone),
   email: orNull(emailSchema),
   salesEmail: orNull(emailSchema),
-  website: orNull(webAddressSchema),
+  // Other addresses continue behind it, so nothing may follow the path
+  website: orNull(
+    webAddressSchema.refine((value) => !/[?#]/.test(value), { error: 'invalid_url' }),
+  ),
   addressAr: orNull(z.string().trim().max(300, { error: 'too_long' })),
   addressEn: orNull(z.string().trim().max(300, { error: 'too_long' })),
   logoMediaId: mediaId,
@@ -271,7 +275,7 @@ export const companyInputSchema = z.object({
   cardQrMode: z.enum(CARD_QR_MODES),
   quoteCurrency: z.enum(QUOTE_CURRENCIES),
   /** Percent with up to two decimals. */
-  quoteTaxPercent: z.coerce
+  quoteTaxPercent: z
     .number({ error: 'invalid_number' })
     .min(0, { error: 'invalid_number' })
     .max(100, { error: 'invalid_number' })

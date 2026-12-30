@@ -48,6 +48,7 @@ The name of an uploaded file travels in the header `X-File-Name`, percent-encode
 | `POST /website/publish` | `content.publish` | Shows the edited content to visitors |
 | `GET /overview` | Account | Numbers for the first screen. Parts that the role may not see are `null` |
 | `GET /content/:list` | See below | `q`, `status`, `page` (50 entries each) |
+| `GET /content/:list/:id` | See below | One entry |
 | `POST /content/:list` | See below | Adds a hidden entry at the end. 201 |
 | `PUT /content/:list/:id` | See below | All fields, and `seenAt` |
 | `PATCH /content/:list/:id/status` | See below | `status`: `published` or `draft` |

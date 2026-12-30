@@ -87,6 +87,15 @@ export async function openAdmin(
   await open(page, `/admin${path}`);
 }
 
+/** A dashboard page with a form or a list, after its content has arrived. */
+export async function openEditor(page: Page, path: string, language: 'ar' | 'en'): Promise<void> {
+  await openAdmin(page, path, language);
+  const main = page.getByRole('main');
+  await expect(main.locator('input, textarea').first()).toBeVisible();
+  if (path.includes('item=')) await expect(main.locator('form input').first()).toBeVisible();
+  else await expect(main.getByRole('switch').or(main.locator('form')).first()).toBeVisible();
+}
+
 /** Lists what is wrong with the layout: sideways scrolling, cut text, overlaps, small targets. */
 export function layoutFaults(page: Page): Promise<string[]> {
   return page.evaluate(() => {

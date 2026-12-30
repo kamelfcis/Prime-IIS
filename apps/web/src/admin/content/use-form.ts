@@ -20,6 +20,8 @@ export type Form<Values extends object> = {
   message: string | null;
   /** Offered after a conflict. */
   reload: (() => void) | null;
+  /** Allows leaving without a question, for an entry that no longer exists. */
+  release: () => void;
 };
 
 /**
@@ -54,6 +56,8 @@ export function useEntityForm<Values extends object>(
     event.preventDefault();
     if (isSaving) return;
     setSaving(true);
+    // The fields are locked while saving, which takes the focus away
+    const focused = document.activeElement;
     setError(null);
     try {
       const saved = await save(values, base.updatedAt);
@@ -64,6 +68,10 @@ export function useEntityForm<Values extends object>(
       setError(problem);
     } finally {
       setSaving(false);
+      setTimeout(() => {
+        const isLost = document.activeElement === document.body;
+        if (isLost && focused instanceof HTMLElement && focused.isConnected) focused.focus();
+      });
     }
   }
 
@@ -79,5 +87,6 @@ export function useEntityForm<Values extends object>(
     errors: found.fields,
     message: isConflict ? errorText.changedByOther : hasFields ? errorText.checkFields : found.form,
     reload: isConflict ? () => load(stored) : null,
+    release,
   };
 }

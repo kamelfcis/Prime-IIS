@@ -5,7 +5,7 @@ import {
   type Me,
   type Permission,
 } from '@prime/shared';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -85,6 +85,9 @@ beforeEach(() => {
       const found = items.filter(({ values }) => values.nameEn.toLowerCase().includes(q));
       return Response.json({ items: found, total: found.length });
     },
+    'GET /v1/content/services/s1': (call) => Response.json(find(call)),
+    'GET /v1/content/services/s2': (call) => Response.json(find(call)),
+    'GET /v1/content/services/s9': (call) => Response.json(find(call)),
     'POST /v1/content/services': ({ body }) => {
       const item = { ...service('s9', 'x', 'draft'), values: body as Item['values'] };
       items = [...items, item];
@@ -257,6 +260,104 @@ describe('a list with its form', () => {
     expect(confirm).toHaveBeenCalledTimes(3);
   });
 
+  it('keeps typed text during a search and when the window gets smaller', async () => {
+    let width = 1440;
+    const listeners = new Set<() => void>();
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      get matches() {
+        return width >= Number(/min-width: (\d+)px/.exec(query)?.[1] ?? Infinity);
+      },
+      addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    }));
+    await open('services?item=s1', 'Services');
+    await user.type(await screen.findByRole('textbox', { name: /Name \(English\)/ }), '!');
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'drives');
+    await waitFor(() => expect(names()).toEqual(['Drives']));
+    expect(screen.getByRole('textbox', { name: /Name \(English\)/ })).toHaveValue('Motors!');
+
+    width = 390;
+    act(() => listeners.forEach((listener) => listener()));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit' });
+    expect(within(dialog).getByRole('textbox', { name: /Name \(English\)/ })).toHaveValue(
+      'Motors!',
+    );
+  });
+
+  it('locks the fields while saving, and gives the focus back', async () => {
+    let finish = () => {};
+    const works = answers['PUT /v1/content/services/s1'];
+    const waiting = new Promise<void>((resolve) => (finish = resolve));
+    answers['PUT /v1/content/services/s1'] = (call) =>
+      waiting.then(() => works?.(call) as Response) as never;
+    await open('services?item=s1', 'Services');
+    const name = await screen.findByRole('textbox', { name: /Name \(English\)/ });
+    await user.type(name, '!{Enter}');
+    expect(name).toBeDisabled();
+    finish();
+    await waitFor(() => expect(name).toBeEnabled());
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveValue('Motors!');
+  });
+
+  it('still protects a form that stayed open after "leave"', async () => {
+    const confirm = vi.fn(() => true);
+    vi.stubGlobal('confirm', confirm);
+    await open('services?item=s1', 'Services');
+    await user.type(await screen.findByRole('textbox', { name: /Name \(English\)/ }), '!');
+    await user.click(await row(/^Motors/));
+    expect(screen.getByRole('textbox', { name: /Name \(English\)/ })).toHaveValue('Motors!');
+    confirm.mockReturnValue(false);
+    await user.click(await row(/^Drives/));
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('textbox', { name: /Name \(English\)/ })).toHaveValue('Motors!');
+  });
+
+  it('goes back a page when the last one becomes empty', async () => {
+    let total = 51;
+    answers['GET /v1/content/services'] = ({ query }) => {
+      const isSecond = query.get('page') === '2';
+      return Response.json({ items: isSecond ? items.slice(0, total - 50) : items, total });
+    };
+    answers['DELETE /v1/content/services/s1'] = () => {
+      total = 50;
+      return new Response(null, { status: 204 });
+    };
+    await open('services', 'Services');
+    await waitFor(() => expect(names()).toHaveLength(3));
+    await user.click(screen.getByRole('button', { name: /next/i }));
+    await waitFor(() => expect(names()).toEqual(['Motors']));
+    await user.click(await row(/^Motors/));
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }),
+    );
+    await waitFor(() => expect(names()).toHaveLength(3));
+  });
+
+  it('offers every category for a product, not only the first page', async () => {
+    const category = (index: number) => ({
+      ...service(`c${index}`, `Category ${index}`),
+      values: {
+        ...service('', `Category ${index}`).values,
+        quoteNeedsAr: [],
+        quoteNeedsEn: [],
+      },
+    });
+    const all = Array.from({ length: 60 }, (_, index) => category(index));
+    const empty = () => Response.json({ items: [], total: 0 });
+    answers['GET /v1/content/products'] = empty;
+    answers['GET /v1/content/brands'] = empty;
+    answers['GET /v1/content/categories'] = ({ query }) => {
+      const from = (Number(query.get('page')) - 1) * 50;
+      return Response.json({ items: all.slice(from, from + 50), total: 60 });
+    };
+    await open('products?tab=products&item=new', 'Products');
+    await waitFor(() => expect(sent('GET /v1/content/categories')).toHaveLength(2));
+    await user.click(await screen.findByRole('combobox', { name: /Category/ }));
+    expect(await screen.findByRole('option', { name: 'Category 59' })).toBeInTheDocument();
+  });
+
   it('opens the form in a window on small screens', async () => {
     setWindowWidth(390);
     const router = await open('services', 'Services');
@@ -377,6 +478,19 @@ describe('pages and text', () => {
         seenAt: TIME(0),
       }),
     );
+  });
+
+  it('tries again from the start when the website could not be read', async () => {
+    const works = answers['GET /v1/website'];
+    answers['GET /v1/website'] = () => refuse(500, 'internal_error');
+    await open('content?tab=template', 'Pages and text');
+    const again = await screen.findByRole('button', { name: /try again/i });
+    if (works) answers['GET /v1/website'] = works;
+    const before = sent('GET /v1/website').length;
+    await user.click(again);
+    await waitFor(() => expect(sent('GET /v1/content/templates/a')).not.toHaveLength(0));
+    expect(sent('GET /v1/website').length).toBeGreaterThan(before);
+    expect(sent('GET /v1/content/templates/undefined')).toHaveLength(0);
   });
 
   it('lets an editor look at drafts and publish them', async () => {

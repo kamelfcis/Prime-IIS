@@ -111,6 +111,17 @@ describe('finished pages', () => {
     expect(filesOf({}, 'missing')).toEqual([]);
   });
 
+  it('keep the repair work of template B without any category', async () => {
+    const { isShown } = await import('../site/sections');
+    const empty = { ...site, categories: [] };
+    expect(isShown(empty, 'products')).toBe(false);
+    const inB = { ...empty, template: 'b' } as never;
+    expect(isShown(inB, 'products')).toBe(true);
+    expect(isShown({ ...(inB as typeof site), hiddenSections: ['products'] }, 'products')).toBe(
+      false,
+    );
+  });
+
   it('still understand what was published before this version', () => {
     const old = structuredClone(site) as Record<string, unknown> & typeof site;
     for (const field of ['sectionOrder', 'privacy']) delete old[field];

@@ -40,7 +40,7 @@ import { PageHeader } from '../PageHeader';
 import { useSession } from '../session';
 import { Preview } from '../website/PreviewDialog';
 import { useWebsite } from '../website/use-website';
-import { Columns, FormEnd, LinesControl, PairField, PictureField } from './fields';
+import { Columns, FormEnd, FormFields, LinesControl, PairField, PictureField } from './fields';
 import { PublishBar } from './PublishBar';
 import { CONTENT_TEXT, TEMPLATE_FIELDS } from './texts';
 import { useEntityForm, type Form } from './use-form';
@@ -149,18 +149,20 @@ function SectionCard({
             onSubmit={(event) => void form.submit(event)}
             className="flex flex-col gap-5"
           >
-            {fields.map((field) => (
-              <PairField
-                key={field}
-                label={text.fields[field] ?? field}
-                value={form.values[field] ?? { ar: '', en: '' }}
-                onChange={(pair) => form.set(field, pair)}
-                errors={form.errors}
-                path={(language) => `texts.${field}.${language}`}
-                rows={rows ?? (field === 'title' || field === 'tagline' ? 1 : 3)}
-                {...(hint ? { hint } : {})}
-              />
-            ))}
+            <FormFields isSaving={form.isSaving}>
+              {fields.map((field) => (
+                <PairField
+                  key={field}
+                  label={text.fields[field] ?? field}
+                  value={form.values[field] ?? { ar: '', en: '' }}
+                  onChange={(pair) => form.set(field, pair)}
+                  errors={form.errors}
+                  path={(language) => `texts.${field}.${language}`}
+                  rows={rows ?? (field === 'title' || field === 'tagline' ? 1 : 3)}
+                  {...(hint ? { hint } : {})}
+                />
+              ))}
+            </FormFields>
             <FormEnd form={form} />
           </form>
         </CardBody>
@@ -384,28 +386,30 @@ function TemplateForm({ content }: { content: TemplateContent }) {
           onSubmit={(event) => void form.submit(event)}
           className="flex flex-col gap-5"
         >
-          {Object.keys(values.pictures).map((place) => (
-            <PictureField
-              key={place}
-              label={text.places[place] ?? place}
-              stored={content.pictures[place] ?? null}
-              value={values.pictures[place] ?? null}
-              onChange={(id) => form.set('pictures', { ...values.pictures, [place]: id })}
-              folder="website"
-              error={form.errors[`pictures.${place}`]}
-              {...(text.placeHints[place] ? { hint: text.placeHints[place] } : {})}
+          <FormFields isSaving={form.isSaving}>
+            {Object.keys(values.pictures).map((place) => (
+              <PictureField
+                key={place}
+                label={text.places[place] ?? place}
+                stored={content.pictures[place] ?? null}
+                value={values.pictures[place] ?? null}
+                onChange={(id) => form.set('pictures', { ...values.pictures, [place]: id })}
+                folder="website"
+                error={form.errors[`pictures.${place}`]}
+                {...(text.placeHints[place] ? { hint: text.placeHints[place] } : {})}
+              />
+            ))}
+            <TextFields
+              ar={values.ar}
+              en={values.en}
+              path=""
+              errors={form.errors}
+              onChange={(name, language, value) =>
+                form.set(language, { ...values[language], [name]: value })
+              }
             />
-          ))}
-          <TextFields
-            ar={values.ar}
-            en={values.en}
-            path=""
-            errors={form.errors}
-            onChange={(name, language, value) =>
-              form.set(language, { ...values[language], [name]: value })
-            }
-          />
-          <SectionOrder form={form} />
+            <SectionOrder form={form} />
+          </FormFields>
           <FormEnd form={form} />
         </form>
       </CardBody>
@@ -445,7 +449,14 @@ function TemplateTexts() {
         <p className="text-muted-foreground">{text.templateBody}</p>
       </div>
       <div className="grid grid-cols-1 items-start gap-5 2xl:grid-cols-2">
-        <Loaded query={{ ...content, isError: content.isError || website.isError }}>
+        <Loaded
+          query={{
+            data: content.data,
+            isError: content.isError || (id === undefined && website.isError),
+            // Without an id, only the website can tell which template to load
+            refetch: () => (id === undefined ? website.refetch() : content.refetch()),
+          }}
+        >
           {(data) => <TemplateForm key={data.id} content={data} />}
         </Loaded>
         {hasRoom && canPreview && template && (

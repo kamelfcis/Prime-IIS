@@ -30,12 +30,9 @@ export function UnsavedGuard({ children }: { children: ReactNode }) {
   const blocker = useBlocker(() => dirty.current.size > 0);
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
-    if (window.confirm(leave)) {
-      dirty.current.clear();
-      blocker.proceed();
-    } else {
-      blocker.reset();
-    }
+    // A form that closes reports that itself. One that stays open keeps its protection
+    if (window.confirm(leave)) blocker.proceed();
+    else blocker.reset();
   }, [blocker, leave]);
 
   useEffect(() => {

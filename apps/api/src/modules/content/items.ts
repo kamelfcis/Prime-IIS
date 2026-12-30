@@ -128,6 +128,10 @@ function routesOf<K extends ItemKind>(name: K, { db, library, originOf }: Module
       return { items: await present(db, rows as Row[]), total: totals[0]?.total ?? 0 };
     }),
 
+    route(access, 'get', `${base}/:id`, async ({ req }) =>
+      presentOne(db, (await getRow(db, req.params.id)).id),
+    ),
+
     // New entries are drafts, so nothing half finished reaches the next publication
     route(access, 'post', base, async ({ req, res, user }) => {
       const input = parse(req.body);

@@ -108,6 +108,13 @@ export function Preview({
     // A new link would load the page again while someone looks at it
     refetchOnMount: false,
   });
+  const { data, refetch } = link;
+  useEffect(() => {
+    // Beside a form, the preview can stay open longer than its link is valid
+    if (data && Date.parse(data.expiresAt) < Date.now() + 60_000) void refetch();
+    // Only when the page loads again, not with every new link
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
   if (link.isError) {
     return <ErrorState title={errorText.failed} onRetry={() => void link.refetch()} />;
   }

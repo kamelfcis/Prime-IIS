@@ -98,7 +98,8 @@ export function createSiteServer({
       'Content-Type': (found && SEARCH_FILES[pathname]) || 'text/html; charset=utf-8',
       // Browsers ask every time and get a short "nothing new"
       'Cache-Control': 'public, max-age=0, must-revalidate',
-      ETag: etag,
+      // A missing page can appear within the same version, so it is never "nothing new"
+      ...(found ? { ETag: etag } : {}),
     };
     // Cloudflare marks the tag as weak when it compresses the page
     if (found && request.ifNoneMatch?.replace(/^W\//, '') === etag) {

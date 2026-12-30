@@ -204,6 +204,13 @@ export function PictureField({
   );
 }
 
+/** Locks everything while it is being saved, so nothing typed in between gets lost. */
+export const FormFields = ({ isSaving, children }: { isSaving: boolean; children: ReactNode }) => (
+  <fieldset disabled={isSaving} className="contents">
+    {children}
+  </fieldset>
+);
+
 /** The end of every form: what went wrong, and the button. */
 export function FormEnd({
   form,

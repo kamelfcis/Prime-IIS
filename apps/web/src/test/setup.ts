@@ -14,6 +14,7 @@ export function setWindowWidth(width: number): void {
 beforeEach(() => {
   setWindowWidth(1440);
   window.scrollTo = () => {};
+  Element.prototype.scrollIntoView = () => {};
   globalThis.ResizeObserver = class {
     observe() {}
     unobserve() {}

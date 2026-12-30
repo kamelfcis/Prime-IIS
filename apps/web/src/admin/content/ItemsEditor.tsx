@@ -30,13 +30,14 @@ import { useText } from '../../lib/i18n';
 import { ERROR_TEXT } from '../errors';
 import { useSettled } from '../media/use-media';
 import { PageHeader } from '../PageHeader';
-import { FormEnd } from './fields';
+import { FormEnd, FormFields } from './fields';
 import { PublishBar } from './PublishBar';
 import { CONTENT_TEXT } from './texts';
 import { useEntityForm, type Form } from './use-form';
-import { ALL_ITEMS, useItemActions, useItems, type ItemFilter } from './use-items';
+import { ALL_ITEMS, useItem, useItemActions, useItems, type ItemFilter } from './use-items';
 
 const NEW = 'new';
+const WIDE = '(min-width: 1024px)';
 const BEFORE_ANY = '1970-01-01T00:00:00.000Z';
 
 type Shown = { title: string; detail?: string };
@@ -49,34 +50,68 @@ export type EditorOptions<Kind extends ItemKind> = {
   fields: (form: Form<ItemInput<Kind>>, item: StoredItem<Kind> | null) => ReactNode;
 };
 
-function ItemForm<Kind extends ItemKind>({
+/**
+ * The form of one entry, beside the list or in a window. It stays the same form when the window
+ * size changes, so nothing typed gets lost.
+ */
+function ItemPanel<Kind extends ItemKind>({
   options,
   item,
-  onCreated,
-  children,
+  onSelect,
 }: {
   options: EditorOptions<Kind>;
   item: StoredItem<Kind> | null;
-  onCreated: (id: string) => void;
-  /** Beside the button at the end. */
-  children?: ReactNode;
+  onSelect: (id: string | null, replace?: boolean) => void;
 }) {
-  const { create, save } = useItemActions(options.kind);
+  const text = useText(CONTENT_TEXT);
+  const { create, save, remove } = useItemActions(options.kind);
+  const isWide = useMediaQuery(WIDE);
   const form = useEntityForm<ItemInput<Kind>>(
     item ?? { values: options.blank, updatedAt: BEFORE_ANY },
     async (values, seenAt) => {
       if (item) return save(item.id, values, seenAt);
       const created = await create(values);
       // After the form knows that everything is saved
-      setTimeout(() => onCreated(created.id));
+      setTimeout(() => onSelect(created.id, true));
       return created;
     },
   );
-  return (
+  const title = item ? text.edit : text.kinds[options.kind].add;
+  const removal = item && (
+    <ConfirmDialog
+      trigger={
+        <Button variant="destructive-ghost">
+          <Trash2 aria-hidden />
+          {text.remove}
+        </Button>
+      }
+      title={text.removeTitle(options.describe(item).title)}
+      description={text.removeBody}
+      confirmLabel={text.remove}
+      failedMessage={text.removeFailed}
+      onConfirm={async () => {
+        await remove(item.id);
+        form.release();
+        onSelect(null, true);
+        toast(text.removed);
+      }}
+    />
+  );
+  const content = (
     <form noValidate onSubmit={(event) => void form.submit(event)} className="flex flex-col gap-5">
-      {options.fields(form, item)}
-      <FormEnd form={form}>{children}</FormEnd>
+      <FormFields isSaving={form.isSaving}>{options.fields(form, item)}</FormFields>
+      <FormEnd form={form}>{!isWide && removal}</FormEnd>
     </form>
+  );
+  return isWide ? (
+    <Card>
+      <CardHeader title={title} actions={removal} />
+      <CardBody>{content}</CardBody>
+    </Card>
+  ) : (
+    <Dialog title={title} size="large" open onOpenChange={() => onSelect(null)}>
+      {content}
+    </Dialog>
   );
 }
 
@@ -237,14 +272,20 @@ export function ItemsEditor<Kind extends ItemKind>({
   const [filter, setFilter] = useState(ALL_ITEMS);
   const q = useSettled(search.trim());
   const list = useItems(kind, { ...filter, q });
-  const { remove } = useItemActions(kind);
-  const isWide = useMediaQuery('(min-width: 1024px)');
+  const isWide = useMediaQuery(WIDE);
 
   const items = list.data?.items ?? [];
   const total = list.data?.total ?? 0;
   const selectedId = params.get('item');
-  const selected = items.find(({ id }) => id === selectedId) ?? null;
   const isNew = selectedId === NEW;
+  // Read on its own, because a search or another page of the list must not close the form
+  const opened = useItem(kind, isNew ? null : selectedId);
+  const selected = opened.data ?? items.find(({ id }) => id === selectedId) ?? null;
+  const lastPage = Math.max(1, Math.ceil(total / ITEM_PAGE_SIZE));
+  // The last entry of the last page was deleted
+  if (list.data && !list.isPlaceholderData && filter.page > lastPage) {
+    setFilter({ ...filter, page: lastPage });
+  }
   const isFiltered = q !== '' || filter.status !== 'all';
   const select = (id: string | null, replace = false) =>
     setParams(
@@ -263,37 +304,6 @@ export function ItemsEditor<Kind extends ItemKind>({
       {own.add}
     </Button>
   );
-  const title = isNew ? own.add : selected ? text.edit : null;
-  const removal = selected && (
-    <ConfirmDialog
-      trigger={
-        <Button variant="destructive-ghost">
-          <Trash2 aria-hidden />
-          {text.remove}
-        </Button>
-      }
-      title={text.removeTitle(options.describe(selected).title)}
-      description={text.removeBody}
-      confirmLabel={text.remove}
-      failedMessage={text.removeFailed}
-      onConfirm={async () => {
-        await remove(selected.id);
-        select(null, true);
-        toast(text.removed);
-      }}
-    />
-  );
-  const form = title && (
-    <ItemForm
-      key={selectedId}
-      options={options}
-      item={selected}
-      onCreated={(id) => select(id, true)}
-    >
-      {!isWide && removal}
-    </ItemForm>
-  );
-
   return (
     <>
       {withHeader ? (
@@ -349,20 +359,26 @@ export function ItemsEditor<Kind extends ItemKind>({
           {total > ITEM_PAGE_SIZE && (
             <Pagination
               page={filter.page}
-              totalPages={Math.ceil(total / ITEM_PAGE_SIZE)}
+              totalPages={lastPage}
               onPageChange={(page) => setFilter((now) => ({ ...now, page }))}
             />
           )}
         </Card>
-        {isWide ? (
-          <Card>
-            <CardHeader title={title ?? text.edit} actions={removal} />
-            <CardBody>{form || <p className="text-muted-foreground">{text.choose}</p>}</CardBody>
-          </Card>
+        {isNew || selected ? (
+          <ItemPanel key={selectedId} options={options} item={selected} onSelect={select} />
         ) : (
-          <Dialog title={title ?? ''} size="large" open={!!form} onOpenChange={() => select(null)}>
-            {form}
-          </Dialog>
+          isWide && (
+            <Card>
+              <CardHeader title={text.edit} />
+              <CardBody>
+                {opened.isLoading ? (
+                  <LoadingRows />
+                ) : (
+                  <p className="text-muted-foreground">{text.choose}</p>
+                )}
+              </CardBody>
+            </Card>
+          )
         )}
       </div>
     </>

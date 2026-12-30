@@ -165,6 +165,7 @@ describe('lists of the website', () => {
     );
 
     const at = `/v1/content/${kind}/${added.id}`;
+    expect((await agent.get(at).expect(200)).body).toEqual(added);
     const name = kind === 'brands' ? 'name' : kind === 'social' ? 'label' : 'nameEn';
     const changed = storedItemSchema(kind).parse(
       (
@@ -206,6 +207,7 @@ describe('lists of the website', () => {
         const at = `/v1/content/${kind}`;
         await agent.get(at).expect(may ? 200 : 403);
         if (may) continue;
+        await agent.get(`${at}/x`).expect(403);
         await agent.post(at).send(BLANKS[kind]).expect(403);
         await agent.put(`${at}/x`).send(BLANKS[kind]).expect(403);
         await agent.patch(`${at}/x/status`).send({ status: 'draft' }).expect(403);
@@ -255,7 +257,12 @@ describe('lists of the website', () => {
     expect(await post('products', { ...BLANKS.products, brandId: 'gone' })).toEqual({
       brandId: 'missing',
     });
-    for (const url of ['javascript://a.b/%0aalert(1)', 'facebook.com/x', 'data:text/html,x.y']) {
+    for (const url of [
+      'javascript://a.b/%0aalert(1)',
+      'https://example.com:bad',
+      'facebook.com/x',
+      'data:text/html,x.y',
+    ]) {
       expect(await post('social', { label: 'X', url })).toEqual({ url: 'invalid_url' });
     }
   });
@@ -550,8 +557,9 @@ describe('settings', () => {
         name: '',
         phone: '0100 000 0000',
         email: 'x',
-        website: 'primeiis',
-        quoteTaxPercent: 101,
+        website: 'https://www.primeiis.com/?ref=footer',
+        // An empty field, which must not become "no tax"
+        quoteTaxPercent: null,
         seenAt: updatedAt,
       })
       .expect(422);

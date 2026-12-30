@@ -17,7 +17,7 @@ import { ItemsEditor, type EditorOptions } from './ItemsEditor';
 import { PublishBar } from './PublishBar';
 import { CONTENT_TEXT } from './texts';
 import type { Form } from './use-form';
-import { ALL_ITEMS, useItems } from './use-items';
+import { useAllItems } from './use-items';
 
 type Described = { nameAr: string; nameEn: string; descriptionAr: string; descriptionEn: string };
 const NO_NAME = { nameAr: '', nameEn: '', descriptionAr: '', descriptionEn: '' };
@@ -228,9 +228,9 @@ function Specifications({ form }: { form: Form<ItemInput<'products'>> }) {
 function Products() {
   const text = useText(CONTENT_TEXT);
   const { language } = useSession();
-  const categories = useItems('categories', ALL_ITEMS);
-  const brands = useItems('brands', ALL_ITEMS);
-  const categoryOptions = (categories.data?.items ?? []).map(({ id, values }) => ({
+  const categories = useAllItems('categories');
+  const brands = useAllItems('brands');
+  const categoryOptions = (categories.data ?? []).map(({ id, values }) => ({
     value: id,
     label: language === 'ar' ? values.nameAr : values.nameEn,
   }));
@@ -274,7 +274,7 @@ function Products() {
                 onValueChange={(value) => form.set('brandId', value === NONE ? null : value)}
                 options={[
                   { value: NONE, label: text.none },
-                  ...(brands.data?.items ?? []).map(({ id, values }) => ({
+                  ...(brands.data ?? []).map(({ id, values }) => ({
                     value: id,
                     label: values.name,
                   })),

@@ -3,7 +3,8 @@ import type { HomeSection, SiteSnapshot } from '@prime/shared';
 /** The lists that a section consists of. Without entries, only its title would remain. */
 const listOf = (site: SiteSnapshot, section: HomeSection) => {
   if (section === 'services') return site.services;
-  if (section === 'products') return site.categories;
+  // Template B also presents the repair work here
+  if (section === 'products') return site.template === 'b' ? null : site.categories;
   return section === 'brands' ? site.brands : null;
 };
 /** The dashboard can hide a section. Links to it disappear too. */

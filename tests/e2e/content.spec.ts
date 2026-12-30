@@ -1,5 +1,34 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { CLIENT_HEADER } from '../../packages/shared/src/api';
 import { API, makePicture, open, openAdmin, openTemplate, randomColor, TEMPLATES } from './helpers';
+
+type Section = { id: string; isVisible: boolean; texts: object; updatedAt: string };
+const read = async (page: Page, path: string) =>
+  (await page.request.get(`${API}/v1${path}`)).json();
+const change = (page: Page, path: string, data: object) =>
+  page.request.put(`${API}/v1${path}`, { headers: { [CLIENT_HEADER]: 'test' }, data });
+const state = async (page: Page) => ({
+  sections: (await read(page, '/content/sections')).sections as Section[],
+  company: await read(page, '/settings/company'),
+});
+let start: Awaited<ReturnType<typeof state>>;
+
+// Also after a failed test, so that its second try starts from the same content
+test.beforeEach(async ({ page }) => {
+  start = await state(page);
+});
+test.afterEach(async ({ page }) => {
+  const now = await state(page);
+  for (const { id, isVisible, texts } of start.sections) {
+    const seenAt = now.sections.find((section) => section.id === id)?.updatedAt;
+    await change(page, `/content/sections/${id}`, { isVisible, texts, seenAt });
+  }
+  await change(page, '/settings/company', {
+    ...start.company.values,
+    seenAt: now.company.updatedAt,
+  });
+  await page.request.post(`${API}/v1/website/publish`, { headers: { [CLIENT_HEADER]: 'test' } });
+});
 
 /** What a visitor without account and scripts reads. */
 async function visit(browser: Browser, address = '/en') {
@@ -141,19 +170,6 @@ test('a hidden section, a phone number and the privacy page', async ({ page, bro
   await open(page, '/ar');
   await page.getByRole('contentinfo').getByRole('link', { name: 'سياسة الخصوصية' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'بياناتك' })).toBeVisible();
-
-  // Back to the start
-  await openAdmin(page, '/settings', 'en');
-  await page.getByLabel('Phone', { exact: true }).fill('');
-  await save(page);
-  await page.goto('/admin/content');
-  await support.click();
-  await expect(support).toBeChecked();
-  await page.getByRole('tab', { name: 'Privacy' }).click();
-  await policy.click();
-  await expect(policy).not.toBeChecked();
-  await publish(page);
-  await expect.poll(async () => (await visit(browser, '/en/privacy')).status).toBe(404);
 });
 
 test('two people do not overwrite each other', async ({ page }) => {

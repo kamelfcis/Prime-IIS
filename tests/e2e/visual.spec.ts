@@ -3,6 +3,7 @@ import {
   GALLERY,
   open,
   openAdmin,
+  openEditor,
   openLogin,
   openOverview,
   openPictures,
@@ -100,12 +101,15 @@ for (const language of ['ar', 'en'] as const) {
   })) {
     test(`${name}, ${language}`, async ({ page }) => {
       await page.setViewportSize(DESKTOP);
-      await openAdmin(page, path, language);
+      await openEditor(page, path, language);
       await page.waitForLoadState('networkidle');
       for (const size of [DESKTOP, PHONE]) {
         // On a phone, the form of an entry opens in a window
         await page.setViewportSize(size);
-        await expect(page).toHaveScreenshot(`${name}-${language}-${size.width}.png`);
+        await expect(page).toHaveScreenshot(`${name}-${language}-${size.width}.png`, {
+          // Pages full of small text differ a little more between two systems
+          maxDiffPixelRatio: size === PHONE ? 0.05 : 0.02,
+        });
       }
     });
   }

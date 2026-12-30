@@ -28,6 +28,29 @@ export const useItems = <Kind extends ItemKind>(kind: Kind, { q, status, page }:
     placeholderData: keepPreviousData,
   });
 
+/** Every entry of a list, for a choice in another form. */
+export const useAllItems = <Kind extends ItemKind>(kind: Kind) =>
+  useQuery({
+    queryKey: [...keyOf(kind), 'all'],
+    queryFn: async ({ signal }) => {
+      const items: StoredItem<Kind>[] = [];
+      for (let page = 1; ; page += 1) {
+        const path = `/v1/content/${kind}?page=${page}`;
+        const answer = await api(path, itemPageSchema(kind), { signal });
+        items.push(...answer.items);
+        if (!answer.items.length || items.length >= answer.total) return items;
+      }
+    },
+  });
+
+/** One entry, wherever it stands in the list. */
+export const useItem = <Kind extends ItemKind>(kind: Kind, id: string | null) =>
+  useQuery({
+    queryKey: [...keyOf(kind), 'one', id],
+    queryFn: ({ signal }) => api(`/v1/content/${kind}/${id}`, storedItemSchema(kind), { signal }),
+    enabled: id !== null,
+  });
+
 export function useItemActions<Kind extends ItemKind>(kind: Kind) {
   const client = useQueryClient();
   const base = `/v1/content/${kind}`;
