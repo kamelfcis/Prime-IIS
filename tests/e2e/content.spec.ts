@@ -146,6 +146,7 @@ test('a hidden section, a phone number and the privacy page', async ({ page, bro
   await support.click();
   await expect(support).not.toBeChecked();
   await page.getByRole('tab', { name: 'Privacy' }).click();
+  await expect(page.getByLabel('Text (Arabic)')).toHaveCount(1);
   await page.getByLabel('Text (Arabic)').fill('## بياناتك\n\nنحفظ طلبك فقط.');
   await page.getByLabel('Text (English)').fill('## Your data\n\nWe only keep your request.');
   await save(page);
@@ -174,7 +175,10 @@ test('a hidden section, a phone number and the privacy page', async ({ page, bro
 
 test('two people do not overwrite each other', async ({ page }) => {
   await openAdmin(page, '/brands', 'en');
+  // The form reads its entry on its own. A later change is then one that it has not seen
+  const loaded = page.waitForResponse(/\/content\/brands\/[^/?]+$/);
   await page.getByRole('button', { name: /^OMRON/ }).click();
+  await loaded;
   const list = await (await page.request.get(`${API}/v1/content/brands`)).json();
   const { id, values, updatedAt } = list.items.find(
     (item: { values: { name: string } }) => item.values.name === 'OMRON',

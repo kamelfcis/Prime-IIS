@@ -7,9 +7,9 @@
 | 02 Design system and responsive shell | PASSED, approved 2026-12-29, with its three new designs |
 | 03 Database | PASSED, approved 2026-12-29 |
 | 04 Sign-in and security | PASSED, approved 2026-12-30, with its new screens |
-| 05 Picture storage and library | Approved 2026-12-30. Three criteria BLOCKED until the R2 key exists |
+| 05 Picture storage and library | PASSED, approved 2026-12-30. The real R2 test passed with Phase 08 |
 | 06 Website templates A, B and C | PASSED, approved 2026-12-30, with its differences from the designs |
-| 07 Switching templates | PASSED, approved 2026-12-30, with its new screen. Tested with local storage, real R2 waits for the key |
+| 07 Switching templates | PASSED, approved 2026-12-30, with its new screen. The storage is tested on real R2, the Pages function follows in Phase 11 |
 | 08 Content management | **AWAITING APPROVAL** |
 | 09 to 12 | NOT STARTED |
 
@@ -138,7 +138,7 @@
 
 **Responsive check:** both new screens pass at all 11 widths in both languages, without axe findings.
 
-**Acceptance criteria:** 4 passed, 3 BLOCKED (real R2 upload, public address, private bucket), see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md). The approved files are not in R2 yet for the same reason.
+**Acceptance criteria:** all 7 passed. The three that needed real R2 passed on pull request 8, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md). The approved files go to R2 with the production database in Phase 11.
 
 **Blockers for Phase 06:** none. The templates can be built with local files.
 

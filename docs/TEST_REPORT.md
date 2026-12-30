@@ -15,7 +15,7 @@
 | Unit, component and API tests | 423 of 423 passed |
 | Browser tests, Chromium | 204 of 204 passed |
 | Approved homepages | The screenshots of A, B and C are unchanged, although their sections can now be moved and hidden |
-| **Real Cloudflare R2** | **BLOCKED.** Waits for the key (K-19) |
+| **Real Cloudflare R2** | 4 of 4 passed: public picture, private document, website pointer, deleting. In GitHub Actions |
 | Types, linting, formatting, secret scan, build | Passed |
 
 **The content test** works like an editor: upload a picture, add a service, look at the preview, publish. It then reads the website without an account and without scripts, and finds the service in both languages and all three templates. Other tests change a headline and the section order, hide a section, add a phone number and the privacy page, and put everything back.
@@ -28,7 +28,7 @@
 
 **Were the tests able to fail?** 18 rules were broken one at a time. The tests noticed 16. For the other two (unusual link types, and switching a section while its text is being edited) the tests were extended and now notice them. Nine more rules from the review were broken too, and all were noticed.
 
-**Not tested:** real R2 and Cloudflare, real phones, Safari and Firefox (Phase 10).
+**Not tested:** the website on Cloudflare Pages (Phase 11), real phones, Safari and Firefox (Phase 10).
 
 ## Phase 07, 2026-12-30
 

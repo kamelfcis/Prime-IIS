@@ -18,7 +18,6 @@
 | K-16 | Low | A stranger who knows a user's email can pause that account's sign-in for 15 minutes with five wrong passwords | Accepted: the alternative is unlimited guessing. Open sessions keep working, and the audit log shows it. Phase 11 can add a Cloudflare rule in front of the sign-in address |
 | K-17 | Low | A forgotten password needs the owner, or the server command for the owner | Email reset can follow when sending email works, Phase 09 |
 | K-18 | Medium | No second factor at sign-in | Not in the specification. Recommended for owners before launch, as a separate decision |
-| K-19 | Medium | The real R2 test waits for the two values of the owner's key. The public address is set | Four GitHub secrets, see [STORAGE_ARCHITECTURE](STORAGE_ARCHITECTURE.md). Everything else is tested with local files and simulated R2 answers |
 | K-20 | Low | Cloudflare placed both buckets in Eastern North America | Pictures come from Cloudflare's cache near the visitor, so only the first request is slower. While the buckets are empty they can be created again in Europe |
 | K-21 | Low | The original of an uploaded picture is not kept, only WebP up to 2400 px | Enough for the website. Keep originals for print elsewhere |
 | K-22 | Medium | Forms open WhatsApp and store nothing | Until Phase 09 (D-81) |
