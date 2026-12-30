@@ -10,6 +10,7 @@ import { createSessions, type Sessions } from './auth/sessions';
 import type { ObjectStore } from '../storage';
 import { createLibrary, type Library } from './media/library';
 import { mediaRoutes } from './media/routes';
+import { siteRoutes } from './site/routes';
 import { userRoutes } from './users/routes';
 
 export type ModuleSettings = {
@@ -56,6 +57,7 @@ export function createModules({ db, store, hashSecret, secureCookie }: ModuleSet
       ...userRoutes(context),
       ...mediaRoutes(context),
       ...auditRoutes(context),
+      ...siteRoutes(context),
     ],
     findUser: sessions.findUser,
   };

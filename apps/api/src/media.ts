@@ -1,15 +1,22 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { connect, errorLine, pendingMigrations } from '@prime/database';
 import { cleanStorage } from './clean-storage';
 import { loadConfig } from './config';
-import { importAssets, isProblem, type ImportLine } from './import-assets';
+import {
+  APPROVED_ASSETS,
+  importAssets,
+  isProblem,
+  type ApprovedAsset,
+  type ImportLine,
+} from './import-assets';
 import { createStore } from './storage';
 
 const HELP = `pnpm media <command>   (on the server: node dist/media.js <command>)
 
   import --source <folder>   Compare the approved logos, pictures and documents with the library
          --apply             Upload what is missing
+         --list <file>       Use another list of files. For tests
          --report <file>     Also write the result to a file
   clean                      List stored files that nothing uses
          --days <number>     Keep files that are newer than this. 30 by default
@@ -38,6 +45,7 @@ async function main(): Promise<void> {
     options: {
       source: { type: 'string' },
       apply: { type: 'boolean', default: false },
+      list: { type: 'string' },
       report: { type: 'string' },
       days: { type: 'string', default: '30' },
     },
@@ -61,7 +69,11 @@ async function main(): Promise<void> {
     await store.check();
     const place = { db: connection.db, store };
     if (command === 'import') {
-      const lines = await importAssets(place, { source: values.source ?? '', apply: values.apply });
+      const assets = values.list
+        ? (JSON.parse(await readFile(values.list, 'utf8')) as ApprovedAsset[])
+        : APPROVED_ASSETS;
+      const source = values.source ?? '';
+      const lines = await importAssets(place, { source, apply: values.apply, assets });
       const text = report(lines, values.apply);
       print(text);
       if (values.report) await writeFile(values.report, `${text}\n`);

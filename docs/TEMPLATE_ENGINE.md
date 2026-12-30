@@ -5,30 +5,29 @@ One website application, three presentation layers, one set of content.
 ## Contract
 
 ```ts
-type TemplateId = 'a' | 'b' | 'c'
-
-interface TemplateDefinition {
-  id: TemplateId
-  Layout: ComponentType<{ site: SiteSnapshot; lang: Lang }>
-  pages: Record<PageKey, ComponentType<PageProps>>
-  presentation: ZodType          // template-only texts and pictures
-}
+// apps/web/src/templates/registry.ts
+const TEMPLATES: Record<'a' | 'b' | 'c', { tone: 'light' | 'dark'; Home: ComponentType }>
 ```
+
+The shape of the content, `siteSnapshotSchema`, and the texts of each template, `presentationSchemas`, are in `packages/shared/src/site.ts`. The approved texts are in `packages/database/src/site-content.ts`.
 
 - `registry.ts` is the only list of templates. The database allows `a`, `b` and `c`, and nothing else.
 - Templates receive a `SiteSnapshot` and never call the API themselves.
 - Each template is a separate bundle, so visitors download only the active one.
-- An unknown or broken setting falls back to `a` and writes an error to the log.
+- An unknown setting falls back to `a`, damaged texts fall back to the approved ones, and both write an error to the log.
+- A new template needs an id in `TEMPLATE_IDS`, its texts and its line in `siteSnapshotSchema` (`packages/shared/src/site.ts`), a row in `TEMPLATE_ROWS`, a migration that extends the check `ck_template_id`, one component and one line in the registry.
 
 ## What is shared and what is not
 
 | Shared content, one copy | Per-template presentation |
 |---|---|
-| Company details, services, categories, products, brands, pictures, social links, SEO, section order and visibility | Headline and intro, first-screen picture, B's hotspots and motor frames, C's slider labels and process steps |
+| Company details, services, categories, products, brands, pictures, social links, SEO, section visibility | Section order, headline and intro, first-screen picture, B's hotspots and motor frames, C's slider labels and process steps |
 
 The approved designs use three different headlines, so forcing one headline would break the approved look. Changing a service changes it in all three; changing B's headline changes only B.
 
-If a template does not use a section (A has no process steps), the dashboard says so next to that section.
+The `support` section is the list of services on request in A and B, and the steps of a request in C, whose table already lists those services.
+
+Until Phase 07, signed-in people with the right to activate can open `/en?template=b` or `/ar?template=c`.
 
 ## Switching
 

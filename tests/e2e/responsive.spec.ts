@@ -1,9 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { GALLERY, layoutFaults, open, openAdmin, openLogin, openPictures, WIDTHS } from './helpers';
+import {
+  GALLERY,
+  layoutFaults,
+  open,
+  openAdmin,
+  openLogin,
+  openPictures,
+  openTemplate,
+  WIDTHS,
+} from './helpers';
 
 const PAGES: Record<string, (page: Page, language: 'ar' | 'en') => Promise<void>> = {
   homepage: (page, language) => open(page, `/${language}`),
+  'template A': (page, language) => openTemplate(page, 'a', language),
+  'template B': (page, language) => openTemplate(page, 'b', language),
+  'template C': (page, language) => openTemplate(page, 'c', language),
   'page not found': (page, language) => open(page, `/${language}/missing`),
   overview: (page, language) => openAdmin(page, '', language),
   'dashboard screen': (page, language) => openAdmin(page, '/quotations', language),

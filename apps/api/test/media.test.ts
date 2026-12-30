@@ -405,6 +405,17 @@ describe('importing approved files', () => {
       ({ result }) => result,
     );
 
+  it('notes the use by a template only while the template names the picture', async () => {
+    const usedBy = ['website_template_configs.presentation:a'];
+    const more = { folder: 'website', as: 'picture', usedBy } as const;
+    await results([
+      asset('hero.jpg', await picture('red'), { ...more, usedBy, id: 'picture-motor-light' }),
+      asset('old.jpg', await picture('blue'), { ...more, usedBy, id: 'picture-nobody-shows' }),
+    ]);
+    const uses = await connection.db.select().from(mediaUsages);
+    expect(uses.map(({ mediaId }) => mediaId)).toEqual(['picture-motor-light']);
+  });
+
   it('uploads once, fills empty places, and leaves the originals alone', async () => {
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>');
     const assets = [

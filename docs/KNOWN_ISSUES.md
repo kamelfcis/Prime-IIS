@@ -10,15 +10,15 @@
 | K-07 | Medium | Missing dashboard screens have no approved design | Shown for approval in their phase |
 | K-08 | Low | Linktree's WhatsApp links lack the country code | Client edits Linktree |
 | K-09 | Low | The LinkedIn link is a personal profile | Client decides |
-| K-10 | Low | B's motor frames are 1.4 MB | Load on demand, Phase 06 |
 | K-11 | Low | Prices of external services can change | Check again in Phase 11 |
-| K-12 | Medium | The website's shared script is 572 KB (180 KB compressed) before any template | Split and measure in Phase 06 |
-| K-13 | Low | Each horizontal logo SVG is 31 KB (11 KB compressed), partly embedded origin data | In the library since Phase 05. The website uses it from there in Phase 06 |
+| K-12 | Low | The first script is 459 KB (148 KB compressed), mostly React and its router. A template adds 5 to 9 KB, forms 9 KB | Was 572 KB. Phase 07 sends finished pages, so text no longer waits for the script. Speed is measured in Phase 10 |
+| K-13 | Low | Each horizontal logo SVG is 31 KB (11 KB compressed), partly embedded origin data | The website uses it from the library. A lighter copy can replace it there |
 | K-14 | Medium | The secret `TURSO_API_TOKEN` opens the whole Turso account | Phase 04 changed the schema, so the job ran again. Delete the secret, and the token in Turso, after this phase. The job then shows as skipped. Add a new one when the schema changes |
 | K-15 | Low | Two old packages inside the migration generator are marked as deprecated | Development only, not in the product. Goes away with Drizzle 1.0 |
 | K-16 | Low | A stranger who knows a user's email can pause that account's sign-in for 15 minutes with five wrong passwords | Accepted: the alternative is unlimited guessing. Open sessions keep working, and the audit log shows it. Phase 11 can add a Cloudflare rule in front of the sign-in address |
 | K-17 | Low | A forgotten password needs the owner, or the server command for the owner | Email reset can follow when sending email works, Phase 09 |
 | K-18 | Medium | No second factor at sign-in | Not in the specification. Recommended for owners before launch, as a separate decision |
-| K-19 | Medium | The real R2 test waits for the owner's key and the public address | Four GitHub secrets, see [STORAGE_ARCHITECTURE](STORAGE_ARCHITECTURE.md). Everything else is tested with local files and simulated R2 answers |
+| K-19 | Medium | The real R2 test waits for the two values of the owner's key. The public address is set | Four GitHub secrets, see [STORAGE_ARCHITECTURE](STORAGE_ARCHITECTURE.md). Everything else is tested with local files and simulated R2 answers |
 | K-20 | Low | Cloudflare placed both buckets in Eastern North America | Pictures come from Cloudflare's cache near the visitor, so only the first request is slower. While the buckets are empty they can be created again in Europe |
 | K-21 | Low | The original of an uploaded picture is not kept, only WebP up to 2400 px | Enough for the website. Keep originals for print elsewhere |
+| K-22 | Medium | Forms open WhatsApp and store nothing | Until Phase 09 (D-81) |

@@ -1,8 +1,18 @@
 import { PERMISSION_KEYS, PERMISSIONS, ROLE_KEYS, ROLES } from '@prime/shared';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { Connection } from './client';
 import * as s from './schema/index';
-import { BRANDS, CATEGORIES, COMPANY, SERVICES, SOCIAL_LINKS, TEMPLATES } from './seed-content';
+import {
+  BRANDS,
+  CATEGORIES,
+  COMPANY,
+  SECTIONS,
+  SEO,
+  SERVICES,
+  SOCIAL_LINKS,
+  TEMPLATES,
+  TRANSLATIONS,
+} from './seed-content';
 
 /**
  * Roles, settings and the approved catalogue. Safe to run again: it adds what is missing
@@ -43,6 +53,21 @@ export async function seedBase({ db }: Connection): Promise<void> {
     await tx.insert(s.companySettings).values(COMPANY).onConflictDoNothing();
     await tx.insert(s.socialLinks).values(SOCIAL_LINKS).onConflictDoNothing();
     await tx.insert(s.websiteTemplateConfigs).values(TEMPLATES).onConflictDoNothing();
+    // Databases from before Phase 06 have the templates, but not their texts yet
+    for (const { templateId, presentation, updatedAt } of TEMPLATES) {
+      await tx
+        .update(s.websiteTemplateConfigs)
+        .set({ presentation, updatedAt })
+        .where(
+          and(
+            eq(s.websiteTemplateConfigs.templateId, templateId),
+            sql`${s.websiteTemplateConfigs.presentation} = '{}'`,
+          ),
+        );
+    }
+    await tx.insert(s.contentSections).values(SECTIONS).onConflictDoNothing();
+    await tx.insert(s.contentTranslations).values(TRANSLATIONS).onConflictDoNothing();
+    await tx.insert(s.seoSettings).values(SEO).onConflictDoNothing();
     await tx
       .insert(s.websiteSettings)
       .values({ id: 1, activeTemplateId: 'a' })

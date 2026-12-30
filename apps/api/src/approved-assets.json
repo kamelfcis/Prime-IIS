@@ -6,7 +6,8 @@
     "altEn": "Electric motor opening, frame 24 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 24 من 24",
     "sha256": "a6257e6015716ff0cb79a9e4a6e5a9a6e6724ff26ec801c990dd31fe229dd943",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-22",
@@ -15,7 +16,8 @@
     "altEn": "Electric motor opening, frame 23 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 23 من 24",
     "sha256": "faa02fba0b1df02420b5d72da6e34ff2f7baef373fd8c24ec0ec83ee81f35688",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-21",
@@ -24,7 +26,8 @@
     "altEn": "Electric motor opening, frame 22 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 22 من 24",
     "sha256": "5ed0e1453702dcb9c80591e0a184ad633bbd719bd7dee840f444298db06d22c2",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-20",
@@ -33,7 +36,8 @@
     "altEn": "Electric motor opening, frame 21 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 21 من 24",
     "sha256": "6ccea8f323c8f7acb269caa17c5116882cfbf4403e7eb5e530a944880e2c23ce",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-19",
@@ -42,7 +46,8 @@
     "altEn": "Electric motor opening, frame 20 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 20 من 24",
     "sha256": "5827dc3ce7f8a3d21b2c5d1e7b187013cbf197a09adca86b8c5ec9d0a45e5f67",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-18",
@@ -51,7 +56,8 @@
     "altEn": "Electric motor opening, frame 19 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 19 من 24",
     "sha256": "5f4c80b872b94146808c1728012ba7fcfd874c51855d40db3d323a16a60934fb",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-17",
@@ -60,7 +66,8 @@
     "altEn": "Electric motor opening, frame 18 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 18 من 24",
     "sha256": "9df380112808328047b6cfe83946cc309e24526ca64d6dd3a1c0eb9156dbb859",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-16",
@@ -69,7 +76,8 @@
     "altEn": "Electric motor opening, frame 17 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 17 من 24",
     "sha256": "3f5f9a159b5535ab706268487b330958d29860713c152efe54b21256de3bdf67",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-15",
@@ -78,7 +86,8 @@
     "altEn": "Electric motor opening, frame 16 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 16 من 24",
     "sha256": "4db89c107d134f6a7adbcf0f50d1975db694973a8fe6e950bef4e9b8e367dd94",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-14",
@@ -87,7 +96,8 @@
     "altEn": "Electric motor opening, frame 15 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 15 من 24",
     "sha256": "5165d9642f4c7aadbef167a79b5e0039e5a5096da40c36c27844d866cc99a925",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-13",
@@ -96,7 +106,8 @@
     "altEn": "Electric motor opening, frame 14 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 14 من 24",
     "sha256": "98dfccdad60754000c33ece1c19460345632dfce084617e64ef445656d178edc",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-12",
@@ -105,7 +116,8 @@
     "altEn": "Electric motor opening, frame 13 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 13 من 24",
     "sha256": "dafb938a3f610b4c96f86e7743e4425a14334174397aa06584f8cdac154af877",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-11",
@@ -114,7 +126,8 @@
     "altEn": "Electric motor opening, frame 12 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 12 من 24",
     "sha256": "aa15b812dedcc57d0776f79f2b9dd009d2a71d7ac11e5f9221dc7b69ad1938ad",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-10",
@@ -123,7 +136,8 @@
     "altEn": "Electric motor opening, frame 11 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 11 من 24",
     "sha256": "2f7712f730de76f2bf390c22ce4dda40b3a2ba4524dfa7dffc5a2c088d73d892",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-09",
@@ -132,7 +146,8 @@
     "altEn": "Electric motor opening, frame 10 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 10 من 24",
     "sha256": "cb3faa7715349835567a592be44580b362c8014c38e1ff0b8907eb57719c0fc2",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-08",
@@ -141,7 +156,8 @@
     "altEn": "Electric motor opening, frame 9 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 9 من 24",
     "sha256": "89ec8888ccb82dae6ebb60c6a58fb823f8390042c3e86f11cfdf87fcad1f7a76",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-07",
@@ -150,7 +166,8 @@
     "altEn": "Electric motor opening, frame 8 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 8 من 24",
     "sha256": "0643679a5ab9fbff87bd6afc31ad220240716c5c8adebd04e59d1a7e50b23168",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-06",
@@ -159,7 +176,8 @@
     "altEn": "Electric motor opening, frame 7 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 7 من 24",
     "sha256": "202636c49fa4e20827b63a5f0882381a8671c95c95451825cb3dd6b07d19756e",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-05",
@@ -168,7 +186,8 @@
     "altEn": "Electric motor opening, frame 6 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 6 من 24",
     "sha256": "4428a3b4b17060c3c1b395c2539a81fc6c370abb23d17550882a33bdfc6dd355",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-04",
@@ -177,7 +196,8 @@
     "altEn": "Electric motor opening, frame 5 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 5 من 24",
     "sha256": "04edbdbc85d59d47aa057cb8b9c97899e6052381dc7932cf91fc3cce57384174",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-03",
@@ -186,7 +206,8 @@
     "altEn": "Electric motor opening, frame 4 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 4 من 24",
     "sha256": "07a6b5208520d5e7366a56159d7844e8f9991805a69d03b41d7904df052e0b43",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-02",
@@ -195,7 +216,8 @@
     "altEn": "Electric motor opening, frame 3 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 3 من 24",
     "sha256": "56115a22dab30cfc0221ecdcb506f4a3be4f4a82f91022321e8309a24b6ceaba",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-01",
@@ -204,7 +226,8 @@
     "altEn": "Electric motor opening, frame 2 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 2 من 24",
     "sha256": "63e93e78438d76d974dd385c18d94f91704cd1c1919268f66b3ece02185900fb",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "motor-frame-00",
@@ -213,7 +236,8 @@
     "altEn": "Electric motor opening, frame 1 of 24",
     "altAr": "محرك كهربائي يتفكك، لقطة 1 من 24",
     "sha256": "06df0e13baa2acca5a6b804f45e3cb95b6b998789cba875ff592b9d5041a3373",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "favicon-ico",
@@ -530,7 +554,8 @@
     "altEn": "Electric motor taken apart into its parts",
     "altAr": "محرك كهربائي مفكك إلى أجزائه",
     "sha256": "126eba3252c2c856694613046c9d6566431fd1df9b76ab352a5287d0abf53020",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:b"]
   },
   {
     "id": "picture-winding",
@@ -540,7 +565,10 @@
     "altAr": "ملفات نحاس داخل محرك",
     "sha256": "397258897da6c6aa21cefc5f819a9c04811442bc9a874f35aa7caeba372ad391",
     "as": "picture",
-    "usedBy": ["services.media_id:service-motor-maintenance"]
+    "usedBy": [
+      "services.media_id:service-motor-maintenance",
+      "website_template_configs.presentation:b"
+    ]
   },
   {
     "id": "picture-breakers",
@@ -570,7 +598,7 @@
     "altAr": "مغيرات سرعة VFD على خلفية داكنة",
     "sha256": "599935e22d482fe9e13fe6b00c8c6c52f2dcf7ff22e183a6c5f6924139cae289",
     "as": "picture",
-    "usedBy": ["services.media_id:service-drive-repair"]
+    "usedBy": ["services.media_id:service-drive-repair", "website_template_configs.presentation:b"]
   },
   {
     "id": "picture-drives",
@@ -599,6 +627,7 @@
     "altEn": "Industrial electric motor on a light background",
     "altAr": "محرك كهربائي صناعي على خلفية فاتحة",
     "sha256": "d7e80ab9c0789a81fc856985873ed20a0987baa4cbce7ead24f6d6d08771d50e",
-    "as": "picture"
+    "as": "picture",
+    "usedBy": ["website_template_configs.presentation:a"]
   }
 ]

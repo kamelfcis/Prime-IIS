@@ -1,4 +1,6 @@
+import { HOME_SECTION_KEYS, LANGUAGES } from '@prime/shared';
 import type * as s from './schema/index';
+import { HOME_SEO, PRESENTATIONS, SHARED_TEXTS } from './site-content';
 
 // Texts come from the approved website designs. The client still has to confirm them (M3).
 // Unknown contact details stay empty: no placeholders in the database.
@@ -55,7 +57,34 @@ const TEMPLATE_ROWS: (typeof s.websiteTemplateConfigs.$inferInsert)[] = [
     descriptionAr: 'تقني، وفيه تحكم في تردد مغير السرعة.',
   },
 ];
-export const TEMPLATES = TEMPLATE_ROWS.map((row) => ({ ...row, ...SEEDED }));
+export const TEMPLATES = TEMPLATE_ROWS.map((row) => ({
+  ...row,
+  presentation: PRESENTATIONS[row.templateId],
+  ...SEEDED,
+}));
+
+export const SECTIONS: (typeof s.contentSections.$inferInsert)[] = HOME_SECTION_KEYS.map(
+  (key, position) => ({ id: `home-${key}`, page: 'home', key, position, ...SEEDED }),
+);
+export const TRANSLATIONS: (typeof s.contentTranslations.$inferInsert)[] = Object.entries(
+  SHARED_TEXTS,
+).flatMap(([name, value]) => {
+  const [section = '', field = ''] = name.split('.');
+  return LANGUAGES.map((language) => ({
+    sectionId: `home-${section}`,
+    field,
+    language,
+    value: value[language],
+    ...SEEDED,
+  }));
+});
+export const SEO: (typeof s.seoSettings.$inferInsert)[] = LANGUAGES.map((language) => ({
+  id: `seo-home-${language}`,
+  path: '/',
+  language,
+  ...HOME_SEO[language],
+  ...SEEDED,
+}));
 
 type Row = [
   slug: string,

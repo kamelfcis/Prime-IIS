@@ -56,6 +56,11 @@
   }
 }
 
+/* Behind the motor of template B. A colour of that picture, not of the brand */
+:root {
+  --stage-dark: #181c23;
+}
+
 @utility page-container {
   width: 100%;
   max-width: calc(var(--container) + 2 * clamp(20px, 5vw, 80px));
@@ -67,6 +72,14 @@
 @utility ltr-value {
   direction: ltr;
   unicode-bidi: isolate;
+}
+
+/* The one 12 degree lean of template A: the picture's inner edge, on either side */
+@utility lean-start {
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+  &:dir(rtl) {
+    clip-path: polygon(0 0, 86% 0, 100% 100%, 0 100%);
+  }
 }
 
 @keyframes fade-in {

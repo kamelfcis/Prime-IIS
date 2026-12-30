@@ -90,3 +90,17 @@
 | D-74 | A replaced picture keeps its id and gets a new address | Every place updates at once, and caches never show the old one |
 | D-75 | Unused files are removed by a command, not by the server on its own | Two databases on one bucket would otherwise delete each other's files |
 | D-76 | One request per file, with the file as the body | Real progress for each file, one refusal does not stop the others, and the access check comes before the upload |
+
+## Made in Phase 06
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-77 | Hiding a section works in all templates, but each template keeps its approved order | C shows the steps of a request before the brands, A and B the other way round |
+| D-78 | B also shows the breakers category and a list of the core services | Its approved picture left them out. All templates must show the same facts |
+| D-79 | Names of services, categories and brands always come from the database | A's heading "Spare parts and equipment" is therefore "Spare parts and equipment supply", like the service |
+| D-80 | Unknown contact details and the privacy link stay hidden | Visitors never see a [placeholder]. They appear when the dashboard has them |
+| D-81 | Until Phase 09, both forms prepare a WhatsApp message | Nothing can be sent to the dashboard yet, and the page must not claim that it was |
+| D-82 | Signed-in people with the right to activate can open `/ar?template=b` | Needed to approve the designs. Phase 07 adds signed links and the preview screen |
+| D-83 | The motor pictures of B load last, and on phones, with reduced motion or with data saving only after a touch | They are 24 pictures |
+| D-84 | A missing or damaged part never empties the page: template A, the approved texts, or a plain surface take its place | The error goes to the log |
+| D-85 | Browser tests use small copies of the approved pictures | The repository stays small, and the tests need no storage account |

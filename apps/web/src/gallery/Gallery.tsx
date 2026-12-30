@@ -34,7 +34,6 @@ import { useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
 import symbol from '../assets/PRIME-IIS_symbol_color.svg';
 import { useDocument } from '../lib/i18n';
-import { SiteHeader } from '../site/SiteHeader';
 import { GALLERY_TEXT, type SampleRow } from './texts';
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -241,13 +240,6 @@ export function Gallery() {
             <ErrorState body={text.failed} onRetry={() => {}} />
           </Card>
         </div>
-
-        <Card className="overflow-hidden">
-          <CardHeader title="Dark header (template B)" />
-          <div className="on-dark bg-navy-950">
-            <SiteHeader tone="dark" />
-          </div>
-        </Card>
       </main>
       <Toaster />
     </UiProvider>

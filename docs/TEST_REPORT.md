@@ -8,6 +8,42 @@
 | `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
 
+## Phase 06, 2026-12-30
+
+| Check | Result |
+|---|---|
+| Unit, component and API tests | 288 of 288 passed |
+| Browser tests, Chromium | 133 of 133 passed |
+| **Real Cloudflare R2** | **BLOCKED.** Waits for the key (K-19) |
+| Types, linting, formatting, secret scan, build | Passed |
+
+**Compared with the approved designs.** Both versions were drawn at 1440 px in both languages with the original pictures and put side by side. Heights of the sections in English, approved / built:
+
+| Section | A | B | C |
+|---|---|---|---|
+| First screen | 687 / 697 | 1174 / 1175 | 761 / 761 |
+| Products | 686 / 686 | 1083 / 1519 (D-78) | 859 / 867 |
+| Services | 1333 / 1333 | 367 / 563 (D-78) | 1028 / 1020 |
+| Brands | 539 / 539 | 523 / 515 | 507 / 515 |
+| Support or steps | 666 / 674 | 630 / 628 | 463 / 471 |
+| Quotation | 722 / 732 | 722 / 732 | 722 / 732 |
+| Profile | 262 / 262 | 262 / 262 | 262 / 262 |
+
+This was a comparison by eye and by position, not pixel by pixel, because the content differs on purpose in the places above. From now on, saved pictures of all three templates show every change.
+
+**Faults found, now fixed**
+
+- In Arabic, the forms were 47 px wider than a 320 px phone.
+- The names on the bright breaker picture in B were hard to read.
+- A link to a section, such as `/en#quote`, opened at the top because the content arrived later.
+- The numbers on B's motor had names that voice control could not match.
+
+- The automatic review (CodeRabbit) found 15 points, all minor, all fixed. Examples: a prepared WhatsApp message kept the old part number, links led to a hidden quotation form, and keyboard focus got lost when a page loaded slowly. While fixing them, a new test found that B's motor could stay still after the first touch.
+
+**Were the tests able to fail?** Four rules were broken one at a time: drafts hidden, no half animation, the fallback template, hidden sections. The tests noticed all four.
+
+**Not tested:** real phones, Safari and Firefox (Phase 10), and speed over a slow connection (Phase 10).
+
 ## Phase 05, 2026-12-30
 
 | Check | Result |

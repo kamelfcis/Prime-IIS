@@ -2,7 +2,7 @@
 
 Public website (templates A, B and C) and admin dashboard for PRIME IIS, in Arabic and English.
 
-**Status: Phase 05, awaiting approval.** The design system, website frame, database, sign-in, users, audit log and picture library run. Page content comes in later phases. See [PROGRESS](docs/PROGRESS.md).
+**Status: Phase 06, awaiting approval.** The three website templates, database, sign-in, users, audit log and picture library run. Switching templates and editing content come in later phases. See [PROGRESS](docs/PROGRESS.md).
 
 ## Run it
 
@@ -21,6 +21,8 @@ pnpm dev
 - Dashboard: <http://localhost:5173/admin>
 - Component gallery: <http://localhost:5173/gallery/ar>
 - API: <http://localhost:4000/health>
+
+Without pictures, the website shows plain surfaces in their place. Import the approved ones from the folder with the original designs: `pnpm media import --source <folder> --apply`.
 
 The owner command asks for a password of at least 12 characters, which you use to sign in to the dashboard. There is no default account. The servers read `.env` when they start, so restart them after you change it.
 
