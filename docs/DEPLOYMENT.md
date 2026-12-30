@@ -63,7 +63,7 @@ In a PowerShell window opened as administrator, inside the folder `server` of a 
 
 1. Merge into `main` after all checks are green.
 2. `VITE_API_URL=https://api.primeiis.com node scripts/release.mjs` builds the file and prints its SHA-256.
-3. Publish it as a GitHub release whose tag is the name of the file without `.zip`. It holds no keys.
+3. Bring the file to the server: either publish it as a GitHub release whose tag is the name of the file without `.zip` (it holds no keys), or copy it there and add `-File <path>` in the next step.
 4. On the server: `.\release.ps1 -Name <name> -Sha256 <checksum>`. The script
    - compares the checksum,
    - copies the database,

@@ -66,7 +66,10 @@ run('pnpm', [
 ]);
 cpSync(path.join(install, 'api/node_modules'), path.join(folder, 'node_modules'), {
   recursive: true,
-  filter: (source) => !/node_modules\/(\.bin|\.pnpm|\.modules\.yaml|\.pnpm-workspace)/.test(source),
+  // Links, and files that only developers read
+  filter: (source) =>
+    !/node_modules\/(\.bin|\.pnpm|\.modules\.yaml|\.pnpm-workspace)/.test(source) &&
+    !/\.(map|md|d\.[cm]?ts)$/.test(source),
 });
 rmSync(install, { recursive: true });
 cpSync(path.join(root, 'apps/api/dist'), path.join(folder, 'dist'), { recursive: true });
