@@ -1,3 +1,4 @@
+export { backupDatabase, copyDatabase, type CopyLine } from './backup';
 export {
   connect,
   DEFAULT_DATABASE_URL,

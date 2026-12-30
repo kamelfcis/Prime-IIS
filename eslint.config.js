@@ -8,6 +8,7 @@ import ts from 'typescript-eslint';
 export default ts.config(
   {
     ignores: [
+      'build/**',
       '**/dist/**',
       '**/dist-gallery/**',
       '**/dist-render/**',

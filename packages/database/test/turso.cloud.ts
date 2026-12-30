@@ -4,7 +4,15 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { eq } from 'drizzle-orm';
 import { expect, it } from 'vitest';
-import { connect, runMigrations, seedBase, services, transferContent } from '../src/index';
+import {
+  backupDatabase,
+  connect,
+  copyDatabase,
+  runMigrations,
+  seedBase,
+  services,
+  transferContent,
+} from '../src/index';
 import { databaseRules } from './rules';
 
 // Runs only in the "Turso" workflow. It erases the database first.
@@ -16,12 +24,14 @@ if (!new URL(url).hostname.startsWith('primeiis-test-')) {
 }
 
 const connection = await connect({ url, authToken });
-const { rows } = await connection.client.execute(
-  "select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like 'libsql_%' and name not like '_litestream%'",
-);
-// "migrate" switches foreign keys off for these statements only
-await connection.client.migrate(rows.map((row) => `drop table "${String(row.name)}"`));
-connection.close();
+async function erase(): Promise<void> {
+  const { rows } = await connection.client.execute(
+    "select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like 'libsql_%' and name not like '_litestream%'",
+  );
+  // "migrate" switches foreign keys off for these statements only
+  await connection.client.migrate(rows.map((row) => `drop table "${String(row.name)}"`));
+}
+await erase();
 
 databaseRules('real Turso database', () => ({ url, authToken }));
 
@@ -45,3 +55,21 @@ it('moves content from a local file to Turso', async () => {
     target.close();
   }
 });
+
+it('saves Turso into a file and restores it into an empty Turso database', async () => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'prime-db-'));
+  const target = await connect({ url, authToken });
+  try {
+    const before = await target.db.select().from(services);
+    const { file, lines } = await backupDatabase(target, folder);
+    await erase();
+    const saved = await connect({ url: pathToFileURL(file).href });
+    expect(await copyDatabase(saved, target)).toEqual(lines);
+    saved.close();
+    expect(before.length).toBeGreaterThan(0);
+    expect(await target.db.select().from(services)).toEqual(before);
+  } finally {
+    target.close();
+    connection.close();
+  }
+}, 120_000);

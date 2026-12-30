@@ -161,3 +161,13 @@
 | D-125 | The content policy is a part of the built page, not of a server setting | The finished pages, the dashboard and the local tests all get the same rules |
 | D-126 | The first screen loads its two fonts early | Without it, the Arabic text changed its size while people read |
 | D-127 | Firefox and WebKit run the same journeys in GitHub Actions, without comparing pictures | Each browser draws letters a little differently |
+
+## Made in Phase 11
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-128 | A release is built elsewhere and arrives on the server as one checked file (replaces the runner in ARCHITECTURE) | Other live projects share the server. It never builds, and no outside program can start anything on it |
+| D-129 | The API uses port 4310, an own Node, an own tunnel and accounts of its own, all in `C:\PrimeIIS` | Port 4000 and the installed Node belong to other projects |
+| D-130 | The API may use at most 512 MB for its data and runs with a lower priority | The other projects come first when the server is busy |
+| D-131 | Keys are typed on the server by a person and stored in one private file | They never pass through chat, GitHub or a log |
+| D-132 | A backup is a complete SQLite file, and restoring needs an empty database | Any tool can read it, and a restore can never mix with other data |

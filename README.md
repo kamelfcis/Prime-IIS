@@ -46,6 +46,8 @@ The owner command asks for a password of at least 12 characters, which you use t
 | [PROGRESS](docs/PROGRESS.md)                         | Current status and phase reports                  |
 | [ARCHITECTURE](docs/ARCHITECTURE.md)                 | System design, hosting, deployment                |
 | [DATABASE_SCHEMA](docs/DATABASE_SCHEMA.md)           | Tables and rules, commands and transfer           |
+| [DEPLOYMENT](docs/DEPLOYMENT.md)                     | Domain, server, new versions and going back       |
+| [BACKUP_RECOVERY](docs/BACKUP_RECOVERY.md)           | Copies of the data and how to restore them        |
 | [STORAGE_ARCHITECTURE](docs/STORAGE_ARCHITECTURE.md) | Cloudflare R2                                     |
 | [TEMPLATE_ENGINE](docs/TEMPLATE_ENGINE.md)           | Switching A, B and C                              |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)               | Token mapping and components                      |
@@ -56,6 +58,6 @@ The owner command asks for a password of at least 12 characters, which you use t
 | [TEST_REPORT](docs/TEST_REPORT.md)                   | Tests and results                                 |
 | [KNOWN_ISSUES](docs/KNOWN_ISSUES.md)                 | Open issues                                       |
 
-Still to come, each in the phase that produces its content: DEPLOYMENT and BACKUP_RECOVERY (11), ADMIN_GUIDE (12).
+Still to come in Phase 12: ADMIN_GUIDE.
 
 The original design files stay in the `PrimeIIS` folder and are never edited from this repository.
