@@ -8,6 +8,29 @@
 | `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
 
+## Phase 09, part 2, 2026-12-30
+
+| Check | Result |
+|---|---|
+| Unit, component and API tests | 552 of 552 passed. The real R2 tests run in GitHub Actions |
+| Browser tests, Chromium | 247 of 247 passed |
+| QR code | Read back from the drawn card by a decoder, and its page opened without an account |
+| Company profile | 16 pages in each language compared one by one with the approved PDFs. Pages 14 and 15 differ on purpose, because missing details are left out |
+| Emails | Sent to a stand-in for Resend: attachment, texts, retries, two servers at once, a server that stops while sending |
+| **Real emails** | **BLOCKED**, no key. Phase 13 |
+| Types, linting, formatting, secret scan, build | Passed |
+
+**Faults found, now fixed**
+
+- After saving a new employee, the form stayed on "new", so saving again made a second one.
+- A long email address as a heading made the page scroll sideways on phones.
+- Phone numbers in Arabic hints were shown in the wrong order.
+- Pictures were missing in the preview of the profile on a local server.
+
+**Were the tests able to fail?** 13 rules were broken one at a time. The tests noticed 12, and the test for the last one was extended.
+
+**Not tested:** delivery to real mail programs such as Outlook and Gmail, and a card printed on paper and scanned with a phone.
+
 ## Phase 09, part 1, 2026-12-30
 
 | Check | Result |

@@ -82,6 +82,9 @@ describe('the company profile', () => {
     await user.click(await screen.findByRole('button', { name: /Drives$/ }));
     const text = screen.getByLabelText('Text 1');
     expect(text).toHaveValue('Text of Drives');
+    await user.type(text, '!{Backspace}');
+    // The approved text again, so nothing has changed
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     await user.type(text, '!');
     await user.click(screen.getByRole('button', { name: 'Move Drives up' }));
     await user.click(screen.getByRole('switch', { name: 'Show About' }));

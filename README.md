@@ -2,7 +2,7 @@
 
 Public website (templates A, B and C) and admin dashboard for PRIME IIS, in Arabic and English.
 
-**Status: Phase 09 in progress.** The website with its three templates, all content in the dashboard, requests and quotations with PDF run. Company profile, business cards and emails follow.
+**Status: Phase 09 built, waiting for approval.** The website with its three templates, all content in the dashboard, requests, quotations, business cards, company profile and emails. Emails leave once Resend is connected (Phase 13).
 
 ## Run it
 

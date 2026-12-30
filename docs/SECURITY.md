@@ -64,3 +64,19 @@ Strict Content Security Policy, HSTS, `nosniff`, and no framing except our own p
 - Limit remote desktop to known addresses or a private tunnel. It should not be open to the internet.
 - The API runs under its own account without administrator rights.
 - Keep the repository private before a deployment runner is installed.
+
+## Emails and private links
+
+- `RESEND_API_KEY` belongs in the server's own file or in GitHub Secrets, never in a chat, the code or the dashboard.
+- Outside production, only the addresses in `EMAIL_ALLOWED` get emails.
+- Texts of customers cannot add HTML to an email, or lines to its header.
+- Of a link to a document, only the hash is stored. It ends after 14 days or 10 downloads, a newer link ends the older one, and search engines are told to leave the page out.
+- The log of emails holds codes instead of answers from the provider.
+
+Before the first real email, the domain needs these DNS records. Resend shows the exact values (Phase 13):
+
+| Record | For |
+|---|---|
+| SPF (TXT) and MX on the sending subdomain | Shows that Resend may send for the domain, and receives bounces |
+| DKIM (TXT) | Signs every email |
+| DMARC (TXT on `_dmarc`) | Starts with `p=none` to collect reports, and becomes stricter when they are clean |

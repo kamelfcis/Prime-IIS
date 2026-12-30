@@ -62,6 +62,21 @@ The name of an uploaded file travels in the header `X-File-Name`, percent-encode
 | `POST /quotations/:id/issue` | `quotations.manage` | Freezes it |
 | `PATCH /quotations/:id/status` | `quotations.manage` | `status`, `current`, `note` |
 | `POST /quotations/:id/pdf` | `quotations.manage` | A link for 5 minutes. 503 `unavailable` without `CHROMIUM_PATH` |
+| `POST /quotations/:id/email/preview` | `quotations.manage` | Subject, HTML, name of the attachment and the standard text. `message` replaces that text |
+| `POST /quotations/:id/email` | `quotations.manage` | `key`, `to`, `message`. The PDF is attached. The same `key` never sends twice. 503 without `RESEND_API_KEY` |
+| `POST /inquiries/:id/reply/preview`, `/reply` | `inquiries.manage` | An answer by email. It also stays as a note |
+| `GET /emails?type=&id=` | As for the entry | Emails of a quotation, request or profile request, and whether sending is set up |
+| `POST /emails/:id/retry` | As for the entry | Tries a failed email again |
+| `GET`, `POST /employees`, `GET`, `PUT`, `DELETE /employees/:id` | `employees.manage` | Employees and their cards |
+| `POST /employees/:id/preview`, `/pdf` | `employees.manage` | The card as HTML, and the print file |
+| `GET /cards/:slug` | Public | A digital card that is switched on |
+| `GET`, `POST /profiles`, `GET`, `PUT`, `DELETE /profiles/:id` | `profiles.edit` | Versions of the company profile. Only drafts can change |
+| `POST /profiles/:id/preview`, `/pdf` | `profiles.edit` | One page or all as HTML, and the PDF |
+| `POST /profiles/:id/approve`, `/activate` | `profiles.approve` | Prints and freezes a version, or goes back to an earlier one |
+| `POST /profile-requests` | Public | `email`, `language`, `company`, `contactName`. Limited like requests |
+| `GET /profile-requests`, `/profile-requests/:id` | `profiles.approve` | `q`, `status`, `page` |
+| `POST /profile-requests/:id/approve`, `/reject`, `/link` | `profiles.approve` | Decision, or a new link. `url` is null when the customer gets it by email |
+| `POST /documents/open/:token` | Public, with the key | A link for 5 minutes. 404 after 14 days or 10 downloads |
 | `GET /overview` | Account | Numbers for the first screen. Parts that the role may not see are `null` |
 | `GET /content/:list` | See below | `q`, `status`, `page` (50 entries each) |
 | `GET /content/:list/:id` | See below | One entry |

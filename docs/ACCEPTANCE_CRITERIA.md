@@ -104,12 +104,12 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P09-01 | All approved business workflows work end to end. | NOT STARTED |  |
-| P09-02 | PDF outputs match approved branding. | NOT STARTED |  |
+| P09-01 | All approved business workflows work end to end. | PASSED | `sales.spec.ts`, `print.spec.ts`, `emails.test.ts`. Real delivery of emails is separate, see P09-06 |
+| P09-02 | PDF outputs match approved branding. | PASSED | All pages of the card and of both profiles compared with the approved PDFs, `print.spec.ts` |
 | P09-03 | Arabic PDF rendering works. | PASSED | `quotations.test.ts`, `sales.spec.ts` |
 | P09-04 | Quotation totals are accurate. | PASSED | `money.test.ts`, cases checked by hand. The rounding rule waits for the accountant (D-13) |
-| P09-05 | QR codes resolve correctly. | NOT STARTED |  |
-| P09-06 | Email integration is verified or explicitly blocked by missing credentials. | NOT STARTED |  |
+| P09-05 | QR codes resolve correctly. | PASSED | `employees.test.ts` reads the printed code, `print.spec.ts` opens the page as a visitor |
+| P09-06 | Email integration is verified or explicitly blocked by missing credentials. | BLOCKED | Built and tested against a stand-in. Real sending needs the Resend key and the verified domain: Phase 13 |
 
 ### Phase 10: Comprehensive QA
 
@@ -192,18 +192,18 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | CMS-03 | §11 | Services: full management, publish, order, search | 08 | `modules/content` | Appears on A, B and C | `content.test.ts`, `content.spec.ts` | PASSED |  |  |
 | CMS-04 | §11 | Categories, brands, products, specifications | 08 | `modules/content` | No partnership or stock claims | `content.test.ts`. Products stay hidden on the website | PASSED |  | D-09 |
 | CMS-05 | §11 | Settings, social links, SEO defaults; no secrets shown | 08 | `modules/content` | No key in any response | `content.test.ts` | PASSED |  | M1 |
-| OPS-01 | §11 | Inquiries: list, status, notes, reply, history | 09 | `modules/inquiries` | Public form to closed request | `quotations.test.ts`, `sales.spec.ts`. Answering by email from the dashboard follows with emails | IN PROGRESS |  |  |
-| OPS-02 | §11 | Profile requests: pending, approve, reject, deliver | 09 | `modules/profile-requests` | No access before approval | profile.e2e | NOT STARTED |  |  |
-| OPS-03 | §11 | Profile content, versions, preview, PDF, active version | 09 | `modules/profiles` | 16 pages in both languages match the approved PDF | profile-pdf.visual | NOT STARTED |  | M1 |
+| OPS-01 | §11 | Inquiries: list, status, notes, reply, history | 09 | `modules/inquiries` | Public form to closed request | `quotations.test.ts`, `emails.test.ts`, `sales.spec.ts` | PASSED |  |  |
+| OPS-02 | §11 | Profile requests: pending, approve, reject, deliver | 09 | `modules/profile-requests` | No access before approval | `profiles.test.ts`, `print.spec.ts` | PASSED |  |  |
+| OPS-03 | §11 | Profile content, versions, preview, PDF, active version | 09 | `modules/profiles` | 16 pages in both languages match the approved PDF | `profiles.test.ts`, `print.spec.ts` | PASSED |  | M1 |
 | OPS-04 | §11 | Quotations: create, edit draft, duplicate, items, discount, tax, terms | 09 | `modules/quotations` | Totals equal hand-checked cases | `money.test.ts`, `quotations.test.ts` | PASSED |  | D-13 |
 | OPS-05 | §11 | Issued quotations are frozen | 09 | `modules/quotations` | Later price change has no effect | `quotations.test.ts` | PASSED |  |  |
-| OPS-06 | §11 | Quotation PDF, email, status history | 09 | `modules/quotations` | Arabic is correct and selectable | quote-pdf.visual | NOT STARTED |  |  |
-| OPS-07 | §11 | Employees, photos, digital cards, QR, print PDF | 09 | `modules/employees` | QR opens the right page; 96 x 61 mm with bleed | card.e2e | NOT STARTED |  | M4, D-12 |
+| OPS-06 | §11 | Quotation PDF, email, status history | 09 | `modules/quotations` | Arabic is correct and selectable | `quotations.test.ts`, `emails.test.ts`, `sales.spec.ts` | PASSED |  |  |
+| OPS-07 | §11 | Employees, photos, digital cards, QR, print PDF | 09 | `modules/employees` | QR opens the right page; 96 x 61 mm with bleed | `employees.test.ts`, `print.spec.ts` | PASSED |  | M4, D-12 |
 | UX-01 | §12 | Loading, empty, error, success, confirm, pages in every module | 08, 09 | `features/dashboard` | Checklist per screen | states.e2e | NOT STARTED |  |  |
 | UX-02 | §12 | No fake buttons, browser-only data or silent failures | 10 | `all` | Every button tested or removed | review | NOT STARTED |  |  |
-| EML-01 | §13 | Branded Arabic and English emails with preview | 09 | `modules/email` | Screenshots of each | email.visual | NOT STARTED |  |  |
-| EML-02 | §13 | Delivery log, safe retry, no duplicates | 09 | `modules/email` | Same key never sends twice | email.int | NOT STARTED |  |  |
-| EML-03 | §13 | No real customer emails in tests | 09 | `modules/email` | Test mode refuses unknown addresses | email.int | NOT STARTED |  |  |
+| EML-01 | §13 | Branded Arabic and English emails with preview | 09 | `modules/email` | Screenshots of each | `emails.test.ts`, `print.spec.ts` | PASSED |  |  |
+| EML-02 | §13 | Delivery log, safe retry, no duplicates | 09 | `modules/email` | Same key never sends twice | `emails.test.ts`, `sales.test.tsx` | PASSED |  |  |
+| EML-03 | §13 | No real customer emails in tests | 09 | `modules/email` | Test mode refuses unknown addresses | `emails.test.ts` | PASSED |  |  |
 | EML-04 | §13 | MX, SPF, DKIM, DMARC documented and verified | 11 | `docs/DEPLOYMENT` | Domain verified in Resend | manual | NOT STARTED |  | M10, D-14 |
 | SEO-01 | §14 | Titles, descriptions, canonical, Open Graph, sitemap, robots, structured data | 06, 08 | `modules/publishing` | Present in HTML without JavaScript | `render.test.tsx`, `content.spec.ts` | PASSED |  |  |
 | SEO-02 | §14 | Language addresses and hreflang | 06 | `modules/publishing` | Each page links to the other language | `routes.test.tsx` | PASSED |  | D-10 |
@@ -230,12 +230,12 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | E2E-11 | Restore Template A. | 07 | PASSED |
 | E2E-12 | Switch between Arabic and English. | 06 | PASSED |
 | E2E-13 | Submit a customer inquiry. | 09 | PASSED |
-| E2E-14 | Submit a company profile request. | 09 | NOT STARTED |
-| E2E-15 | Approve the profile request. | 09 | NOT STARTED |
+| E2E-14 | Submit a company profile request. | 09 | PASSED |
+| E2E-15 | Approve the profile request. | 09 | PASSED |
 | E2E-16 | Create a quotation. | 09 | PASSED |
 | E2E-17 | Generate quotation PDF. | 09 | PASSED |
-| E2E-18 | Test authorized email delivery. | 09 | NOT STARTED |
-| E2E-19 | Create a digital business card. | 09 | NOT STARTED |
-| E2E-20 | Verify its QR code destination. | 09 | NOT STARTED |
+| E2E-18 | Test authorized email delivery. | 09 | BLOCKED, needs the Resend key (Phase 13) |
+| E2E-19 | Create a digital business card. | 09 | PASSED |
+| E2E-20 | Verify its QR code destination. | 09 | PASSED |
 | E2E-21 | Verify mobile dashboard navigation. | 02 | PASSED |
 | E2E-22 | Verify unauthorized operations are rejected. | 04 | PASSED |
