@@ -27,7 +27,7 @@ export const siteRoutes = ({ website, hash, originOf }: ModuleContext): Route[] 
     return content[language][template];
   }),
 
-  route('templates.activate', 'get', '/website', () => website.status()),
+  route('content.publish', 'get', '/website', () => website.status()),
 
   route('templates.activate', 'post', '/website/preview-links', ({ req }) =>
     createPreviewLink(hash, createPreviewSchema.parse(req.body).template),

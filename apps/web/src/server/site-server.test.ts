@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { createSiteServer } from '../../edge/site-server';
 import { onRequest } from '../../functions/[[path]]';
 
@@ -73,6 +73,34 @@ it('notices a switch after 30 seconds, and reads nothing twice before', async ()
   expect((await get('/ar'))?.text).toBe('1 ar');
   time = 30_000;
   expect((await get('/ar'))?.text).toBe('2 ar');
+});
+
+it('does not mix two versions that arrive at the same time', async () => {
+  const waiting: (() => void)[] = [];
+  let pointer = '1';
+  const slow = createSiteServer({
+    now: () => 0,
+    keepMs: 0,
+    read: (key) => {
+      const text = key === 'current.json' ? JSON.stringify({ version: pointer }) : `page of ${key}`;
+      return new Promise((resolve) => waiting.push(() => resolve(text)));
+    },
+  });
+  const ask = () => slow({ method: 'GET', url: 'https://www.example.com/ar' });
+  const old = ask();
+  pointer = '2';
+  const fresh = ask();
+  // Both pointers arrive together, then the new page before the old one
+  for (const answer of waiting.splice(0)) answer();
+  await vi.waitFor(() => expect(waiting).toHaveLength(2));
+  for (const answer of waiting.splice(0).reverse()) answer();
+  for (const page of [await old, await fresh]) {
+    const version = page?.headers.get('etag')?.replaceAll('"', '');
+    expect(await page?.text()).toBe(`page of v/${version}/ar/index.html`);
+  }
+  const later = ask();
+  waiting.splice(0).forEach((answer) => answer());
+  expect(await (await later)?.text()).toBe('page of v/2/ar/index.html');
 });
 
 it('answers "nothing new" to a browser that has the page', async () => {

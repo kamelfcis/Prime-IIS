@@ -88,13 +88,11 @@ function Changes({ status }: { status: WebsiteStatus }) {
 function TemplateCard({
   template,
   isActive,
-  onPreview,
-  activate,
+  actions,
 }: {
   template: Template;
   isActive: boolean;
-  onPreview: () => void;
-  activate: ReactNode;
+  actions: ReactNode;
 }) {
   const text = useText(TEXT);
   const { language } = useSession();
@@ -121,13 +119,7 @@ function TemplateCard({
               {language === 'ar' ? template.descriptionAr : template.descriptionEn}
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 *:flex-1">
-            <Button aria-label={text.previewOf(name)} onClick={onPreview}>
-              <Eye aria-hidden />
-              {text.preview}
-            </Button>
-            {!isActive && activate}
-          </div>
+          {actions && <div className="flex flex-wrap gap-3 *:flex-1">{actions}</div>}
         </div>
       </Card>
     </li>
@@ -168,6 +160,7 @@ function Templates({ status }: { status: WebsiteStatus }) {
   const formatTime = useFormatTime();
   const nameOf = useTemplateName();
   const switchTo = useSwitchTemplate(status);
+  const maySwitch = useSession().permissions.includes('templates.activate');
   const [shownId, setShownId] = useState<TemplateId | null>(null);
   const find = (id: TemplateId | null) => status.templates.find((item) => item.id === id) ?? null;
   const [shown, previous] = [find(shownId), find(status.previous)];
@@ -194,6 +187,7 @@ function Templates({ status }: { status: WebsiteStatus }) {
         title={text.title}
         description={text.body}
         actions={
+          maySwitch &&
           previous && (
             <ConfirmSwitch
               trigger={
@@ -222,8 +216,20 @@ function Templates({ status }: { status: WebsiteStatus }) {
             key={template.id}
             template={template}
             isActive={template.id === status.active}
-            onPreview={() => setShownId(template.id)}
-            activate={activate(template)}
+            actions={
+              maySwitch && (
+                <>
+                  <Button
+                    aria-label={text.previewOf(nameOf(template))}
+                    onClick={() => setShownId(template.id)}
+                  >
+                    <Eye aria-hidden />
+                    {text.preview}
+                  </Button>
+                  {template.id !== status.active && activate(template)}
+                </>
+              )
+            }
           />
         ))}
       </ul>

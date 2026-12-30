@@ -1,6 +1,6 @@
-import { mediaAssets, publishedSnapshots, websiteSettings, type Database } from '@prime/database';
-import { eq } from 'drizzle-orm';
+import { mediaAssets, type Database } from '@prime/database';
 import { keysOf, notDeleted } from './modules/media/library';
+import { readServedContent } from './modules/site/served';
 import type { ObjectStore, Visibility } from './storage';
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -18,14 +18,7 @@ export async function cleanStorage(
   // An empty library beside a full storage means the wrong database, not a lot of waste
   if (!used.size) throw new Error('The library is empty, so nothing is removed');
   // A replaced picture stays until the website is published again
-  const [live] = await db
-    .select({ content: publishedSnapshots.content })
-    .from(websiteSettings)
-    .innerJoin(
-      publishedSnapshots,
-      eq(publishedSnapshots.revision, websiteSettings.publishedRevision),
-    );
-  const published = JSON.stringify(live?.content ?? {});
+  const published = await readServedContent(db);
   const unused: { visibility: Visibility; key: string }[] = [];
   for (const visibility of ['public', 'private'] as const) {
     const files = await store.list(visibility);

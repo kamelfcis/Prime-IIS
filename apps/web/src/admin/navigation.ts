@@ -69,7 +69,8 @@ export const ADMIN_NAVIGATION: readonly Group[] = [
         'قوالب الموقع',
         'Website templates',
         '07',
-        'templates.activate',
+        // Editors publish their changes here. Only some may switch the template
+        'content.publish',
       ),
       screen('services', Wrench, 'الخدمات', 'Services', '08', 'content.edit'),
       screen('products', Package, 'المنتجات', 'Products', '08', 'content.edit'),

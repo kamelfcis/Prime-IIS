@@ -37,6 +37,8 @@ export function useSwitchTemplate(status: WebsiteStatus) {
         websiteStatusSchema,
         template ? { template, current } : { current },
       );
+      // An answer from before the switch must not arrive after it
+      await client.cancelQueries({ queryKey: KEY });
       client.setQueryData(KEY, next);
       const shown = next.templates.find(({ id }) => id === next.active);
       if (shown) toast(text.activated(nameOf(shown)));

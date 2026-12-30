@@ -1,4 +1,4 @@
-import { PERMISSION_KEYS, type Me, type WebsiteStatus } from '@prime/shared';
+import { PERMISSION_KEYS, ROLES, type Me, type WebsiteStatus } from '@prime/shared';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -147,11 +147,18 @@ it('publishes changes, for those who may', async () => {
   );
 });
 
-it('hides publishing from others, and tells when the website still updates', async () => {
-  me = { ...OWNER, permissions: ['templates.activate'] };
-  status = { ...status, hasChanges: true, isLive: false };
+it('lets an editor publish, but not switch', async () => {
+  me = { ...OWNER, role: 'editor', permissions: [...ROLES.editor.permissions] };
+  status = { ...status, active: 'b', previous: 'a', hasChanges: true };
   await open();
-  expect(screen.getByText('Some changes are not visible to visitors yet')).toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Publish changes' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Publish changes' })).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: /Activate|Preview|Go back/ }),
+  ).not.toBeInTheDocument();
+});
+
+it('tells when the website still updates', async () => {
+  status = { ...status, isLive: false };
+  await open();
   expect(screen.getByText(/still updating/)).toBeVisible();
 });

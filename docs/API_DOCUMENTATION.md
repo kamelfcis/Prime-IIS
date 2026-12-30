@@ -41,7 +41,7 @@ The name of an uploaded file travels in the header `X-File-Name`, percent-encode
 |---|---|---|
 | `GET /site?language=` | Public | Everything the website shows, in one language and in the active template. Published content only |
 | `GET /site/preview?language=&token=` | Preview link | The same in the template of the link. 403 when it has expired |
-| `GET /website` | `templates.activate` | Active and previous template, history, unpublished changes, and whether visitors see the newest version |
+| `GET /website` | `content.publish` | Active and previous template, history, unpublished changes, and whether visitors see the newest version |
 | `POST /website/preview-links` | `templates.activate` | `template`. A token for 30 minutes |
 | `POST /website/activate` | `templates.activate` | `template`, and `current` as shown to the person. 409 if it changed in the meantime |
 | `POST /website/restore` | `templates.activate` | `current`. Back to the template before |

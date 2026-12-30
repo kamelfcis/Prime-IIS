@@ -1,6 +1,7 @@
 import * as database from '@prime/database';
 import type { MediaUse } from '@prime/shared';
 import { getTableColumns, getTableName, is, sql, type SQL } from 'drizzle-orm';
+import { readServedContent } from '../site/served';
 import { getTableConfig, SQLiteTable, type SQLiteColumn } from 'drizzle-orm/sqlite-core';
 
 /** Every column of the schema that points to a picture. A new one is found by itself. */
@@ -13,7 +14,7 @@ const REFERENCES = (Object.values(database) as unknown[])
       .map(({ columns }) => ({ table, column: columns[0] as SQLiteColumn })),
   );
 
-type Reader = Pick<database.Database, 'all'>;
+type Reader = Pick<database.Database, 'all' | 'select'>;
 
 /** Where a picture is used. Rows in the bin do not count. */
 export async function findUses(db: Reader, mediaId: string): Promise<MediaUse[]> {
@@ -33,16 +34,13 @@ export async function findUses(db: Reader, mediaId: string): Promise<MediaUse[]>
   });
   const rows = await db.all<MediaUse>(sql.join(parts, sql` union all `));
   // Visitors can still see it, although nothing in the dashboard uses it any more
-  if (!rows.length) {
-    rows.push(
-      ...(await db.all<MediaUse>(sql`
-        select 'published_snapshots' as "table", '' as "id",
-          'الموقع المنشور. انشر التغييرات الأول' as "nameAr",
-          'The published website. Publish the changes first' as "nameEn"
-        from website_settings
-        join published_snapshots on revision = published_revision
-        where instr(content, ${`/${mediaId}/`}) > 0`)),
-    );
+  if (!rows.length && (await readServedContent(db)).includes(`/${mediaId}/`)) {
+    rows.push({
+      table: 'published_snapshots',
+      id: '',
+      nameAr: 'الموقع المنشور. انشر التغييرات، وامسحها بعد 10 دقايق',
+      nameEn: 'The published website. Publish the changes, and delete it 10 minutes later',
+    });
   }
   return rows.map(({ table, id, nameAr, nameEn }) => ({ table, id: id ?? '', nameAr, nameEn }));
 }

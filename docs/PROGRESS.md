@@ -31,7 +31,7 @@
 
 **New design, waiting for approval:** the website templates screen and its preview window.
 
-**Decisions:** D-86 to D-94 in [DECISIONS](DECISIONS.md).
+**Decisions:** D-86 to D-96 in [DECISIONS](DECISIONS.md).
 
 **Tests:** see [TEST_REPORT](TEST_REPORT.md).
 

@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { openAdmin } from './helpers';
+import { CLIENT_HEADER } from '../../packages/shared/src/api';
+import { API, openAdmin } from './helpers';
 
 const HEADLINES = {
   a: 'The right electrical part for your line',
@@ -38,6 +39,22 @@ async function confirm(page: Page, button: string) {
   await expect(page.getByRole('alertdialog')).toBeHidden();
 }
 const headline = (browser: Browser) => expect.poll(async () => (await visit(browser)).headline);
+
+/** The state that a test starts from, whatever ran before. */
+async function activate(page: Page, template: Id) {
+  const { active } = await (await page.request.get(`${API}/v1/website`)).json();
+  if (active === template) return;
+  const answer = await page.request.post(`${API}/v1/website/activate`, {
+    headers: { [CLIENT_HEADER]: 'test' },
+    data: { template, current: active },
+  });
+  expect(answer.status()).toBe(200);
+}
+test.beforeEach(async ({ page, browser }) => {
+  await activate(page, 'c');
+  await activate(page, 'a');
+  await headline(browser).toBe(HEADLINES.a);
+});
 
 test('A, B, C and back to A, without losing anything', async ({ page, browser }) => {
   test.slow();
@@ -93,7 +110,10 @@ test('A, B, C and back to A, without losing anything', async ({ page, browser })
 
   // Addresses, search data and content are the same as before
   expect(await visit(browser)).toEqual(before);
-  await expect(page.getByRole('row').filter({ hasText: 'Test Owner' })).toHaveCount(3);
+  const rows = page.getByRole('row').filter({ hasText: 'Test Owner' });
+  for (const [index, id] of (['a', 'c', 'b'] as const).entries()) {
+    await expect(rows.nth(index)).toContainText(NAMES[id]);
+  }
 });
 
 test('goes back to the template before, and the log says so', async ({ page, browser }) => {

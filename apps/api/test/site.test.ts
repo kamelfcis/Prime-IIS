@@ -360,6 +360,7 @@ describe('switching the template', () => {
   it('is refused for people without the right, and for outdated screens', async () => {
     const app = await started();
     await request(app).get('/v1/website').expect(401);
+    await (await signIn('sales', app)).get('/v1/website').expect(403);
     for (const role of ['editor', 'sales'] as const) {
       const agent = await signIn(role, app);
       await activate(agent, 'a', 'b').expect(403);
@@ -392,6 +393,61 @@ describe('switching the template', () => {
     await activate(agent, 'a', 'b').expect(409);
     expect((await statusOf(agent)).active).toBe('c');
     expect(await connection.db.select().from(templateActivations)).toHaveLength(1);
+  });
+
+  it('shows the new version only when every page is stored', async () => {
+    const store = createTestStore();
+    let hold: Promise<void> | null = null;
+    const app = await started({
+      store: {
+        ...store,
+        put: async (bucket, file) => {
+          if (file.key.endsWith('en/index.html')) await hold;
+          await store.put(bucket, file);
+        },
+      },
+    });
+    const agent = await signIn('owner', app);
+    let release = () => {};
+    hold = new Promise((resolve) => (release = resolve));
+    const answer = activate(agent, 'a', 'b').then(({ status }) => status);
+    await vi.waitFor(async () => {
+      const keys = (await store.list('site')).map(({ key }) => key);
+      expect(keys.some((key) => /^v\/2-b-.*ar\/index\.html$/.test(key))).toBe(true);
+    });
+    expect(await page(store)).toMatch(/^build1 a /);
+    release();
+    expect(await answer).toBe(200);
+    expect(await page(store)).toMatch(/^build1 b /);
+    expect(await page(store, 'ar')).toMatch(/^build1 b /);
+  });
+
+  it('never publishes edits because a publication is damaged', async () => {
+    const app = await started();
+    const agent = await signIn('owner', app);
+    const { db } = connection;
+    await db.update(companySettings).set({ phone: '+20223456789' });
+    await agent.post('/v1/website/publish').expect(204);
+    await db.update(companySettings).set({ phone: '+20299999999' });
+    const damage = (revision: number) =>
+      db
+        .update(publishedSnapshots)
+        .set({ content: {} })
+        .where(eq(publishedSnapshots.revision, revision));
+    const phone = async () => (await read()).company.phone;
+
+    // The one before is old, but someone published it
+    await damage(2);
+    expect(await phone()).toBeNull();
+    await damage(1);
+    await request(app).get('/v1/site?language=en').expect(500);
+    await started();
+    expect(await revisions()).toHaveLength(2);
+    // The finished pages stay, and a person can publish again
+    expect(await page(app.store)).toMatch(/^build1 a /);
+    expect(await statusOf(agent)).toMatchObject({ hasChanges: true });
+    await agent.post('/v1/website/publish').expect(204);
+    expect(await phone()).toBe('+20299999999');
   });
 
   it('changes nothing when a page cannot be drawn', async () => {
@@ -470,11 +526,20 @@ describe('switching the template', () => {
   it('protects pictures that visitors still see', async () => {
     await addPictures();
     const app = await started();
-    await connection.db.update(websiteTemplateConfigs).set({ presentation: {} });
-    await connection.db.delete(mediaUsages);
-    const [use] = await findUses(connection.db, 'picture-motor-light');
-    expect(use?.table).toBe('published_snapshots');
-    expect(await findUses(connection.db, 'not-published')).toEqual([]);
-    await app.website.settled();
+    const { db } = connection;
+    await db.update(websiteTemplateConfigs).set({ presentation: {} });
+    await db.delete(mediaUsages);
+    // The approved texts name the same picture, so the next publication needs another reason to go
+    await db.update(mediaAssets).set({ deletedAt: new Date() });
+    const tables = async (id: string) => (await findUses(db, id)).map(({ table }) => table);
+    expect(await tables('picture-motor-light')).toEqual(['published_snapshots']);
+    expect(await tables('not-published')).toEqual([]);
+
+    // Some visitors still get the version before
+    await (await signIn('owner', app)).post('/v1/website/publish').expect(204);
+    expect(await tables('picture-motor-light')).toEqual(['published_snapshots']);
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 11 * 60_000);
+    expect(await tables('picture-motor-light')).toEqual([]);
+    now.mockRestore();
   });
 });

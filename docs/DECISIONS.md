@@ -117,4 +117,6 @@
 | D-91 | A finished page holds one language, so the language link loads a new page | It then works without the API and without scripts |
 | D-92 | Preview links are signed, last 30 minutes and need no account. They replace D-82 | They can be sent to the client for an opinion |
 | D-93 | The storage keeps the last 5 versions, the database the last 20 publications | Older ones are not needed: going back draws the pages again |
-| D-94 | A picture that visitors still see cannot be deleted, even if nothing uses it after an edit | Publish first, then delete |
+| D-94 | A picture that visitors still see cannot be deleted, even if nothing uses it after an edit | Publish first, then delete it 10 minutes later, when everyone has the new version |
+| D-95 | Editors open the templates screen to publish their changes, without the buttons for switching | They may already publish, and it was the only place for it |
+| D-96 | If a publication cannot be read, the one before is used, never the unpublished edits | Finished pages stay as they are, and a person can publish again |

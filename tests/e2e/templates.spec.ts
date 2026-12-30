@@ -192,10 +192,16 @@ test('the browser takes over the finished page without drawing it again', async 
   page.on('pageerror', (error) => faults.push(error.message));
   page.on('console', (message) => message.type() === 'error' && faults.push(message.text()));
   for (const address of ['/ar', '/en?utm_source=mail#brands']) {
+    // The script waits until the element from the server has its mark
+    let release = () => {};
+    const marked = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/assets\/index-.*\.js$/, async (route) => {
+      await marked;
+      await route.continue();
+    });
     await page.goto(address, { waitUntil: 'commit' });
-    // Marks the element that came from the server
-    await page.waitForSelector('h1');
-    await page.evaluate(() => document.querySelector('h1')?.setAttribute('data-first', ''));
+    await page.locator('h1').evaluate((heading) => heading.setAttribute('data-first', ''));
+    release();
     await page.waitForLoadState('networkidle');
     await expect(page.locator('h1[data-first]')).toBeVisible();
   }

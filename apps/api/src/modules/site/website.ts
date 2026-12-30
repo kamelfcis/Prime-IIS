@@ -14,7 +14,7 @@ import {
   type TemplateId,
   type WebsiteStatus,
 } from '@prime/shared';
-import { and, asc, desc, eq, lt } from 'drizzle-orm';
+import { and, asc, desc, eq, lt, lte } from 'drizzle-orm';
 import type { Logger } from 'pino';
 import { HttpError } from '../../http/errors';
 import type { ObjectStore } from '../../storage';
@@ -70,20 +70,31 @@ export function createWebsite({
     return { ...settings, active: active ?? FALLBACK_TEMPLATE };
   }
 
-  /** The last publication, or null before the first one. */
+  /**
+   * The last publication, or null before the first one. A damaged one is skipped for the one
+   * before it. Edits that nobody published never take its place.
+   */
   async function readPublished(revision: number | null): Promise<Publication | null> {
     if (revision === null) return null;
-    const [row] = await db
+    const rows = await db
       .select()
       .from(publishedSnapshots)
-      .where(eq(publishedSnapshots.revision, revision));
-    const content = publishedContentSchema.safeParse(row?.content);
-    if (row && content.success) {
-      return { content: content.data, sha: row.contentSha256, at: row.publishedAt };
+      .where(lte(publishedSnapshots.revision, revision))
+      .orderBy(desc(publishedSnapshots.revision));
+    for (const row of rows) {
+      const content = publishedContentSchema.safeParse(row.content);
+      if (content.success)
+        return { content: content.data, sha: row.contentSha256, at: row.publishedAt };
+      log.error({ revision: row.revision }, 'this publication is damaged, using the one before');
     }
-    log.error({ revision }, 'the published content is damaged, using the current one');
-    return null;
+    throw new Error('No publication can be read. Publish the website again');
   }
+  /** Where a person can publish again, a damaged publication must not stand in the way. */
+  const readPublishedIfPossible = (revision: number | null) =>
+    readPublished(revision).catch((err: unknown) => {
+      log.error({ err }, 'the published content cannot be read');
+      return null;
+    });
 
   /** What visitors see. Before the first publication that is the current content. */
   async function read(): Promise<{ content: PublishedContent; active: TemplateId }> {
@@ -151,8 +162,11 @@ export function createWebsite({
 
   async function change(request: Change): Promise<void> {
     const settings = await readSettings();
-    const published = await readPublished(settings.publishedRevision);
-    const next = request.kind === 'publish' || !published ? await readDraft() : published;
+    const isPublishing = request.kind === 'publish' || settings.publishedRevision === null;
+    const published = await (isPublishing ? readPublishedIfPossible : readPublished)(
+      settings.publishedRevision,
+    );
+    const next = isPublishing || !published ? await readDraft() : published;
     const isNew = next.sha !== published?.sha;
 
     if (request.kind !== 'publish' && request.current !== settings.active) {
@@ -253,7 +267,7 @@ export function createWebsite({
   /** Makes the visible website match the database: first start, new build, or a failed switch. */
   async function repair(): Promise<void> {
     const { publishedRevision } = await readSettings();
-    if (!(await readPublished(publishedRevision))) {
+    if (publishedRevision === null) {
       await change({ kind: 'publish', origin: { actorId: null } });
     }
     if (!renderer) return;
@@ -286,7 +300,7 @@ export function createWebsite({
   async function status(): Promise<WebsiteStatus> {
     const settings = await readSettings();
     const [published, draft, templates, history] = await Promise.all([
-      readPublished(settings.publishedRevision),
+      readPublishedIfPossible(settings.publishedRevision),
       readDraft(),
       db.select().from(websiteTemplateConfigs).orderBy(asc(websiteTemplateConfigs.templateId)),
       db

@@ -26,7 +26,7 @@ export function createSiteServer({
   now?: () => number;
 }) {
   let pointer: { version: string; at: number } | null = null;
-  /** Pages of one version never change. */
+  /** By version and name, because two versions can be on their way at the same time. */
   let pages = new Map<string, string>();
 
   async function currentVersion(): Promise<string | null> {
@@ -44,11 +44,11 @@ export function createSiteServer({
     }
   }
   async function readPage(version: string, name: string): Promise<string | null> {
-    const known = pages.get(name);
+    const key = `v/${version}/${name}`;
+    const known = pages.get(key);
     if (known) return known;
-    const kept = pages;
-    const html = await read(`v/${version}/${name}`).catch(() => null);
-    if (html) kept.set(name, html);
+    const html = await read(key).catch(() => null);
+    if (html) pages.set(key, html);
     return html;
   }
 
