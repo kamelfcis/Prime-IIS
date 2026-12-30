@@ -28,16 +28,22 @@ export default defineConfig({
     { name: 'sign in', testMatch: 'sign-in.setup.ts' },
     {
       name: 'chromium',
-      testIgnore: 'switching.spec.ts',
+      testIgnore: ['switching.spec.ts', 'content.spec.ts'],
       use: { storageState: OWNER_STATE },
       dependencies: ['sign in'],
     },
-    // Changes what every visitor sees, so it runs alone at the end
+    // These change what every visitor sees, so they run at the end, one after the other
     {
       name: 'switching',
       testMatch: 'switching.spec.ts',
       use: { storageState: OWNER_STATE },
       dependencies: ['chromium'],
+    },
+    {
+      name: 'content',
+      testMatch: 'content.spec.ts',
+      use: { storageState: OWNER_STATE },
+      dependencies: ['switching'],
     },
   ],
   webServer: [

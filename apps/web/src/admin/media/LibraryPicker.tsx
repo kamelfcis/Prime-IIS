@@ -14,7 +14,7 @@ export function LibraryPicker({
 }: {
   trigger: ReactNode;
   selectedId?: string;
-  onSelect: (mediaId: string) => void;
+  onSelect: (mediaId: string, item: { id: string; thumbnailUrl: string; alt: string }) => void;
   /** Where the search starts. The user can look everywhere. */
   folder?: PublicFolder | 'all';
 }) {
@@ -34,7 +34,7 @@ export function LibraryPicker({
       items={items}
       status={list.data ? 'ready' : list.isError ? 'failed' : 'loading'}
       {...(selectedId ? { selectedId } : {})}
-      onSelect={({ id }) => onSelect(id)}
+      onSelect={(item) => onSelect(item.id, item)}
       onRetry={() => void list.refetch()}
       toolbar={
         <MediaFilters

@@ -50,8 +50,13 @@ export async function seedBase({ db }: Connection): Promise<void> {
         ),
       );
 
-    await tx.insert(s.companySettings).values(COMPANY).onConflictDoNothing();
-    await tx.insert(s.socialLinks).values(SOCIAL_LINKS).onConflictDoNothing();
+    const isNew = await tx
+      .insert(s.companySettings)
+      .values(COMPANY)
+      .onConflictDoNothing()
+      .returning({ id: s.companySettings.id });
+    // Only once: a link that someone deleted must not come back
+    if (isNew.length) await tx.insert(s.socialLinks).values(SOCIAL_LINKS).onConflictDoNothing();
     await tx.insert(s.websiteTemplateConfigs).values(TEMPLATES).onConflictDoNothing();
     // Databases from before Phase 06 have the templates, but not their texts yet
     for (const { templateId, presentation, updatedAt } of TEMPLATES) {

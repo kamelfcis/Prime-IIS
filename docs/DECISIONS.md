@@ -120,3 +120,19 @@
 | D-94 | A picture that visitors still see cannot be deleted, even if nothing uses it after an edit | Publish first, then delete it 10 minutes later, when everyone has the new version |
 | D-95 | Editors open the templates screen to publish their changes, without the buttons for switching | They may already publish, and it was the only place for it |
 | D-96 | If a publication cannot be read, the one before is used, never the unpublished edits | Finished pages stay as they are, and a person can publish again |
+
+## Made in Phase 08
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-97 | A new entry is hidden until someone switches it on | Nothing half finished reaches the next publication |
+| D-98 | Saving, showing and publishing are separate steps on every content screen | Several edits go live together, after a look at the preview |
+| D-99 | Preview links can show drafts. Whoever may publish can create them. The signature covers this choice | Editors check their own work. A link for the published version cannot be turned into one that shows drafts |
+| D-100 | A form sends the version it was opened with, and the API refuses it if there is a newer one | Two people cannot overwrite each other unseen. Moving an entry does not count as a new version |
+| D-101 | Each template has its own section order, starting with the approved one | The three designs order their sections differently |
+| D-102 | Single products can be managed, but the website does not show them (D-09) | No design for their page is approved |
+| D-103 | A brand logo needs a note about where the owner's permission is kept | Without permission, the website shows the name only. The note never reaches visitors |
+| D-104 | Categories and brands with products cannot be deleted | The products would lose their place |
+| D-105 | The privacy page exists only with a text in both languages | The text is the client's (M6). A link to an empty page would be worse than none |
+| D-106 | Overview, mission and vision are edited here but not shown on the website | No approved homepage has them. The company profile uses them in Phase 09 |
+| D-107 | New fields in a publication need a default | Publications from before an update stay readable |

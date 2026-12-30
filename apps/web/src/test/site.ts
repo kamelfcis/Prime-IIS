@@ -52,7 +52,7 @@ export const site: SiteOf<'a'> = {
   categories: [
     { id: 'c1', name: 'Motors', description: 'Bearings', quoteNeeds: ['Power'], picture: null },
   ],
-  brands: [{ id: 'b1', name: 'ABB' }],
+  brands: [{ id: 'b1', name: 'ABB', logo: null }],
   social: [],
   texts: {
     'quote.title': 'Send us the nameplate',
@@ -64,7 +64,9 @@ export const site: SiteOf<'a'> = {
     'footer.tagline': 'Industrial solutions',
   },
   hiddenSections: [],
-  seo: { title: 'PRIME IIS | Parts', description: 'Industrial parts' },
+  seo: { title: 'PRIME IIS | Parts', description: 'Industrial parts', picture: null },
+  privacy: null,
+  sectionOrder: ['products', 'services', 'brands', 'support', 'quote', 'profile'],
   pictures: {},
   frames: [],
 };

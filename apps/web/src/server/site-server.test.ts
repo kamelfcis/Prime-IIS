@@ -44,6 +44,25 @@ it('answers with the finished page, or a real 404', async () => {
   expect((await get('/en/'))?.headers.get('location')).toBe('https://www.example.com/en');
 });
 
+it('answers with the privacy page and the files for search engines when they exist', async () => {
+  expect(await get('/en/privacy')).toMatchObject({ status: 404, text: '1 en missing' });
+  expect((await get('/sitemap.xml'))?.status).toBe(404);
+  files['v/1/en/privacy.html'] = 'policy';
+  files['v/1/sitemap.xml'] = '<urlset/>';
+  files['v/1/robots.txt'] = 'User-agent: *';
+  time = 24 * 60 * 60 * 1000;
+  await get('/en');
+  time += 60_000;
+  expect(await get('/en/privacy')).toMatchObject({ status: 200, text: 'policy' });
+  expect((await get('/en/privacy/'))?.headers.get('location')).toBe(
+    'https://www.example.com/en/privacy',
+  );
+  const map = await get('/sitemap.xml');
+  expect(map?.text).toBe('<urlset/>');
+  expect(map?.headers.get('content-type')).toContain('xml');
+  expect((await get('/robots.txt'))?.headers.get('content-type')).toContain('text/plain');
+});
+
 it('sends the same safety headers as the files of the build', async () => {
   const lines = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8')
     .split('\n\n')[0]

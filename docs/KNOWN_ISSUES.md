@@ -24,3 +24,5 @@
 | K-22 | Medium | Forms open WhatsApp and store nothing | Until Phase 09 (D-81) |
 | K-23 | Medium | The pages name the files of one website build. If Cloudflare removes those files before the API has drawn the pages again, visitors see a page without its styles for a moment | Phase 11 sets the order: first the new files beside the old ones, then the API, then the old files go |
 | K-24 | Low | Switches from two servers at once are refused by the database, but both draw their pages first | Only one API runs (see ARCHITECTURE) |
+| K-25 | Low | Texts of the privacy page have headings, paragraphs and lists, but no links or bold text | Enough for a policy. An editor for rich text would bring more risk than use |
+| K-26 | Low | A deleted service, category, brand or product stays in the database, but the dashboard cannot bring it back | A developer can. A recycle bin can follow if the client needs it |

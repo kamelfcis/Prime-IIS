@@ -41,6 +41,8 @@ describe('finished pages', () => {
       'ar/404.html',
       'en/index.html',
       'en/404.html',
+      'sitemap.xml',
+      'robots.txt',
     ]);
     const html = pages[2]?.html ?? '';
     const [head = '', body = ''] = html.split('</head>');
@@ -58,6 +60,32 @@ describe('finished pages', () => {
     expect(pages[3]?.html).toContain('Page not found');
   });
 
+  it('include the privacy page only when there is a policy', async () => {
+    const { renderSite } = await import('./render');
+    const content = both('x');
+    const file = (files: { key: string; html: string }[], name: string) =>
+      files.find(({ key }) => key === name)?.html ?? '';
+    const without = await renderSite(content, 'a');
+    expect(file(without, 'en/privacy.html')).toBe('');
+    expect(file(without, 'en/index.html')).not.toContain('/en/privacy');
+    expect(file(without, 'sitemap.xml')).not.toContain('privacy');
+
+    for (const language of ['ar', 'en'] as const) {
+      content[language].a.privacy = '## Your data\n- <b>Kept</b> safe\n\nAsk us.';
+    }
+    const pages = await renderSite(content, 'a');
+    const policy = file(pages, 'en/privacy.html');
+    expect(policy).toContain('>Your data</h2>');
+    expect(policy).toContain('<li>&lt;b&gt;Kept&lt;/b&gt; safe</li>');
+    expect(policy).toContain('rel="canonical" href="https://www.primeiis.com/en/privacy"');
+    expect(file(pages, 'en/index.html')).toContain('href="/en/privacy"');
+    const map = file(pages, 'sitemap.xml');
+    expect(map.match(/<loc>/g)).toHaveLength(4);
+    expect(map).toContain('<loc>https://www.primeiis.com/ar/privacy</loc>');
+    expect(file(pages, 'robots.txt')).toContain('Sitemap: https://www.primeiis.com/sitemap.xml');
+    expect(file(pages, 'robots.txt')).toContain('Disallow: /admin');
+  });
+
   it('are not finished with a hole when a part cannot be drawn', async () => {
     const { renderSite } = await import('./render');
     const broken = both('x');
@@ -65,13 +93,13 @@ describe('finished pages', () => {
     broken.en.a.presentation.supplyPoints = null as never;
     await expect(renderSite(broken, 'a')).rejects.toThrow();
     // The next one is not affected
-    expect(await renderSite(both('y'), 'a')).toHaveLength(4);
+    expect(await renderSite(both('y'), 'a')).toHaveLength(6);
   });
 
   it('cannot be left by a text', () => {
     const text = embed({
       path: '/en',
-      site: { ...site, seo: { title: '</script><b>', description: '' } },
+      site: { ...site, seo: { title: '</script><b>', description: '', picture: null } },
     });
     expect(text).not.toContain('</script>');
     expect(JSON.parse(text).site.seo.title).toBe('</script><b>');
@@ -81,6 +109,17 @@ describe('finished pages', () => {
     const page = { path: '/en', site, markup: '<div id="root">x</div>', files: [] };
     expect(() => toDocument('<html></html>', page)).toThrow('#root');
     expect(filesOf({}, 'missing')).toEqual([]);
+  });
+
+  it('still understand what was published before this version', () => {
+    const old = structuredClone(site) as Record<string, unknown> & typeof site;
+    for (const field of ['sectionOrder', 'privacy']) delete old[field];
+    old.seo = { title: 'x', description: 'y' } as typeof site.seo;
+    old.brands = old.brands.map(({ id, name }) => ({ id, name })) as typeof site.brands;
+    const read = publishedContentSchema.shape.en.shape.a.parse(old);
+    expect(read).toMatchObject({ privacy: null, seo: { picture: null } });
+    expect(read.sectionOrder).toHaveLength(6);
+    expect(read.brands[0]?.logo).toBeNull();
   });
 
   it('use content of the shape that the API publishes', () => {

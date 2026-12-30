@@ -6,6 +6,7 @@ import { QuoteLink } from '../../site/QuoteLink';
 import { QuoteSection } from '../../site/QuoteSection';
 import { goToSection, isShown } from '../../site/sections';
 import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
+import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
 
 function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) => void }) {
@@ -116,89 +117,93 @@ export default function HomeA({ site }: TemplateProps<'a'>) {
   const supply = core.find(({ id }) => id === SUPPLY_SERVICE);
   const repair = core.filter((service) => service !== supply);
 
-  return (
-    <>
-      <Hero site={site} onPart={setPart} />
-      {isShown(site, 'products') && (
-        <Section id="products">
-          <div className="flex flex-wrap items-end justify-between gap-x-15 gap-y-5">
-            <Heading>{text.productsTitle}</Heading>
-            <Text className="max-w-110 text-steel-600">{text.productsBody}</Text>
-          </div>
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-7">
-            {categories.map(({ id, name, description, picture }) => (
-              <li key={id}>
-                <QuoteLink className="group flex flex-col">
-                  <span className="overflow-hidden">
-                    <Picture
-                      picture={picture}
-                      alt=""
-                      sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-                      className="aspect-4/3 w-full object-cover transition-transform duration-(--duration-slow) ease-brand group-hover:scale-104"
-                    />
-                  </span>
-                  <span className="flex flex-col gap-2 pt-5.5">
-                    <Heading as="h3" size="tile-a">
-                      {name}
-                    </Heading>
-                    <Text className="text-[16.5px] text-steel-600">{description}</Text>
-                  </span>
-                </QuoteLink>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {isShown(site, 'services') && (
-        <Section id="services" className="bg-secondary">
-          <Heading className="max-w-190">{text.servicesTitle}</Heading>
-          {supply && (
-            <ServiceBlock
-              picture={supply.picture}
-              title={supply.name}
-              body={text.supplyBody}
-              points={text.supplyPoints}
-            />
-          )}
-          {repair.length > 0 && (
-            <ServiceBlock
-              reverse
-              picture={repair.find(({ picture }) => picture)?.picture}
-              title={text.repairTitle}
-              body={text.repairBody}
-              points={repair.map(({ name }) => name)}
-            />
-          )}
-        </Section>
-      )}
-      {isShown(site, 'brands') && (
-        <Section id="brands">
-          <Heading>{text.brandsTitle}</Heading>
-          <BrandNames names={brands.map(({ name }) => name)} notice={texts['brands.notice']} />
-        </Section>
-      )}
-      {isShown(site, 'support') && (
-        <Section id="support" space="m">
-          <div className="grid grid-cols-1 gap-x-20 gap-y-10 lg:grid-cols-2">
-            <div className="flex flex-col gap-4.5">
-              <Heading>{text.supportTitle}</Heading>
-              <Text className="text-steel-600">{texts['support.body']}</Text>
-            </div>
-            <ul>
-              {onRequest.map(({ id, name, description }) => (
-                <li key={id} className="flex flex-col gap-1.25 border-t py-5">
-                  <Heading as="h3" size="item">
+  const sections: Sections = {
+    products: (
+      <Section id="products">
+        <div className="flex flex-wrap items-end justify-between gap-x-15 gap-y-5">
+          <Heading>{text.productsTitle}</Heading>
+          <Text className="max-w-110 text-steel-600">{text.productsBody}</Text>
+        </div>
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-7">
+          {categories.map(({ id, name, description, picture }) => (
+            <li key={id}>
+              <QuoteLink className="group flex flex-col">
+                <span className="overflow-hidden">
+                  <Picture
+                    picture={picture}
+                    alt=""
+                    sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                    className="aspect-4/3 w-full object-cover transition-transform duration-(--duration-slow) ease-brand group-hover:scale-104"
+                  />
+                </span>
+                <span className="flex flex-col gap-2 pt-5.5">
+                  <Heading as="h3" size="tile-a">
                     {name}
                   </Heading>
                   <Text className="text-[16.5px] text-steel-600">{description}</Text>
-                </li>
-              ))}
-            </ul>
+                </span>
+              </QuoteLink>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    ),
+    services: (
+      <Section id="services" className="bg-secondary">
+        <Heading className="max-w-190">{text.servicesTitle}</Heading>
+        {supply && (
+          <ServiceBlock
+            picture={supply.picture}
+            title={supply.name}
+            body={text.supplyBody}
+            points={text.supplyPoints}
+          />
+        )}
+        {repair.length > 0 && (
+          <ServiceBlock
+            reverse
+            picture={repair.find(({ picture }) => picture)?.picture}
+            title={text.repairTitle}
+            body={text.repairBody}
+            points={repair.map(({ name }) => name)}
+          />
+        )}
+      </Section>
+    ),
+    brands: (
+      <Section id="brands">
+        <Heading>{text.brandsTitle}</Heading>
+        <BrandNames brands={brands} notice={texts['brands.notice']} />
+      </Section>
+    ),
+    support: (
+      <Section id="support" space="m">
+        <div className="grid grid-cols-1 gap-x-20 gap-y-10 lg:grid-cols-2">
+          <div className="flex flex-col gap-4.5">
+            <Heading>{text.supportTitle}</Heading>
+            <Text className="text-steel-600">{texts['support.body']}</Text>
           </div>
-        </Section>
-      )}
-      {isShown(site, 'quote') && <QuoteSection partNumber={part} />}
-      {isShown(site, 'profile') && <ProfileSection />}
+          <ul>
+            {onRequest.map(({ id, name, description }) => (
+              <li key={id} className="flex flex-col gap-1.25 border-t py-5">
+                <Heading as="h3" size="item">
+                  {name}
+                </Heading>
+                <Text className="text-[16.5px] text-steel-600">{description}</Text>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+    ),
+    quote: <QuoteSection partNumber={part} />,
+    profile: <ProfileSection />,
+  };
+
+  return (
+    <>
+      <Hero site={site} onPart={setPart} />
+      <SectionsInOrder site={site} sections={sections} />
     </>
   );
 }

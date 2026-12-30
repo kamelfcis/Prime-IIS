@@ -1,4 +1,4 @@
-import { useUiLanguage } from '@prime/design-system';
+import { cn, useUiLanguage } from '@prime/design-system';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import logo from '../assets/PRIME-IIS_horizontal_reversed.svg';
@@ -85,9 +85,14 @@ export function SiteFooter() {
             </Column>
           )}
         </div>
-        <p className="mt-16 border-t pt-6.5 text-[15px] text-navy-300">
+        <div className="mt-16 flex flex-wrap items-center justify-between gap-x-8 border-t pt-6.5 text-[15px] text-navy-300">
           <span className="ltr-value">© {company.name}</span>
-        </p>
+          {site.privacy && (
+            <Link to={`/${language}/privacy${search}`} className={cn(LINK, '-my-3')}>
+              {text.privacy}
+            </Link>
+          )}
+        </div>
       </div>
     </footer>
   );

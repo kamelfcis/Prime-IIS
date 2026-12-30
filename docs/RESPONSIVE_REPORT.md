@@ -17,6 +17,10 @@ Pictures: [phase-02 folder](evidence/phase-02) and `tests/e2e/__screenshots__`.
 
 Not covered yet: Safari and Firefox (Phase 10), real phones, and the templates themselves (Phase 06).
 
+## Phase 08: content screens
+
+Ten new views (services, categories, new product, brands, sections, template texts, privacy, company settings, social links, search engines) and the new overview pass the same checks at the same 11 widths in both languages. Below 1024 px, the form of an entry opens in a window that fills a phone screen.
+
 ## Phase 00 baseline: the existing design files
 
 Measured in Chromium on 2026-12-29. These are measurements of the prototypes, not of the final product.

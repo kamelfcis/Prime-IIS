@@ -27,6 +27,8 @@ The approved designs use three different headlines, so forcing one headline woul
 
 The `support` section is the list of services on request in A and B, and the steps of a request in C, whose table already lists those services.
 
+Sections are drawn in the order that the template's settings hold. Hidden sections, and lists without entries, disappear together with the links to them.
+
 ## Switching
 
 1. **Preview** creates a signed link that is valid for 30 minutes. The dashboard shows it in a frame as wide as a phone, tablet or desktop. It changes nothing, and it is marked `noindex`.

@@ -200,6 +200,6 @@ it('the picker gives back the chosen picture', async () => {
   show(<LibraryPicker trigger={<Button>اختار</Button>} folder="services" onSelect={onSelect} />);
   await userEvent.click(screen.getByRole('button', { name: 'اختار' }));
   await userEvent.click(await screen.findByRole('button', { name: 'محرك' }));
-  expect(onSelect).toHaveBeenCalledWith('m1');
+  expect(onSelect).toHaveBeenCalledWith('m1', expect.objectContaining({ id: 'm1' }));
   expect(lastList()?.searchParams.get('folder')).toBe('services');
 });

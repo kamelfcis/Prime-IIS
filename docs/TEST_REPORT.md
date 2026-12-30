@@ -8,6 +8,27 @@
 | `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
 
+## Phase 08, 2026-12-30
+
+| Check | Result |
+|---|---|
+| Unit, component and API tests | 410 of 410 passed |
+| Browser tests, Chromium | 204 of 204 passed |
+| Approved homepages | The screenshots of A, B and C are unchanged, although their sections can now be moved and hidden |
+| **Real Cloudflare R2** | **BLOCKED.** Waits for the key (K-19) |
+| Types, linting, formatting, secret scan, build | Passed |
+
+**The content test** works like an editor: upload a picture, add a service, look at the preview, publish. It then reads the website without an account and without scripts, and finds the service in both languages and all three templates. Other tests change a headline and the section order, hide a section, add a phone number and the privacy page, and put everything back.
+
+**Faults found, now fixed**
+
+- The new footer made all three approved homepages 10 px taller.
+- On phones, "Delete" stood in a fixed bar while "Save" was further down. Both are now at the end of the form.
+
+**Were the tests able to fail?** 18 rules were broken one at a time. The tests noticed 16. For the other two (unusual link types, and switching a section while its text is being edited) the tests were extended and now notice them.
+
+**Not tested:** real R2 and Cloudflare, real phones, Safari and Firefox (Phase 10).
+
 ## Phase 07, 2026-12-30
 
 | Check | Result |

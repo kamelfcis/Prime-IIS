@@ -81,7 +81,7 @@ describe('website', () => {
   it('shows the template of a preview link', async () => {
     open('/en?preview=b.1.x');
     await title();
-    expect(screen.getByText('Template preview. Visitors do not see it.')).toBeVisible();
+    expect(screen.getByText('Preview. Visitors do not see it.')).toBeVisible();
     expect(addresses).toEqual(['/v1/site/preview?language=en&token=b.1.x']);
   });
 

@@ -152,9 +152,8 @@ it('lets an editor publish, but not switch', async () => {
   status = { ...status, active: 'b', previous: 'a', hasChanges: true };
   await open();
   expect(screen.getByRole('button', { name: 'Publish changes' })).toBeVisible();
-  expect(
-    screen.queryByRole('button', { name: /Activate|Preview|Go back/ }),
-  ).not.toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: /^Preview of/ })).toHaveLength(3);
+  expect(screen.queryByRole('button', { name: /Activate|Go back/ })).not.toBeInTheDocument();
 });
 
 it('tells when the website still updates', async () => {

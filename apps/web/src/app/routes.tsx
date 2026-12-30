@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from 'react-router';
 import { ErrorPage } from '../pages/ErrorPage';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { PrivacyPage } from '../pages/PrivacyPage';
 import { SiteLayout } from '../site/SiteLayout';
 
 // The component gallery is for us. Production builds leave it out.
@@ -34,6 +35,7 @@ export const routes: RouteObject[] = [
         element: <SiteLayout />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'privacy', element: <PrivacyPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

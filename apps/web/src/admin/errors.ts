@@ -5,6 +5,8 @@ const ar = {
   notSaved: 'التغيير ما اتحفظش. جرّب تاني.',
   unreachable: 'تعذّر الوصول إلى الـ API',
   failed: 'حصل خطأ. جرّب تاني.',
+  changedByOther: 'حد تاني عدّل ده وإنت فاتحه. حمّل النسخة الجديدة وعدّل عليها.',
+  checkFields: 'راجع الخانات المكتوب تحتها ملاحظة.',
   wrongCredentials: 'الإيميل أو كلمة المرور غير صحيحة.',
   tooMany: (minutes: number) =>
     `محاولات كتير. استنى ${minutes === 1 ? 'دقيقة' : minutes === 2 ? 'دقيقتين' : `${minutes} ${minutes <= 10 ? 'دقايق' : 'دقيقة'}`} وجرّب تاني.`,
@@ -17,6 +19,13 @@ const ar = {
     same: 'اختار كلمة مرور غير الحالية.',
     wrong: 'كلمة المرور الحالية غير صحيحة.',
     taken: 'الإيميل ده له حساب بالفعل.',
+    too_many: 'العدد أكبر من المسموح.',
+    invalid_url: 'اكتب الرابط كامل، ويبدأ بـ https://',
+    invalid_phone: 'اكتب الرقم بكود الدولة، زي ‎+20 100 000 0000.',
+    invalid_number: 'اكتب رقم من 0 إلى 100.',
+    permission_needed: 'اكتب مكان حفظ موافقة صاحب الماركة على استخدام اللوجو.',
+    missing: 'الاختيار ده اتمسح. اختار غيره.',
+    name_taken: 'الاسم ده موجود بالفعل.',
   } as Record<string, string>,
 };
 
@@ -26,6 +35,9 @@ export const ERROR_TEXT: Texts<typeof ar> = {
     notSaved: 'The change was not saved. Try again.',
     unreachable: 'The API cannot be reached',
     failed: 'Something went wrong. Try again.',
+    changedByOther:
+      'Someone else changed this while you had it open. Load the new version and edit that.',
+    checkFields: 'Check the fields with a note below them.',
     wrongCredentials: 'The email or password is wrong.',
     tooMany: (minutes) =>
       `Too many attempts. Wait ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} and try again.`,
@@ -38,6 +50,13 @@ export const ERROR_TEXT: Texts<typeof ar> = {
       same: 'Choose a password that differs from the current one.',
       wrong: 'The current password is wrong.',
       taken: 'This email already has an account.',
+      too_many: 'There are more than allowed.',
+      invalid_url: 'Enter the whole link, starting with https://',
+      invalid_phone: 'Enter the number with its country code, like +20 100 000 0000.',
+      invalid_number: 'Enter a number from 0 to 100.',
+      permission_needed: 'Note where the written permission of the brand owner is kept.',
+      missing: 'This was deleted. Choose another one.',
+      name_taken: 'This name already exists.',
     },
   },
 };

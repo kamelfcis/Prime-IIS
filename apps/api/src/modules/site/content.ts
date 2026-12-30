@@ -18,6 +18,8 @@ import {
   presentationSchemas,
   publishedContentSchema,
   type Language,
+  type OrderedSection,
+  type SectionId,
   type SitePicture,
   type PublishedContent,
   type TemplateId,
@@ -26,6 +28,7 @@ import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import type { Logger } from 'pino';
 import type { Library, MediaRow } from '../media/library';
 
+const PRIVACY: SectionId = 'privacy-policy';
 const inAllTemplates = publishedContentSchema.shape.ar;
 type Options = { db: Database; library: Library; log: Pick<Logger, 'error'> };
 
@@ -64,7 +67,7 @@ export async function readContent({ db, library, log }: Options): Promise<Publis
       .from(socialLinks)
       .where(eq(socialLinks.isVisible, true))
       .orderBy(asc(socialLinks.position)),
-    db.select().from(contentSections).where(eq(contentSections.page, 'home')),
+    db.select().from(contentSections),
     db
       .select()
       .from(contentTranslations)
@@ -90,6 +93,8 @@ export async function readContent({ db, library, log }: Options): Promise<Publis
     company.logoReversedMediaId,
     ...serviceRows.map(({ mediaId }) => mediaId),
     ...categoryRows.map(({ mediaId }) => mediaId),
+    ...brandRows.map(({ logoMediaId }) => logoMediaId),
+    ...seo.map(({ ogMediaId }) => ogMediaId),
     ...Object.values(presentations).flatMap(({ pictures, frames }) => [
       ...Object.values(pictures),
       ...frames,
@@ -108,7 +113,9 @@ export async function readContent({ db, library, log }: Options): Promise<Publis
         )
     : [];
   const rows = new Map(media.map((row) => [row.id, row]));
-  const keyOf = new Map(sections.map(({ id, key }) => [id, key]));
+  const homeSections = sections.filter(({ page }) => page === 'home');
+  const keyOf = new Map(homeSections.map(({ id, key }) => [id, key]));
+  const showsPrivacy = sections.some(({ id, isVisible }) => id === PRIVACY && isVisible);
 
   const inLanguage = (language: Language): PublishedContent[Language] => {
     /** A picture that is not in the library is left out. The templates can live without any. */
@@ -165,14 +172,35 @@ export async function readContent({ db, library, log }: Options): Promise<Publis
         quoteNeeds: language === 'ar' ? row.quoteNeedsAr : row.quoteNeedsEn,
         picture: picture(row.mediaId),
       })),
-      brands: brandRows.map(({ id, name }) => ({ id, name })),
+      brands: brandRows.map(({ id, name, logoMediaId }) => ({
+        id,
+        name,
+        logo: picture(logoMediaId),
+      })),
       social: links.map(({ platform, label, url }) => ({ platform, label, url })),
       texts,
-      hiddenSections: sections.filter(({ isVisible }) => !isVisible).map(({ key }) => key),
-      seo: found ? { title: found.title, description: found.description } : HOME_SEO[language],
+      hiddenSections: homeSections.filter(({ isVisible }) => !isVisible).map(({ key }) => key),
+      seo: {
+        ...(found ? { title: found.title, description: found.description } : HOME_SEO[language]),
+        picture: picture(found?.ogMediaId),
+      },
+      privacy:
+        (showsPrivacy &&
+          translations.find((row) => row.sectionId === PRIVACY && row.language === language)
+            ?.value) ||
+        null,
     };
 
-    const own = ({ pictures, frames }: { pictures: Record<string, string>; frames: string[] }) => ({
+    const own = ({
+      pictures,
+      frames,
+      order,
+    }: {
+      pictures: Record<string, string>;
+      frames: string[];
+      order: OrderedSection[];
+    }) => ({
+      sectionOrder: order,
       pictures: Object.fromEntries(
         Object.entries(pictures).flatMap(([place, id]) => {
           const shown = picture(id);

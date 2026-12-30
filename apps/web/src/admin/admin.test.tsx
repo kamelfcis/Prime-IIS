@@ -42,7 +42,17 @@ beforeEach(() => {
   me = OWNER;
   calls = [];
   answers = {
-    'GET /health': () => Response.json({ status: 'ok', version: '9.9.9', uptimeSeconds: 1 }),
+    'GET /v1/overview': () =>
+      Response.json({
+        requests: { new: 3, total: 7 },
+        profileRequests: null,
+        quotations: null,
+        services: null,
+        categories: null,
+        pictures: null,
+        website: null,
+        activity: null,
+      }),
     'GET /v1/auth/me': () => (me ? Response.json(me) : fail(401, 'unauthenticated')),
     'PATCH /v1/auth/me': (body) => {
       me = { ...OWNER, ...me, ...body };
@@ -181,17 +191,19 @@ describe('the session', () => {
 });
 
 describe('the frame', () => {
-  it('shows the API version', async () => {
+  it('starts with the numbers of the role', async () => {
     open('/admin');
-    expect(await screen.findByText(/9\.9\.9/)).toBeVisible();
+    const numbers = await screen.findByRole('list', { name: 'أرقام' });
+    expect(within(numbers).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(numbers).getByRole('link', { name: /3\s*طلبات جديدة\s*من 7/ })).toBeVisible();
     expect(html).toHaveAttribute('data-surface', 'dashboard');
   });
 
   it('says so when the API is down, and tries again on request', async () => {
-    answers['GET /health'] = () => fail(500, 'internal_error');
+    answers['GET /v1/overview'] = () => fail(500, 'internal_error');
     open('/admin');
     await userEvent.click(await screen.findByRole('button', { name: 'أعد المحاولة' }));
-    await vi.waitFor(() => expect(sent('GET /health')).toHaveLength(2));
+    await vi.waitFor(() => expect(sent('GET /v1/overview')).toHaveLength(2));
   });
 
   it('keeps language and sidebar in the account', async () => {

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { SERVICE_AVAILABILITIES, TEMPLATE_IDS } from './domain';
 import { LANGUAGES } from './language';
 
-const text = z.string().min(1);
+const text = z.string().trim().min(1, { error: 'required' }).max(600, { error: 'too_long' });
 const texts = (...names: string[]) => names;
 
 /** The texts that only one template shows, in one language. Facts about the company are never here. */
@@ -17,7 +17,7 @@ export const presentationTextSchemas = {
     productsBody: text,
     servicesTitle: text,
     supplyBody: text,
-    supplyPoints: z.array(text),
+    supplyPoints: z.array(text).max(8, { error: 'too_many' }),
     repairTitle: text,
     repairBody: text,
     brandsTitle: text,
@@ -53,7 +53,7 @@ export const presentationTextSchemas = {
     servicesNote: text,
     processTitle: text,
     processBody: text,
-    steps: z.array(text).min(1),
+    steps: z.array(text).min(1, { error: 'required' }).max(8, { error: 'too_many' }),
     brandsTitle: text,
   }),
 } as const;
@@ -61,7 +61,26 @@ export type PresentationTexts = {
   [Id in keyof typeof presentationTextSchemas]: z.infer<(typeof presentationTextSchemas)[Id]>;
 };
 
-const presentationOf = <T extends z.ZodType>(schema: T) =>
+/** Sections of the homepage below the first screen, which every template shows in its own order. */
+export const ORDERED_SECTIONS = [
+  'products',
+  'services',
+  'brands',
+  'support',
+  'quote',
+  'profile',
+] as const;
+export type OrderedSection = (typeof ORDERED_SECTIONS)[number];
+/** As in the approved designs. */
+export const APPROVED_ORDER: Record<(typeof TEMPLATE_IDS)[number], OrderedSection[]> = {
+  a: ['products', 'services', 'brands', 'support', 'quote', 'profile'],
+  b: ['services', 'products', 'brands', 'support', 'quote', 'profile'],
+  c: ['products', 'services', 'support', 'brands', 'quote', 'profile'],
+};
+const orderOf = (id: keyof typeof APPROVED_ORDER) =>
+  z.array(z.enum(ORDERED_SECTIONS)).default(APPROVED_ORDER[id]);
+
+const presentationOf = <T extends z.ZodType>(schema: T, order: ReturnType<typeof orderOf>) =>
   z.object({
     ar: schema,
     en: schema,
@@ -69,12 +88,13 @@ const presentationOf = <T extends z.ZodType>(schema: T) =>
     pictures: z.record(z.string(), z.string()).default({}),
     /** The steps of B's motor that opens, as picture ids in order. */
     frames: z.array(z.string()).default([]),
+    order,
   });
 /** What website_template_configs.presentation holds. */
 export const presentationSchemas = {
-  a: presentationOf(presentationTextSchemas.a),
-  b: presentationOf(presentationTextSchemas.b),
-  c: presentationOf(presentationTextSchemas.c),
+  a: presentationOf(presentationTextSchemas.a, orderOf('a')),
+  b: presentationOf(presentationTextSchemas.b, orderOf('b')),
+  c: presentationOf(presentationTextSchemas.c, orderOf('c')),
 } as const;
 
 /** Sections of the homepage and the shared texts in each. All three templates show the same ones. */
@@ -132,21 +152,41 @@ const common = z.object({
       picture,
     }),
   ),
-  brands: z.array(z.object({ id: z.string(), name: z.string() })),
+  brands: z.array(
+    // Older publications have no logos, privacy policy or picture for social networks
+    z.object({ id: z.string(), name: z.string(), logo: picture.default(null) }),
+  ),
   social: z.array(z.object({ platform: z.string(), label: z.string(), url: z.string() })),
   /** Shared texts by "section.field". */
   texts: z.record(z.string(), z.string()),
   hiddenSections: z.array(z.string()),
-  seo: z.object({ title: z.string(), description: z.string() }),
+  seo: z.object({
+    title: z.string(),
+    description: z.string(),
+    picture: picture.default(null),
+  }),
+  privacy: z.string().nullable().default(null),
   pictures: z.record(z.string(), sitePictureSchema),
   frames: z.array(sitePictureSchema),
 });
 
 /** Everything a template needs to draw the website in one language. Templates never call the API. */
 export const siteSnapshotSchema = z.discriminatedUnion('template', [
-  common.extend({ template: z.literal('a'), presentation: presentationTextSchemas.a }),
-  common.extend({ template: z.literal('b'), presentation: presentationTextSchemas.b }),
-  common.extend({ template: z.literal('c'), presentation: presentationTextSchemas.c }),
+  common.extend({
+    template: z.literal('a'),
+    presentation: presentationTextSchemas.a,
+    sectionOrder: orderOf('a'),
+  }),
+  common.extend({
+    template: z.literal('b'),
+    presentation: presentationTextSchemas.b,
+    sectionOrder: orderOf('b'),
+  }),
+  common.extend({
+    template: z.literal('c'),
+    presentation: presentationTextSchemas.c,
+    sectionOrder: orderOf('c'),
+  }),
 ]);
 export type SiteSnapshot = z.infer<typeof siteSnapshotSchema>;
 export type SiteOf<Id extends SiteSnapshot['template']> = Extract<SiteSnapshot, { template: Id }>;
@@ -164,7 +204,11 @@ const templateId = z.enum(TEMPLATE_IDS);
 /** "current" is what the person saw as active, so two people cannot overwrite each other unseen. */
 export const switchTemplateSchema = z.object({ template: templateId, current: templateId });
 export const restoreTemplateSchema = z.object({ current: templateId });
-export const createPreviewSchema = z.object({ template: templateId });
+export const createPreviewSchema = z.object({
+  template: templateId,
+  /** With the edits that nobody published yet. */
+  draft: z.boolean().default(false),
+});
 export const previewLinkSchema = z.object({ token: z.string(), expiresAt: z.string() });
 export type PreviewLink = z.infer<typeof previewLinkSchema>;
 

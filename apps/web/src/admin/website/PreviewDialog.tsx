@@ -77,7 +77,18 @@ function Screen({ src, title, width }: { src: string; title: string; width: numb
   );
 }
 
-function Preview({ template }: { template: Template }) {
+/** One template in every size and both languages. */
+export function Preview({
+  template,
+  draft = false,
+  version = '',
+}: {
+  template: Template;
+  /** With the saved changes that nobody published yet. */
+  draft?: boolean;
+  /** Another value loads the page again. */
+  version?: string;
+}) {
   const text = useText(TEXT);
   const errorText = useText(ERROR_TEXT);
   const formatTime = useFormatTime();
@@ -85,12 +96,17 @@ function Preview({ template }: { template: Template }) {
   const [language, setLanguage] = useState<Language>(useSession().language);
   const [size, setSize] = useState<Size>('desktop');
   const link = useQuery({
-    queryKey: ['preview-link', template.id],
+    queryKey: ['preview-link', template.id, draft],
     queryFn: () =>
-      send('POST', '/v1/website/preview-links', previewLinkSchema, { template: template.id }),
+      send('POST', '/v1/website/preview-links', previewLinkSchema, {
+        template: template.id,
+        draft,
+      }),
     // Each opening gets a link with its full time
     gcTime: 0,
     staleTime: Infinity,
+    // A new link would load the page again while someone looks at it
+    refetchOnMount: false,
   });
   if (link.isError) {
     return <ErrorState title={errorText.failed} onRetry={() => void link.refetch()} />;
@@ -140,7 +156,7 @@ function Preview({ template }: { template: Template }) {
           </Button>
         </div>
       </div>
-      <Screen src={address} title={text.previewOf(name)} width={SIZES[size]} />
+      <Screen key={version} src={address} title={text.previewOf(name)} width={SIZES[size]} />
       <p className="text-caption text-muted-foreground">
         {text.expires(formatTime(link.data.expiresAt))}
       </p>
@@ -150,10 +166,12 @@ function Preview({ template }: { template: Template }) {
 
 export function PreviewDialog({
   template,
+  draft = false,
   footer,
   onClose,
 }: {
   template: Template | null;
+  draft?: boolean;
   footer: ReactNode;
   onClose: () => void;
 }) {
@@ -167,7 +185,7 @@ export function PreviewDialog({
       onOpenChange={onClose}
       footer={footer}
     >
-      {template && <Preview template={template} />}
+      {template && <Preview template={template} draft={draft} />}
     </Dialog>
   );
 }

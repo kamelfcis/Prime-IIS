@@ -23,10 +23,12 @@ import { useText, type Texts } from '../lib/i18n';
 import { ERROR_TEXT } from './errors';
 import { useFormatTime } from './format';
 import { PageHeader } from './PageHeader';
+import { useFieldName } from './content/texts';
 import { useSession } from './session';
 
 const ar = {
   title: 'سجل العمليات',
+  and: '، ',
   body: 'مين عمل إيه وإمتى. ما حدش يقدر يعدّل السجل أو يمسحه.',
   time: 'الوقت',
   who: 'المستخدم',
@@ -39,11 +41,17 @@ const ar = {
   empty: 'مفيش عمليات من النوع ده',
   more: 'اعرض الأقدم',
   change: (what: string, from: string, to: string) => `${what}: من ${from} إلى ${to}`,
-  fields: { name: 'الاسم', role: 'الدور', status: 'الحالة', template: 'القالب' } as Record<
+  fields: {
+    name: 'الاسم',
+    role: 'الدور',
+    status: 'الحالة',
+    template: 'القالب',
+    fields: 'الخانات',
+  } as Record<string, string>,
+  values: { active: 'نشط', disabled: 'موقوف', draft: 'مخفي', published: 'ظاهر' } as Record<
     string,
     string
   >,
-  values: { active: 'نشط', disabled: 'موقوف' } as Record<string, string>,
   actions: {
     'auth.login': 'دخول',
     'auth.login_failed': 'محاولة دخول فاشلة',
@@ -61,12 +69,17 @@ const ar = {
     'template.activated': 'تفعيل قالب',
     'template.restored': 'الرجوع للقالب السابق',
     'website.published': 'نشر الموقع',
+    'content.created': 'إضافة محتوى',
+    'content.updated': 'تعديل محتوى',
+    'content.deleted': 'مسح محتوى',
+    'settings.updated': 'تعديل الإعدادات',
   } as Record<AuditAction, string>,
 };
-const TEXT: Texts<typeof ar> = {
+export const AUDIT_TEXT: Texts<typeof ar> = {
   ar,
   en: {
     title: 'Audit log',
+    and: ', ',
     body: 'Who did what, and when. Nobody can change or delete entries.',
     time: 'Time',
     who: 'User',
@@ -79,8 +92,14 @@ const TEXT: Texts<typeof ar> = {
     empty: 'No actions of this kind',
     more: 'Show older',
     change: (what, from, to) => `${what}: from ${from} to ${to}`,
-    fields: { name: 'Name', role: 'Role', status: 'Status', template: 'Template' },
-    values: { active: 'Active', disabled: 'Disabled' },
+    fields: {
+      name: 'Name',
+      role: 'Role',
+      status: 'Status',
+      template: 'Template',
+      fields: 'Fields',
+    },
+    values: { active: 'Active', disabled: 'Disabled', draft: 'Hidden', published: 'Shown' },
     actions: {
       'auth.login': 'Sign-in',
       'auth.login_failed': 'Failed sign-in',
@@ -98,15 +117,21 @@ const TEXT: Texts<typeof ar> = {
       'template.activated': 'Template activated',
       'template.restored': 'Previous template restored',
       'website.published': 'Website published',
+      'content.created': 'Content added',
+      'content.updated': 'Content changed',
+      'content.deleted': 'Content deleted',
+      'settings.updated': 'Settings changed',
     },
   },
 };
 
 /** Reads the stored changes. They can be of any shape, so unknown ones are left out. */
 function useDescribeChanges() {
-  const text = useText(TEXT);
+  const text = useText(AUDIT_TEXT);
+  const fieldName = useFieldName();
   const roleName = useSession().language === 'ar' ? 'nameAr' : 'nameEn';
   const show = (field: string, value: unknown) =>
+    (Array.isArray(value) && value.map(fieldName).join(text.and)) ||
     (field === 'role' && ROLES[value as RoleKey]?.[roleName]) ||
     (field === 'template' && String(value).toUpperCase()) ||
     text.values[String(value)] ||
@@ -123,7 +148,7 @@ function useDescribeChanges() {
 }
 
 export function AuditScreen() {
-  const text = useText(TEXT);
+  const text = useText(AUDIT_TEXT);
   const errorText = useText(ERROR_TEXT);
   const formatTime = useFormatTime();
   const describe = useDescribeChanges();

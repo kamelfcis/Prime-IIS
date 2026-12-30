@@ -338,6 +338,7 @@ export function createWebsite({
 
   return {
     read,
+    readDraft,
     status,
     start,
     change: (request: Change) => inTurn(() => change(request)),
