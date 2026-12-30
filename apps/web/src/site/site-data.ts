@@ -1,4 +1,4 @@
-import type { Language, SiteSnapshot } from '@prime/shared';
+import { CLIENT_HEADER, type Language, type SiteSnapshot } from '@prime/shared';
 import { createContext, use, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -92,3 +92,26 @@ export const formatPhone = (phone: string) =>
   phone.replace(/^\+20(\d{3})(\d{3})(\d{4})$/, '+20 $1 $2 $3');
 export const whatsappLink = (number: string, message?: string) =>
   `https://wa.me/${number.replace(/\D/g, '')}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+
+export type FormAnswer =
+  { reference: string } | { fields: Record<string, string> } | { failed: 'limit' | 'unreachable' };
+/** Sends a form of the website. It never throws: every way it can end needs its own text. */
+export async function sendForm(path: string, body: object): Promise<FormAnswer> {
+  try {
+    const response = await fetch(`${BASE_URL}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', [CLIENT_HEADER]: 'web' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const answer = (await response.json()) as {
+      reference?: string;
+      error?: { fields?: Record<string, string> };
+    };
+    if (response.ok && answer.reference) return { reference: answer.reference };
+    if (response.status === 422 && answer.error?.fields) return { fields: answer.error.fields };
+    return { failed: response.status === 429 ? 'limit' : 'unreachable' };
+  } catch {
+    return { failed: 'unreachable' };
+  }
+}

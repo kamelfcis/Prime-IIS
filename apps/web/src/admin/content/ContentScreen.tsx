@@ -460,9 +460,9 @@ function TemplateTexts() {
           {(data) => <TemplateForm key={data.id} content={data} />}
         </Loaded>
         {hasRoom && canPreview && template && (
-          <Card className="sticky top-5">
+          <Card className="sticky top-23">
             <CardHeader title={text.livePreview} />
-            <CardBody className="h-[calc(100dvh-200px)] min-h-120">
+            <CardBody className="h-[calc(100dvh-270px)] min-h-120">
               <Preview
                 key={template.id}
                 draft

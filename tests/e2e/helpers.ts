@@ -1,4 +1,4 @@
-import { CLIENT_HEADER } from '../../packages/shared/src/api';
+import { CLIENT_HEADER } from '../../packages/shared/src/client-header';
 import { expect, type APIResponse, type Locator, type Page } from '@playwright/test';
 
 export const API = 'http://localhost:4000';
@@ -94,6 +94,34 @@ export async function openEditor(page: Page, path: string, language: 'ar' | 'en'
   await expect(main.locator('input, textarea').first()).toBeVisible();
   if (path.includes('item=')) await expect(main.locator('form input').first()).toBeVisible();
   else await expect(main.getByRole('switch').or(main.locator('form')).first()).toBeVisible();
+}
+
+/** A quotation with two items, opened for editing. */
+export async function openQuotation(page: Page, language: 'ar' | 'en'): Promise<void> {
+  const send = async (method: 'post' | 'put', path: string, data: object) =>
+    (
+      await page.request[method](`${API}/v1/quotations${path}`, {
+        headers: { [CLIENT_HEADER]: 'test' },
+        data,
+      })
+    ).json();
+  const { id, values, updatedAt } = await send('post', '', {});
+  await send('put', `/${id}`, {
+    ...values,
+    customerCompany: 'شركة النيل للصناعات الغذائية',
+    seenAt: updatedAt,
+    items: [
+      {
+        description: 'مغير سرعة بقدرة 7.5 كيلووات',
+        partNumber: 'ACS580-01-018A-4',
+        quantity: '2',
+        unitPrice: '48500',
+      },
+      { description: 'Motor rewinding', partNumber: '', quantity: '1', unitPrice: '12750.5' },
+    ],
+  });
+  await openAdmin(page, `/quotations?id=${id}`, language);
+  await expect(page.getByRole('group', { name: /2/ }).first()).toBeVisible();
 }
 
 /** Lists what is wrong with the layout: sideways scrolling, cut text, overlaps, small targets. */

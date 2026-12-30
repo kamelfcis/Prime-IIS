@@ -161,6 +161,43 @@ describe('quotation request', () => {
     return within(found);
   };
 
+  it('sends the request and names its number', async () => {
+    const bodies: unknown[] = [];
+    let answer = Response.json(
+      { error: { code: 'validation_failed', fields: { email: 'invalid' } } },
+      { status: 422 },
+    );
+    open('/en');
+    const form = await section();
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)));
+      return answer;
+    });
+    await userEvent.type(form.getByLabelText(/^Part number, model or fault/), 'ACS580');
+    await userEvent.type(form.getByLabelText('Email'), 'a@b');
+    const send = form.getByRole('button', { name: 'Send request' });
+    await userEvent.click(send);
+    expect(await form.findByText('Enter a valid email address.')).toBeVisible();
+    expect(form.getByLabelText('Email')).toHaveFocus();
+
+    answer = Response.json({ error: { code: 'too_many_attempts' } }, { status: 429 });
+    await userEvent.click(send);
+    expect(await form.findByText(/You sent several requests/)).toBeVisible();
+
+    answer = Response.json({ reference: 'REQ-2026-007' }, { status: 201 });
+    await userEvent.click(send);
+    expect(await form.findByText('We have your request, number REQ-2026-007')).toBeVisible();
+    expect(form.queryByRole('button', { name: 'Send request' })).not.toBeInTheDocument();
+    expect(bodies.at(-1)).toMatchObject({
+      need: 'part',
+      message: 'ACS580',
+      email: 'a@b',
+      language: 'en',
+      template: 'a',
+      homepage: '',
+    });
+  });
+
   it('asks for what is missing and never claims that it was sent', async () => {
     open('/en');
     const form = await section();
@@ -170,7 +207,7 @@ describe('quotation request', () => {
     expect(form.queryByRole('link', { name: 'Send on WhatsApp' })).not.toBeInTheDocument();
   });
 
-  it('takes the part number from the first screen into a WhatsApp message', async () => {
+  it('offers a ready WhatsApp message with the part number when the server is down', async () => {
     open('/en');
     const form = await section();
     await userEvent.type(screen.getByLabelText('Part number'), 'ACS550 & more');
@@ -180,7 +217,7 @@ describe('quotation request', () => {
     await userEvent.click(form.getByRole('button', { name: 'Send request' }));
 
     const link = new URL(
-      form.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href') ?? '',
+      (await form.findByRole('link', { name: 'Send on WhatsApp' })).getAttribute('href') ?? '',
     );
     expect(link.origin + link.pathname).toBe('https://wa.me/201003575885');
     expect(link.searchParams.get('text')).toContain('Part number, model or fault: ACS550 & more');

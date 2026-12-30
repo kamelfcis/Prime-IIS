@@ -106,8 +106,8 @@ Taken from section 16 of the specification.
 |---|---|---|---|
 | P09-01 | All approved business workflows work end to end. | NOT STARTED |  |
 | P09-02 | PDF outputs match approved branding. | NOT STARTED |  |
-| P09-03 | Arabic PDF rendering works. | NOT STARTED |  |
-| P09-04 | Quotation totals are accurate. | NOT STARTED |  |
+| P09-03 | Arabic PDF rendering works. | PASSED | `quotations.test.ts`, `sales.spec.ts` |
+| P09-04 | Quotation totals are accurate. | PASSED | `money.test.ts`, cases checked by hand. The rounding rule waits for the accountant (D-13) |
 | P09-05 | QR codes resolve correctly. | NOT STARTED |  |
 | P09-06 | Email integration is verified or explicitly blocked by missing credentials. | NOT STARTED |  |
 
@@ -192,11 +192,11 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | CMS-03 | §11 | Services: full management, publish, order, search | 08 | `modules/content` | Appears on A, B and C | `content.test.ts`, `content.spec.ts` | PASSED |  |  |
 | CMS-04 | §11 | Categories, brands, products, specifications | 08 | `modules/content` | No partnership or stock claims | `content.test.ts`. Products stay hidden on the website | PASSED |  | D-09 |
 | CMS-05 | §11 | Settings, social links, SEO defaults; no secrets shown | 08 | `modules/content` | No key in any response | `content.test.ts` | PASSED |  | M1 |
-| OPS-01 | §11 | Inquiries: list, status, notes, reply, history | 09 | `modules/inquiries` | Public form to closed request | inquiry.e2e | NOT STARTED |  |  |
+| OPS-01 | §11 | Inquiries: list, status, notes, reply, history | 09 | `modules/inquiries` | Public form to closed request | `quotations.test.ts`, `sales.spec.ts`. Answering by email from the dashboard follows with emails | IN PROGRESS |  |  |
 | OPS-02 | §11 | Profile requests: pending, approve, reject, deliver | 09 | `modules/profile-requests` | No access before approval | profile.e2e | NOT STARTED |  |  |
 | OPS-03 | §11 | Profile content, versions, preview, PDF, active version | 09 | `modules/profiles` | 16 pages in both languages match the approved PDF | profile-pdf.visual | NOT STARTED |  | M1 |
-| OPS-04 | §11 | Quotations: create, edit draft, duplicate, items, discount, tax, terms | 09 | `modules/quotations` | Totals equal hand-checked cases | quote.int | NOT STARTED |  | D-13 |
-| OPS-05 | §11 | Issued quotations are frozen | 09 | `modules/quotations` | Later price change has no effect | snapshot.int | NOT STARTED |  |  |
+| OPS-04 | §11 | Quotations: create, edit draft, duplicate, items, discount, tax, terms | 09 | `modules/quotations` | Totals equal hand-checked cases | `money.test.ts`, `quotations.test.ts` | PASSED |  | D-13 |
+| OPS-05 | §11 | Issued quotations are frozen | 09 | `modules/quotations` | Later price change has no effect | `quotations.test.ts` | PASSED |  |  |
 | OPS-06 | §11 | Quotation PDF, email, status history | 09 | `modules/quotations` | Arabic is correct and selectable | quote-pdf.visual | NOT STARTED |  |  |
 | OPS-07 | §11 | Employees, photos, digital cards, QR, print PDF | 09 | `modules/employees` | QR opens the right page; 96 x 61 mm with bleed | card.e2e | NOT STARTED |  | M4, D-12 |
 | UX-01 | §12 | Loading, empty, error, success, confirm, pages in every module | 08, 09 | `features/dashboard` | Checklist per screen | states.e2e | NOT STARTED |  |  |
@@ -229,11 +229,11 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | E2E-10 | Activate Template C. | 07 | PASSED |
 | E2E-11 | Restore Template A. | 07 | PASSED |
 | E2E-12 | Switch between Arabic and English. | 06 | PASSED |
-| E2E-13 | Submit a customer inquiry. | 09 | NOT STARTED |
+| E2E-13 | Submit a customer inquiry. | 09 | PASSED |
 | E2E-14 | Submit a company profile request. | 09 | NOT STARTED |
 | E2E-15 | Approve the profile request. | 09 | NOT STARTED |
-| E2E-16 | Create a quotation. | 09 | NOT STARTED |
-| E2E-17 | Generate quotation PDF. | 09 | NOT STARTED |
+| E2E-16 | Create a quotation. | 09 | PASSED |
+| E2E-17 | Generate quotation PDF. | 09 | PASSED |
 | E2E-18 | Test authorized email delivery. | 09 | NOT STARTED |
 | E2E-19 | Create a digital business card. | 09 | NOT STARTED |
 | E2E-20 | Verify its QR code destination. | 09 | NOT STARTED |

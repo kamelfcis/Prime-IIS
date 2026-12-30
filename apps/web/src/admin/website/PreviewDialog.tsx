@@ -45,7 +45,18 @@ function Choice<T extends string>({
 }
 
 /** Shows the page as wide as on the chosen screen, made smaller until it fits. */
-function Screen({ src, title, width }: { src: string; title: string; width: number }) {
+export function Screen({
+  src,
+  document: srcDoc,
+  title,
+  width,
+}: {
+  src?: string;
+  /** HTML instead of an address. It can neither run scripts nor reach the dashboard. */
+  document?: string;
+  title: string;
+  width: number;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [space, setSpace] = useState({ width: 0, height: 0 });
   useEffect(() => {
@@ -61,7 +72,7 @@ function Screen({ src, title, width }: { src: string; title: string; width: numb
     <div ref={box} className="relative min-h-0 flex-1 overflow-hidden rounded-md border bg-muted">
       {scale > 0 && (
         <iframe
-          src={src}
+          {...(srcDoc === undefined ? { src } : { srcDoc, sandbox: '' })}
           title={title}
           // Always from the left corner, because the size is calculated from there
           className="absolute top-0 origin-top-left bg-white"

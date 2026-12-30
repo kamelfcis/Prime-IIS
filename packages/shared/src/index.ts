@@ -1,5 +1,6 @@
 export * from './accounts';
 export * from './api';
+export * from './client-header';
 export * from './content';
 export * from './domain';
 export * from './inquiries';

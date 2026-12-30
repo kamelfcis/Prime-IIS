@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { chromium, defineConfig, devices } from '@playwright/test';
 import { OWNER, OWNER_STATE } from './tests/e2e/accounts';
 
 const WEB = 'http://localhost:5173';
@@ -61,6 +61,7 @@ export default defineConfig({
             .concat('SITE_BUCKET', 'PUBLIC_BASE_URL')
             .map((name) => [`R2_${name}`, '']),
         ),
+        CHROMIUM_PATH: executablePath ?? chromium.executablePath(),
         STORAGE_DIR: `./${STORAGE}`,
         DATABASE_URL: `file:./${DATABASE}`,
       },

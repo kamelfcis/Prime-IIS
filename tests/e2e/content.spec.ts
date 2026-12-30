@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { CLIENT_HEADER } from '../../packages/shared/src/api';
+import { CLIENT_HEADER } from '../../packages/shared/src/client-header';
 import { API, makePicture, open, openAdmin, openTemplate, randomColor, TEMPLATES } from './helpers';
 
 type Section = { id: string; isVisible: boolean; texts: object; updatedAt: string };

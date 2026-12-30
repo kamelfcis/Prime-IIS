@@ -136,3 +136,15 @@
 | D-105 | The privacy page exists only with a text in both languages | The text is the client's (M6). A link to an empty page would be worse than none |
 | D-106 | Overview, mission and vision are edited here but not shown on the website | No approved homepage has them. The company profile uses them in Phase 09 |
 | D-107 | New fields in a publication need a default | Publications from before an update stay readable |
+
+## Made in Phase 09
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-108 | Amounts are counted in whole piastres, quantities in thousandths, and each line is rounded half up | No rounding surprises. The accountant can still change the rule (D-13) |
+| D-109 | A quotation is a PDF only after issuing. A draft is shown on the screen and marked as one | Nobody sends an unfinished offer by mistake |
+| D-110 | The PDF is drawn from the copy stored at issuing, made once, and kept in private storage | Later changes of prices, address or logo text cannot alter it |
+| D-111 | The browser that prints cannot run scripts or load anything | The text comes from customers |
+| D-112 | A visitor's request also works without the server: a ready WhatsApp message (replaces D-81) | No request gets lost |
+| D-113 | One address can send 5 requests in 10 minutes, and a hidden field catches simple programs | No captcha, which would annoy real customers |
+| D-114 | A copy of an issued quotation remembers its origin and has no end date | The old date has probably passed |
