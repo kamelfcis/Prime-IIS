@@ -39,6 +39,38 @@ function finishedPages(storage: string): Plugin {
   };
 }
 
+/**
+ * What a page may load. Written into the built index.html, from where the finished pages take it
+ * too. Pictures come from the media address, which can change in the settings of the server.
+ */
+function contentPolicy(api: string): Plugin {
+  const { origin } = new URL(api);
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self'",
+    // Components set sizes and positions in the element itself
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: blob: https: ${origin}`,
+    "font-src 'self' data:",
+    `connect-src 'self' ${origin}`,
+    "frame-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+  ].join('; ');
+  return {
+    name: 'content-policy',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+}
+
 export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, REPOSITORY, '');
   const isGallery = mode === 'gallery';
@@ -46,6 +78,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     plugins: [
       react(),
       tailwind(),
+      contentPolicy(env.VITE_API_URL || 'http://localhost:4000'),
       ...(isGallery ? [] : [finishedPages(env.STORAGE_DIR || './apps/api/data/storage')]),
     ],
     // One .env file for the whole repository. Only VITE_ values reach the browser.

@@ -21,6 +21,7 @@ export function NotFoundPage() {
   return (
     <div className="page-container py-20">
       <title>{`${text.title} | PRIME IIS`}</title>
+      <meta name="robots" content="noindex" />
       <h1 className="text-section leading-[1.1] font-bold">{text.title}</h1>
       <p className="mt-3 text-muted-foreground">{text.body}</p>
       <Button asChild variant="primary" size="large" className="mt-8">

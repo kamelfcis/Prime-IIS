@@ -1,7 +1,19 @@
-import { directionOf, type SiteSnapshot } from '@prime/shared';
+import { directionOf, type Language, type SiteSnapshot } from '@prime/shared';
 import { DATA_ID, embed } from '../site/finished-page';
 
 type Manifest = Record<string, { file: string; css?: string[]; imports?: string[] }>;
+
+/** What the first screen is written in. The rest of the fonts follow by themselves. */
+const FONTS: Record<Language, readonly string[]> = {
+  ar: ['ibm-plex-sans-arabic-arabic-400-normal', 'ibm-plex-sans-arabic-arabic-700-normal'],
+  en: ['ibm-plex-sans-latin-400-normal', 'barlow-latin-700-normal'],
+};
+/** Early fonts, so that the text does not change its size while someone reads. */
+export const fontsOf = (manifest: Manifest, language: Language): string[] =>
+  FONTS[language].flatMap(
+    (name) =>
+      Object.entries(manifest).find(([key]) => key.endsWith(`/${name}.woff2`))?.[1].file ?? [],
+  );
 
 /** The files of one template, so the browser asks for them at once instead of one after another. */
 export function filesOf(manifest: Manifest, source: string): string[] {
@@ -26,13 +38,17 @@ export function toDocument(
     site,
     markup,
     files,
-  }: { path: string; site: SiteSnapshot; markup: string; files: string[] },
+    fonts,
+  }: { path: string; site: SiteSnapshot; markup: string; files: string[]; fonts: string[] },
 ): string {
   const start = markup.indexOf(ROOT);
   if (start < 0 || !shell.includes(`${ROOT}</div>`)) throw new Error('The page has no #root');
   // React writes what belongs into the head before the first element
   const head = markup.slice(0, start);
-  const preloads = files.map((file) => `<link rel="modulepreload" crossorigin href="/${file}">`);
+  const preloads = [
+    ...fonts.map((file) => `<link rel="preload" as="font" crossorigin href="/${file}">`),
+    ...files.map((file) => `<link rel="modulepreload" crossorigin href="/${file}">`),
+  ];
   const data = `<script type="application/json" id="${DATA_ID}">${embed({ path, site })}</script>`;
   const { language } = site;
   // Functions, because "$" has a meaning in replacement texts

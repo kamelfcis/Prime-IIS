@@ -15,18 +15,21 @@ export function Tooltip({
 }) {
   if (disabled) return <>{children}</>;
   return (
-    <Radix.Root>
-      <Radix.Trigger asChild>{children}</Radix.Trigger>
-      <Radix.Portal>
-        <Radix.Content
-          side={side}
-          sideOffset={8}
-          className="z-(--layer-popover) max-w-64 rounded-md bg-navy-900 px-3 py-2 text-caption text-white shadow-lg data-[state=delayed-open]:animate-fade-in"
-        >
-          {label}
-          <Radix.Arrow className="fill-navy-900" />
-        </Radix.Content>
-      </Radix.Portal>
-    </Radix.Root>
+    // Its own provider, so that the website, which has no tooltips, does not download them
+    <Radix.Provider delayDuration={200}>
+      <Radix.Root>
+        <Radix.Trigger asChild>{children}</Radix.Trigger>
+        <Radix.Portal>
+          <Radix.Content
+            side={side}
+            sideOffset={8}
+            className="z-(--layer-popover) max-w-64 rounded-md bg-navy-900 px-3 py-2 text-caption text-white shadow-lg data-[state=delayed-open]:animate-fade-in"
+          >
+            {label}
+            <Radix.Arrow className="fill-navy-900" />
+          </Radix.Content>
+        </Radix.Portal>
+      </Radix.Root>
+    </Radix.Provider>
   );
 }

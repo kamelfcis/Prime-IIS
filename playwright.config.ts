@@ -7,6 +7,10 @@ const API = 'http://127.0.0.1:4000';
 const DATABASE = 'apps/api/data/e2e.db';
 const STORAGE = 'apps/api/data/e2e-storage';
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
+/** The same journeys in another browser, for example E2E_BROWSER=webkit, the one inside Safari. */
+const OTHERS = { firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] };
+const other = (process.env.E2E_BROWSER || undefined) as keyof typeof OTHERS | undefined;
+if (other && !OTHERS[other]) throw new Error(`E2E_BROWSER cannot be ${other}`);
 
 // "pnpm test:e2e" builds first, then runs this against the built files.
 export default defineConfig({
@@ -16,19 +20,24 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   // Fonts are drawn slightly differently on each system, so pictures come from Linux only
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
-  ignoreSnapshots: process.platform !== 'linux',
+  ignoreSnapshots: process.platform !== 'linux' || other !== undefined,
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled' } },
   use: {
-    ...devices['Desktop Chrome'],
+    ...(other ? OTHERS[other] : devices['Desktop Chrome']),
     baseURL: WEB,
     trace: 'retain-on-failure',
-    ...(executablePath ? { launchOptions: { executablePath } } : {}),
+    ...(executablePath && !other ? { launchOptions: { executablePath } } : {}),
   },
   projects: [
     { name: 'sign in', testMatch: 'sign-in.setup.ts' },
     {
-      name: 'chromium',
-      testIgnore: ['switching.spec.ts', 'content.spec.ts'],
+      name: other ?? 'chromium',
+      testIgnore: [
+        'switching.spec.ts',
+        'content.spec.ts',
+        // Pictures and buttons are the same everywhere, so one browser is enough
+        ...(other ? ['visual.spec.ts', 'components.spec.ts'] : []),
+      ],
       use: { storageState: OWNER_STATE },
       dependencies: ['sign in'],
     },
@@ -37,7 +46,7 @@ export default defineConfig({
       name: 'switching',
       testMatch: 'switching.spec.ts',
       use: { storageState: OWNER_STATE },
-      dependencies: ['chromium'],
+      dependencies: [other ?? 'chromium'],
     },
     {
       name: 'content',

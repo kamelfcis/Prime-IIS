@@ -13,7 +13,7 @@ import manifestText from '../../dist/.vite/manifest.json?raw';
 import shell from '../../dist/index.html?raw';
 import { routes } from '../app/routes';
 import { forgetSite, rememberSite } from '../site/site-data';
-import { filesOf, toDocument } from './document';
+import { filesOf, fontsOf, toDocument } from './document';
 import { searchFiles } from './search-files';
 
 const manifest = JSON.parse(manifestText);
@@ -74,6 +74,7 @@ export async function renderSite(
           site,
           markup: await draw(path),
           files: name === 'index' ? files : [],
+          fonts: fontsOf(manifest, language),
         });
         pages.push({ key: `${language}/${name}.html`, html });
       }

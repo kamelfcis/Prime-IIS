@@ -7,5 +7,10 @@ import { adminRoutes } from './routes';
 /** Visitors of the website never download the dashboard, nor the library that loads its data. */
 export function AdminApp() {
   const [client] = useState(createQueryClient);
-  return <QueryClientProvider client={client}>{useRoutes(adminRoutes)}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <meta name="robots" content="noindex" />
+      {useRoutes(adminRoutes)}
+    </QueryClientProvider>
+  );
 }
