@@ -264,10 +264,10 @@ describe('previews', () => {
 
   it('end after 30 minutes, and cannot be changed', async () => {
     const token = await linkTo(await signIn('owner'), 'b');
-    const [, expires = '', signature = ''] = token.split('.');
-    await show(`c.${expires}.${signature}`).expect(403);
-    await show(`b.${Number(expires) + 1}.${signature}`).expect(403);
-    await show(`b.${expires}.`).expect(403);
+    const [, mode = '', expires = '', signature = ''] = token.split('.');
+    await show(`c.${mode}.${expires}.${signature}`).expect(403);
+    await show(`b.${mode}.${Number(expires) + 1}.${signature}`).expect(403);
+    await show(`b.${mode}.${expires}.`).expect(403);
     await show('nonsense').expect(403);
     await show(token).expect(200);
     const now = vi.spyOn(Date, 'now').mockReturnValue(Number(expires) + 1);
@@ -365,7 +365,11 @@ describe('switching the template', () => {
       const agent = await signIn(role, app);
       await activate(agent, 'a', 'b').expect(403);
       await agent.post('/v1/website/restore').send({ current: 'a' }).expect(403);
-      await agent.post('/v1/website/preview-links').send({ template: 'b' }).expect(403);
+      // Editors look at their own changes before they publish them
+      await agent
+        .post('/v1/website/preview-links')
+        .send({ template: 'b' })
+        .expect(role === 'editor' ? 200 : 403);
     }
     const owner = await signIn('owner', app);
     await activate(owner, 'c', 'b').expect(409);

@@ -17,8 +17,9 @@ const ar = {
   retry: 'أعد المحاولة',
   loading: 'جارٍ التحميل',
   previewFailed: 'انتهت صلاحية رابط المعاينة. افتح معاينة جديدة من لوحة التحكم.',
-  preview: 'معاينة قالب. الزوار لا يرونها.',
+  preview: 'معاينة. الزوار لا يرونها.',
   follow: 'تابعنا',
+  privacy: 'سياسة الخصوصية',
   whatsapp: 'واتساب',
 };
 
@@ -43,8 +44,9 @@ export const SITE_TEXT: Texts<typeof ar> = {
     retry: 'Try again',
     loading: 'Loading',
     previewFailed: 'This preview link has expired. Open a new preview in the dashboard.',
-    preview: 'Template preview. Visitors do not see it.',
+    preview: 'Preview. Visitors do not see it.',
     follow: 'Follow us',
+    privacy: 'Privacy policy',
     whatsapp: 'WhatsApp',
   },
 };

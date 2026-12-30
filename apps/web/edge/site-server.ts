@@ -10,6 +10,14 @@ const SAFETY = {
 
 type Read = (key: string) => Promise<string | null>;
 const LANGUAGES = ['ar', 'en'];
+/** Pages by the address behind the language. The others are 404. */
+const PAGES: Record<string, string> = { '': 'index', privacy: 'privacy' };
+const SEARCH_FILES: Record<string, string> = {
+  '/robots.txt': 'text/plain; charset=utf-8',
+  '/sitemap.xml': 'application/xml; charset=utf-8',
+};
+/** Other files belong to the build. */
+export const isSearchFile = (pathname: string) => Object.hasOwn(SEARCH_FILES, pathname);
 
 /**
  * Answers visitors with the finished pages of the current version. Null means: this address is not
@@ -67,30 +75,38 @@ export function createSiteServer({
 
     const [, first = '', ...rest] = pathname.split('/');
     const isLanguage = LANGUAGES.includes(first);
-    if (isLanguage && rest.length === 1 && rest[0] === '') {
-      return Response.redirect(new URL(`/${first}`, request.url).href, 308);
+    if (isLanguage && rest.length > 0 && rest.at(-1) === '') {
+      const target = pathname.replace(/\/+$/, '');
+      return Response.redirect(new URL(target, request.url).href, 308);
     }
-    const isHome = isLanguage && rest.length === 0;
-    const html = await readPage(
-      version,
-      `${isLanguage ? first : 'ar'}/${isHome ? 'index' : '404'}.html`,
-    );
-    if (!html) return null;
+    const language = isLanguage ? first : 'ar';
+    const path = rest.join('/');
+    const name = isLanguage && Object.hasOwn(PAGES, path) ? PAGES[path] : undefined;
+    const found = isSearchFile(pathname)
+      ? await readPage(version, pathname.slice(1))
+      : name
+        ? await readPage(version, `${language}/${name}.html`)
+        : null;
+    // The homepage always exists. If it cannot be read, the application takes over
+    if (!found && name === 'index') return null;
+    const body = found ?? (await readPage(version, `${language}/404.html`));
+    if (!body) return null;
 
     const etag = `"${version}"`;
     const headers = {
       ...SAFETY,
-      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Type': (found && SEARCH_FILES[pathname]) || 'text/html; charset=utf-8',
       // Browsers ask every time and get a short "nothing new"
       'Cache-Control': 'public, max-age=0, must-revalidate',
-      ETag: etag,
+      // A missing page can appear within the same version, so it is never "nothing new"
+      ...(found ? { ETag: etag } : {}),
     };
     // Cloudflare marks the tag as weak when it compresses the page
-    if (isHome && request.ifNoneMatch?.replace(/^W\//, '') === etag) {
+    if (found && request.ifNoneMatch?.replace(/^W\//, '') === etag) {
       return new Response(null, { status: 304, headers });
     }
-    return new Response(request.method === 'HEAD' ? null : html, {
-      status: isHome ? 200 : 404,
+    return new Response(request.method === 'HEAD' ? null : body, {
+      status: found ? 200 : 404,
       headers,
     });
   };

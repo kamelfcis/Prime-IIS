@@ -16,6 +16,7 @@ import { useState, type ReactNode } from 'react';
 import { useText } from '../../lib/i18n';
 import { ERROR_TEXT } from '../errors';
 import { useFormatTime } from '../format';
+import { PublishBar } from '../content/PublishBar';
 import { PageHeader } from '../PageHeader';
 import { useSession } from '../session';
 import { PreviewDialog } from './PreviewDialog';
@@ -26,13 +27,7 @@ import bAr from './thumbnails/b-ar.webp';
 import bEn from './thumbnails/b-en.webp';
 import cAr from './thumbnails/c-ar.webp';
 import cEn from './thumbnails/c-en.webp';
-import {
-  usePublish,
-  useSwitchTemplate,
-  useTemplateName,
-  useWebsite,
-  type Template,
-} from './use-website';
+import { useSwitchTemplate, useTemplateName, useWebsite, type Template } from './use-website';
 
 const THUMBNAILS: Record<TemplateId, Record<Language, string>> = {
   a: { ar: aAr, en: aEn },
@@ -62,26 +57,6 @@ function ConfirmSwitch({
       destructive={false}
       onConfirm={onConfirm}
     />
-  );
-}
-
-function Changes({ status }: { status: WebsiteStatus }) {
-  const text = useText(TEXT);
-  const canPublish = useSession().permissions.includes('content.publish');
-  const publish = usePublish();
-  if (!status.hasChanges) return null;
-  return (
-    <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
-      <div>
-        <h2 className="font-semibold">{text.changes}</h2>
-        <p className="text-small text-muted-foreground">{text.changesBody}</p>
-      </div>
-      {canPublish && (
-        <Button variant="primary" loading={publish.isPending} onClick={() => publish.mutate()}>
-          {text.publish}
-        </Button>
-      )}
-    </Card>
   );
 }
 
@@ -119,7 +94,7 @@ function TemplateCard({
               {language === 'ar' ? template.descriptionAr : template.descriptionEn}
             </p>
           </div>
-          {actions && <div className="flex flex-wrap gap-3 *:flex-1">{actions}</div>}
+          <div className="flex flex-wrap gap-3 *:flex-1">{actions}</div>
         </div>
       </Card>
     </li>
@@ -209,7 +184,7 @@ function Templates({ status }: { status: WebsiteStatus }) {
           {text.updating}
         </p>
       )}
-      <Changes status={status} />
+      <PublishBar />
       <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {status.templates.map((template) => (
           <TemplateCard
@@ -217,18 +192,16 @@ function Templates({ status }: { status: WebsiteStatus }) {
             template={template}
             isActive={template.id === status.active}
             actions={
-              maySwitch && (
-                <>
-                  <Button
-                    aria-label={text.previewOf(nameOf(template))}
-                    onClick={() => setShownId(template.id)}
-                  >
-                    <Eye aria-hidden />
-                    {text.preview}
-                  </Button>
-                  {template.id !== status.active && activate(template)}
-                </>
-              )
+              <>
+                <Button
+                  aria-label={text.previewOf(nameOf(template))}
+                  onClick={() => setShownId(template.id)}
+                >
+                  <Eye aria-hidden />
+                  {text.preview}
+                </Button>
+                {maySwitch && template.id !== status.active && activate(template)}
+              </>
             }
           />
         ))}
@@ -242,7 +215,7 @@ function Templates({ status }: { status: WebsiteStatus }) {
       <PreviewDialog
         template={shown}
         onClose={() => setShownId(null)}
-        footer={shown && shown.id !== status.active && activate(shown)}
+        footer={maySwitch && shown && shown.id !== status.active && activate(shown)}
       />
     </>
   );

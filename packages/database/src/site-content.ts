@@ -229,6 +229,22 @@ export const SHARED_TEXTS: Record<string, Pair> = {
   },
 };
 
+/** From the approved company profile, pages 3 and 4. */
+export const ABOUT_TEXTS: Record<'overview' | 'mission' | 'vision', Pair> = {
+  overview: {
+    en: 'PRIME IIS supplies industrial electrical equipment and spare parts, and maintains and repairs motors and drives. We work directly with factories, from the first technical question to a quotation written for the job.',
+    ar: 'تورّد PRIME IIS المعدات الكهربائية الصناعية وقطع الغيار، وتقدم صيانة وإصلاح المحركات ومغيرات السرعة. نتعامل مع المصانع مباشرة، من أول سؤال فني حتى عرض سعر معدّ خصيصًا للطلب.',
+  },
+  mission: {
+    en: 'Give factories the right electrical part, and a repair they can rely on, with clear technical advice.',
+    ar: 'أن نوفر للمصانع القطعة الكهربائية المناسبة وإصلاحًا يُعتمد عليه، مع مشورة فنية واضحة.',
+  },
+  vision: {
+    en: 'To be the electrical partner that factory maintenance teams call first.',
+    ar: 'أن نكون الشريك الكهربائي الذي تتصل به فرق الصيانة أولًا.',
+  },
+};
+
 /** For search engines. Built from the approved texts. */
 export const HOME_SEO: Record<Language, { title: string; description: string }> = {
   en: {

@@ -1,6 +1,6 @@
-import { HOME_SECTION_KEYS, LANGUAGES } from '@prime/shared';
+import { CONTENT_SECTIONS, LANGUAGES, SECTION_IDS, type Language } from '@prime/shared';
 import type * as s from './schema/index';
-import { HOME_SEO, PRESENTATIONS, SHARED_TEXTS } from './site-content';
+import { ABOUT_TEXTS, HOME_SEO, PRESENTATIONS, SHARED_TEXTS } from './site-content';
 
 // Texts come from the approved website designs. The client still has to confirm them (M3).
 // Unknown contact details stay empty: no placeholders in the database.
@@ -63,21 +63,24 @@ export const TEMPLATES = TEMPLATE_ROWS.map((row) => ({
   ...SEEDED,
 }));
 
-export const SECTIONS: (typeof s.contentSections.$inferInsert)[] = HOME_SECTION_KEYS.map(
-  (key, position) => ({ id: `home-${key}`, page: 'home', key, position, ...SEEDED }),
+export const SECTIONS: (typeof s.contentSections.$inferInsert)[] = SECTION_IDS.map(
+  (id, position) => {
+    const { page, key } = CONTENT_SECTIONS[id];
+    // The policy has no text yet (M6)
+    return { id, page, key, position, isVisible: page !== 'privacy', ...SEEDED };
+  },
 );
-export const TRANSLATIONS: (typeof s.contentTranslations.$inferInsert)[] = Object.entries(
-  SHARED_TEXTS,
-).flatMap(([name, value]) => {
-  const [section = '', field = ''] = name.split('.');
-  return LANGUAGES.map((language) => ({
-    sectionId: `home-${section}`,
-    field,
-    language,
-    value: value[language],
-    ...SEEDED,
-  }));
-});
+const translations = (sectionId: string, field: string, value: Record<Language, string>) =>
+  LANGUAGES.map((language) => ({ sectionId, field, language, value: value[language], ...SEEDED }));
+export const TRANSLATIONS: (typeof s.contentTranslations.$inferInsert)[] = [
+  ...Object.entries(SHARED_TEXTS).flatMap(([name, value]) => {
+    const [section = '', field = ''] = name.split('.');
+    return translations(`home-${section}`, field, value);
+  }),
+  ...Object.entries(ABOUT_TEXTS).flatMap(([field, value]) =>
+    translations('company-about', field, value),
+  ),
+];
 export const SEO: (typeof s.seoSettings.$inferInsert)[] = LANGUAGES.map((language) => ({
   id: `seo-home-${language}`,
   path: '/',

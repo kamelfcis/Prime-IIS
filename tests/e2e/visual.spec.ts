@@ -3,7 +3,9 @@ import {
   GALLERY,
   open,
   openAdmin,
+  openEditor,
   openLogin,
+  openOverview,
   openPictures,
   openTemplate,
   TEMPLATES,
@@ -78,6 +80,39 @@ for (const language of ['ar', 'en'] as const) {
       });
     }
   });
+
+  test(`overview, ${language}`, async ({ page }) => {
+    await openOverview(page, language);
+    for (const size of [DESKTOP, PHONE]) {
+      await page.setViewportSize(size);
+      await expect(page).toHaveScreenshot(`overview-${language}-${size.width}.png`, {
+        fullPage: true,
+      });
+    }
+  });
+
+  for (const [name, path] of Object.entries({
+    services: '/services?item=service-spare-parts',
+    products: '/products?item=category-electrical-motors',
+    content: '/content',
+    'template-texts': '/content?tab=template&template=b',
+    settings: '/settings',
+    seo: '/settings?tab=seo',
+  })) {
+    test(`${name}, ${language}`, async ({ page }) => {
+      await page.setViewportSize(DESKTOP);
+      await openEditor(page, path, language);
+      await page.waitForLoadState('networkidle');
+      for (const size of [DESKTOP, PHONE]) {
+        // On a phone, the form of an entry opens in a window
+        await page.setViewportSize(size);
+        await expect(page).toHaveScreenshot(`${name}-${language}-${size.width}.png`, {
+          // Pages full of small text differ a little more between two systems
+          maxDiffPixelRatio: size === PHONE ? 0.05 : 0.02,
+        });
+      }
+    });
+  }
 
   test(`users, ${language}`, async ({ page }) => {
     // The list changes while other tests run, so this one is invented

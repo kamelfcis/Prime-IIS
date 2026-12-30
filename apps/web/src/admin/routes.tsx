@@ -4,6 +4,10 @@ import { AccountScreen } from './AccountScreen';
 import { AdminLayout } from './AdminLayout';
 import { AdminNotFound } from './AdminNotFound';
 import { AuditScreen } from './AuditScreen';
+import { ContentScreen } from './content/ContentScreen';
+import { BrandsScreen, ProductsScreen, ServicesScreen } from './content/item-screens';
+import { SettingsScreen } from './content/SettingsScreen';
+import { UnsavedGuard } from './content/unsaved';
 import { LoginScreen } from './LoginScreen';
 import { MediaScreen } from './media/MediaScreen';
 import { ADMIN_SCREENS } from './navigation';
@@ -16,10 +20,15 @@ import { TemplatesScreen } from './website/TemplatesScreen';
 
 /** Finished screens by address. The others say which phase builds them. */
 const SCREENS: Record<string, ReactNode> = {
+  content: <ContentScreen />,
   templates: <TemplatesScreen />,
+  services: <ServicesScreen />,
+  products: <ProductsScreen />,
+  brands: <BrandsScreen />,
   media: <MediaScreen />,
   users: <UsersScreen />,
   audit: <AuditScreen />,
+  settings: <SettingsScreen />,
 };
 
 /** The whole dashboard. The website never downloads this file. */
@@ -29,7 +38,11 @@ export const adminRoutes: RouteObject[] = [
     element: <RequireSession />,
     children: [
       {
-        element: <AdminLayout />,
+        element: (
+          <UnsavedGuard>
+            <AdminLayout />
+          </UnsavedGuard>
+        ),
         children: [
           { index: true, element: <OverviewScreen /> },
           { path: 'account', element: <AccountScreen /> },

@@ -7,6 +7,7 @@ import { QuoteSection } from '../../site/QuoteSection';
 import { isShown } from '../../site/sections';
 import { SITE_TEXT } from '../../site/texts';
 import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
+import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
 import { MotorStage } from './MotorStage';
 
@@ -71,6 +72,62 @@ export default function HomeB({ site }: TemplateProps<'b'>) {
   const core = services.filter(({ availability }) => availability === 'core');
   const onRequest = services.filter(({ availability }) => availability === 'on_request');
 
+  const shown = site.sectionOrder.filter((section) => isShown(site, section));
+  const followsServices = shown[shown.indexOf('products') - 1] === 'services';
+  const sections: Sections = {
+    services: (
+      <Section id="services" space="xl">
+        <div className="grid grid-cols-1 gap-x-20 gap-y-7 lg:grid-cols-2">
+          <Heading size="statement">{text.statementTitle}</Heading>
+          <div className="flex flex-col justify-end gap-4.5">
+            <Text className="text-[20px] text-navy-100">{text.statementBody}</Text>
+            <Text className="text-navy-300">{text.statementNote}</Text>
+          </div>
+        </div>
+        <ServiceList services={core} className="lg:grid-cols-4" />
+      </Section>
+    ),
+    products: (
+      <Section
+        id="products"
+        space="xl"
+        // Both are on the same background, so one distance between them is enough
+        className={cn(followsServices && 'pt-0')}
+      >
+        <Heading size="strong">{text.productsTitle}</Heading>
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {categories.map(({ id, name, description, picture }) => (
+            <Tile key={id} picture={pictures[id] ?? picture} name={name} body={description} />
+          ))}
+          <Tile
+            picture={pictures.repair}
+            name={text.repairTitle}
+            body={text.repairBody}
+            // An odd number of tiles ends with a wide one instead of a gap
+            className={cn(categories.length % 2 === 0 && 'lg:col-span-2')}
+          />
+        </ul>
+      </Section>
+    ),
+    brands: (
+      <Section id="brands" space="m" className="bg-navy-900">
+        <Heading>{text.brandsTitle}</Heading>
+        <BrandNames brands={brands} notice={texts['brands.notice']} />
+      </Section>
+    ),
+    support: (
+      <Section id="support">
+        <div className="flex max-w-180 flex-col gap-4">
+          <Heading size="strong">{text.supportTitle}</Heading>
+          <Text className="text-[19px] text-navy-200">{texts['support.body']}</Text>
+        </div>
+        <ServiceList services={onRequest} className="lg:grid-cols-3" />
+      </Section>
+    ),
+    quote: <QuoteSection />,
+    profile: <ProfileSection className="on-dark bg-background" />,
+  };
+
   return (
     <div className="on-dark bg-background text-foreground">
       <section className="overflow-hidden bg-(--stage-dark)">
@@ -96,53 +153,7 @@ export default function HomeB({ site }: TemplateProps<'b'>) {
         </div>
         <MotorStage site={site} />
       </section>
-
-      {isShown(site, 'services') && (
-        <Section id="services" space="xl">
-          <div className="grid grid-cols-1 gap-x-20 gap-y-7 lg:grid-cols-2">
-            <Heading size="statement">{text.statementTitle}</Heading>
-            <div className="flex flex-col justify-end gap-4.5">
-              <Text className="text-[20px] text-navy-100">{text.statementBody}</Text>
-              <Text className="text-navy-300">{text.statementNote}</Text>
-            </div>
-          </div>
-          <ServiceList services={core} className="lg:grid-cols-4" />
-        </Section>
-      )}
-      {isShown(site, 'products') && (
-        <Section id="products" space="xl" className="pt-0">
-          <Heading size="strong">{text.productsTitle}</Heading>
-          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {categories.map(({ id, name, description, picture }) => (
-              <Tile key={id} picture={pictures[id] ?? picture} name={name} body={description} />
-            ))}
-            <Tile
-              picture={pictures.repair}
-              name={text.repairTitle}
-              body={text.repairBody}
-              // An odd number of tiles ends with a wide one instead of a gap
-              className={cn(categories.length % 2 === 0 && 'lg:col-span-2')}
-            />
-          </ul>
-        </Section>
-      )}
-      {isShown(site, 'brands') && (
-        <Section id="brands" space="m" className="bg-navy-900">
-          <Heading>{text.brandsTitle}</Heading>
-          <BrandNames names={brands.map(({ name }) => name)} notice={texts['brands.notice']} />
-        </Section>
-      )}
-      {isShown(site, 'support') && (
-        <Section id="support">
-          <div className="flex max-w-180 flex-col gap-4">
-            <Heading size="strong">{text.supportTitle}</Heading>
-            <Text className="text-[19px] text-navy-200">{texts['support.body']}</Text>
-          </div>
-          <ServiceList services={onRequest} className="lg:grid-cols-3" />
-        </Section>
-      )}
-      {isShown(site, 'quote') && <QuoteSection />}
-      {isShown(site, 'profile') && <ProfileSection className="on-dark bg-background" />}
+      <SectionsInOrder site={site} sections={sections} />
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import tailwind from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
-import { createSiteServer } from './edge/site-server.ts';
+import { createSiteServer, isSearchFile } from './edge/site-server.ts';
 
 const REPOSITORY = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -21,7 +21,8 @@ function finishedPages(storage: string): Plugin {
       server.middlewares.use((req, res, next) => {
         const url = `http://${req.headers.host}${req.url}`;
         // Files of the build have an extension
-        if (path.extname(new URL(url).pathname)) return next();
+        const { pathname } = new URL(url);
+        if (path.extname(pathname) && !isSearchFile(pathname)) return next();
         serve({
           method: req.method ?? 'GET',
           url,

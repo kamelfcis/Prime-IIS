@@ -19,18 +19,18 @@ export const siteRoutes = ({ website, hash, originOf }: ModuleContext): Route[] 
     return content[language][active];
   }),
 
-  /** The published content in another template. It changes nothing. */
+  /** The content in another template, or with unpublished edits. It changes nothing. */
   route('public', 'get', '/site/preview', async ({ req }) => {
     const { language, token } = sitePreviewQuerySchema.parse(req.query);
-    const template = readPreviewLink(hash, token);
-    const { content } = await website.read();
+    const { template, draft } = readPreviewLink(hash, token);
+    const { content } = await (draft ? website.readDraft() : website.read());
     return content[language][template];
   }),
 
   route('content.publish', 'get', '/website', () => website.status()),
 
-  route('templates.activate', 'post', '/website/preview-links', ({ req }) =>
-    createPreviewLink(hash, createPreviewSchema.parse(req.body).template),
+  route('content.publish', 'post', '/website/preview-links', ({ req }) =>
+    createPreviewLink(hash, createPreviewSchema.parse(req.body)),
   ),
 
   route('templates.activate', 'post', '/website/activate', async ({ req, user }) => {

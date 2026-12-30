@@ -1,5 +1,5 @@
 import { cn } from '@prime/design-system';
-import type { SitePicture } from '@prime/shared';
+import type { SitePicture, SiteSnapshot } from '@prime/shared';
 import type { ComponentProps, ReactNode } from 'react';
 
 const SPACE = {
@@ -104,18 +104,34 @@ export function Picture({
   );
 }
 
-export function BrandNames({ names, notice }: { names: readonly string[]; notice: ReactNode }) {
+export function BrandNames({
+  brands,
+  notice,
+}: {
+  brands: SiteSnapshot['brands'];
+  notice: ReactNode;
+}) {
   return (
     <>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] border-y">
-        {names.map((name) => (
+        {brands.map(({ id, name, logo }) => (
           <li
-            key={name}
+            key={id}
             lang="en"
             dir="ltr"
-            className="py-10 text-center font-display text-[34px] leading-[1.1] font-semibold"
+            className="flex items-center justify-center px-4 py-10 text-center font-display text-[34px] leading-[1.1] font-semibold wrap-anywhere"
           >
-            {name}
+            {logo ? (
+              // Logos are made for white paper, so they also get it in the dark template
+              <Picture
+                picture={logo}
+                alt={name}
+                sizes="180px"
+                className="h-16 w-45 bg-white object-contain p-2"
+              />
+            ) : (
+              name
+            )}
           </li>
         ))}
       </ul>

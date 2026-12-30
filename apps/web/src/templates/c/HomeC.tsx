@@ -6,6 +6,7 @@ import { QuoteSection } from '../../site/QuoteSection';
 import { isShown } from '../../site/sections';
 import { SITE_TEXT } from '../../site/texts';
 import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
+import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
 import { MotorDrawing } from './MotorDrawing';
 
@@ -232,56 +233,60 @@ function ServiceTable({ services }: { services: TemplateProps<'c'>['site']['serv
 /** Template C, Engineering Technology: technical, with a drive frequency to change. */
 export default function HomeC({ site }: TemplateProps<'c'>) {
   const { presentation: text, texts, services, brands } = site;
+  const sections: Sections = {
+    products: (
+      <Section id="products" space="m" className="bg-secondary">
+        <div className="flex max-w-175 flex-col gap-3.5">
+          <Heading>{text.productsTitle}</Heading>
+          <Text className="text-[19px] text-steel-600">{text.productsBody}</Text>
+        </div>
+        <EquipmentFinder site={site} />
+      </Section>
+    ),
+    services: (
+      <Section id="services" space="m">
+        <Heading>{text.servicesTitle}</Heading>
+        <ServiceTable services={services} />
+        <Text className="text-[16px] text-steel-600">{text.servicesNote}</Text>
+      </Section>
+    ),
+    support: (
+      <Section id="support" space="m" className="bg-secondary">
+        <div className="grid grid-cols-1 items-start gap-x-16 gap-y-10 lg:grid-cols-2">
+          <div className="flex flex-col gap-4">
+            <Heading>{text.processTitle}</Heading>
+            <Text className="text-steel-600">{text.processBody}</Text>
+          </div>
+          <ol>
+            {text.steps.map((step, index) => (
+              <li key={step} className="flex gap-5 border-t py-4.5">
+                <span
+                  aria-hidden
+                  className="w-7 shrink-0 font-display text-[28px] leading-[1.1] font-bold text-primary-text"
+                >
+                  {index + 1}
+                </span>
+                <span className="text-[18px] leading-normal">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Section>
+    ),
+    brands: (
+      <Section id="brands" space="m">
+        <Heading>{text.brandsTitle}</Heading>
+        <BrandNames brands={brands} notice={texts['brands.notice']} />
+      </Section>
+    ),
+    quote: <QuoteSection />,
+    profile: <ProfileSection />,
+  };
+
   return (
     <>
       <Hero site={site} />
-      {isShown(site, 'products') && (
-        <Section id="products" space="m" className="bg-secondary">
-          <div className="flex max-w-175 flex-col gap-3.5">
-            <Heading>{text.productsTitle}</Heading>
-            <Text className="text-[19px] text-steel-600">{text.productsBody}</Text>
-          </div>
-          <EquipmentFinder site={site} />
-        </Section>
-      )}
-      {isShown(site, 'services') && (
-        <Section id="services" space="m">
-          <Heading>{text.servicesTitle}</Heading>
-          <ServiceTable services={services} />
-          <Text className="text-[16px] text-steel-600">{text.servicesNote}</Text>
-        </Section>
-      )}
-      {isShown(site, 'support') && (
-        <Section id="support" space="m" className="bg-secondary">
-          <div className="grid grid-cols-1 items-start gap-x-16 gap-y-10 lg:grid-cols-2">
-            <div className="flex flex-col gap-4">
-              <Heading>{text.processTitle}</Heading>
-              <Text className="text-steel-600">{text.processBody}</Text>
-            </div>
-            <ol>
-              {text.steps.map((step, index) => (
-                <li key={step} className="flex gap-5 border-t py-4.5">
-                  <span
-                    aria-hidden
-                    className="w-7 shrink-0 font-display text-[28px] leading-[1.1] font-bold text-primary-text"
-                  >
-                    {index + 1}
-                  </span>
-                  <span className="text-[18px] leading-normal">{step}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </Section>
-      )}
-      {isShown(site, 'brands') && (
-        <Section id="brands" space="m">
-          <Heading>{text.brandsTitle}</Heading>
-          <BrandNames names={brands.map(({ name }) => name)} notice={texts['brands.notice']} />
-        </Section>
-      )}
-      {isShown(site, 'quote') && <QuoteSection />}
-      {isShown(site, 'profile') && <ProfileSection />}
+      <SectionsInOrder site={site} sections={sections} />
     </>
   );
 }

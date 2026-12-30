@@ -14,6 +14,7 @@ import shell from '../../dist/index.html?raw';
 import { routes } from '../app/routes';
 import { forgetSite, rememberSite } from '../site/site-data';
 import { filesOf, toDocument } from './document';
+import { searchFiles } from './search-files';
 
 const manifest = JSON.parse(manifestText);
 
@@ -66,6 +67,7 @@ export async function renderSite(
       for (const [name, path] of [
         ['index', `/${language}`],
         ['404', `/${language}/404`],
+        ...(site.privacy ? ([['privacy', `/${language}/privacy`]] as const) : []),
       ] as const) {
         const html = toDocument(shell, {
           path,
@@ -79,5 +81,6 @@ export async function renderSite(
   } finally {
     forgetSite();
   }
-  return pages;
+  const { company, privacy } = content.ar[template];
+  return [...pages, ...searchFiles(company.website, privacy ? ['', '/privacy'] : [''])];
 }

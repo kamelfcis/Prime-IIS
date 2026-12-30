@@ -33,3 +33,10 @@ export function createQueryClient(): QueryClient {
   });
   return client;
 }
+
+/**
+ * After a change in the dashboard. One edit shows up in many places: lists, uses of a picture,
+ * numbers, and whether something can be published. Preview links stay, or open previews restart.
+ */
+export const refreshAll = (client: QueryClient) =>
+  client.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== 'preview-link' });

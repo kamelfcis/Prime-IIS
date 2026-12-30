@@ -87,6 +87,15 @@ export async function openAdmin(
   await open(page, `/admin${path}`);
 }
 
+/** A dashboard page with a form or a list, after its content has arrived. */
+export async function openEditor(page: Page, path: string, language: 'ar' | 'en'): Promise<void> {
+  await openAdmin(page, path, language);
+  const main = page.getByRole('main');
+  await expect(main.locator('input, textarea').first()).toBeVisible();
+  if (path.includes('item=')) await expect(main.locator('form input').first()).toBeVisible();
+  else await expect(main.getByRole('switch').or(main.locator('form')).first()).toBeVisible();
+}
+
 /** Lists what is wrong with the layout: sideways scrolling, cut text, overlaps, small targets. */
 export function layoutFaults(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -222,6 +231,38 @@ export async function openPictures(
   await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
 }
 
+/** The first screen with invented numbers, because the real ones change during the tests. */
+export async function openOverview(page: Page, language: 'ar' | 'en'): Promise<void> {
+  const entry = (id: string, action: string, actorName: string | null, summary: string) => ({
+    id,
+    action,
+    actorName,
+    summary,
+    createdAt: '2026-12-30T10:00:00.000Z',
+  });
+  await page.route('**/v1/overview', (route) =>
+    route.fulfill({
+      headers: CORS,
+      json: {
+        requests: { new: 3, total: 12 },
+        profileRequests: { pending: 1 },
+        quotations: { total: 9, open: 2, accepted: 5 },
+        services: { published: 9, total: 9 },
+        categories: { published: 4, total: 5 },
+        pictures: { total: 64, bytes: 1_900_000 },
+        website: { active: 'a', hasChanges: false },
+        activity: [
+          entry('1', 'content.updated', 'منى سمير', 'Motor maintenance'),
+          entry('2', 'content.updated', 'Test Owner', 'home-quote'),
+          entry('3', 'website.published', null, '#4'),
+        ],
+      },
+    }),
+  );
+  await openAdmin(page, '', language);
+  await expect(page.getByRole('link', { name: /64/ })).toBeVisible();
+}
+
 /** The preview window of template B in the dashboard. */
 export async function openPreview(page: Page, language: 'ar' | 'en'): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -232,3 +273,22 @@ export async function openPreview(page: Page, language: 'ar' | 'en'): Promise<vo
     .click();
   await expect(page.frameLocator('iframe').getByRole('heading', { level: 1 })).toBeVisible();
 }
+
+/** A real picture, drawn by the browser. The colour makes its content unique. */
+export async function makePicture(page: Page, name: string, color: string) {
+  const data = await page.evaluate((fill) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 800;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('No canvas');
+    context.fillStyle = fill;
+    context.fillRect(0, 0, 1200, 800);
+    return canvas.toDataURL('image/png').split(',')[1] ?? '';
+  }, color);
+  return { name, mimeType: 'image/png', buffer: Buffer.from(data, 'base64') };
+}
+export const randomColor = () =>
+  `#${Math.floor(Math.random() * 0xffffff)
+    .toString(16)
+    .padStart(6, '0')}`;

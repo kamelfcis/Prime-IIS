@@ -3,6 +3,7 @@ import { websiteStatusSchema, type TemplateId, type WebsiteStatus } from '@prime
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, noAnswer, send } from '../../lib/api';
 import { useText } from '../../lib/i18n';
+import { refreshAll } from '../../lib/query-client';
 import { ERROR_TEXT } from '../errors';
 import { useSession } from '../session';
 import { TEXT } from './texts';
@@ -56,7 +57,7 @@ export function usePublish() {
   return useMutation({
     mutationFn: () => send('POST', '/v1/website/publish', noAnswer),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: KEY });
+      await refreshAll(client);
       toast(text.published);
     },
     onError: () => void toast.error(errorText.failed),

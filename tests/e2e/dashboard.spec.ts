@@ -3,7 +3,8 @@ import { expectAtEdge, openAdmin } from './helpers';
 
 test('reaches the real API', async ({ page }) => {
   await openAdmin(page, '', 'ar');
-  await expect(page.getByRole('main').getByRole('status')).toContainText('الـ API يعمل');
+  const numbers = page.getByRole('list', { name: 'أرقام' });
+  await expect(numbers.getByRole('link', { name: /9\s*خدمات ظاهرة\s*من 9/ })).toBeVisible();
 });
 
 test('sidebar collapses, shows names on hover, and stays collapsed', async ({ page }) => {

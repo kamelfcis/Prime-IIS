@@ -3,9 +3,21 @@ import type { ReactNode } from 'react';
 
 export type Tab = { value: string; label: string; content: ReactNode };
 
-export function Tabs({ label, tabs }: { label: string; tabs: readonly [Tab, ...Tab[]] }) {
+export function Tabs({
+  label,
+  tabs,
+  value,
+  onValueChange,
+}: {
+  label: string;
+  tabs: readonly [Tab, ...Tab[]];
+  /** Only when the page decides, for example from its address. */
+  value?: string;
+  onValueChange?: (value: string) => void;
+}) {
+  const control = value !== undefined && onValueChange ? { value, onValueChange } : {};
   return (
-    <Radix.Root defaultValue={tabs[0].value}>
+    <Radix.Root defaultValue={tabs[0].value} {...control}>
       <Radix.List aria-label={label} className="flex overflow-x-auto border-b">
         {tabs.map((tab) => (
           <Radix.Trigger

@@ -42,10 +42,24 @@ The name of an uploaded file travels in the header `X-File-Name`, percent-encode
 | `GET /site?language=` | Public | Everything the website shows, in one language and in the active template. Published content only |
 | `GET /site/preview?language=&token=` | Preview link | The same in the template of the link. 403 when it has expired |
 | `GET /website` | `content.publish` | Active and previous template, history, unpublished changes, and whether visitors see the newest version |
-| `POST /website/preview-links` | `templates.activate` | `template`. A token for 30 minutes |
+| `POST /website/preview-links` | `content.publish` | `template`, and `draft: true` to include changes that are not published. A token for 30 minutes |
 | `POST /website/activate` | `templates.activate` | `template`, and `current` as shown to the person. 409 if it changed in the meantime |
 | `POST /website/restore` | `templates.activate` | `current`. Back to the template before |
 | `POST /website/publish` | `content.publish` | Shows the edited content to visitors |
+| `GET /overview` | Account | Numbers for the first screen. Parts that the role may not see are `null` |
+| `GET /content/:list` | See below | `q`, `status`, `page` (50 entries each) |
+| `GET /content/:list/:id` | See below | One entry |
+| `POST /content/:list` | See below | Adds a hidden entry at the end. 201 |
+| `PUT /content/:list/:id` | See below | All fields, and `seenAt` |
+| `PATCH /content/:list/:id/status` | See below | `status`: `published` or `draft` |
+| `POST /content/:list/:id/move` | See below | `direction`: `up` or `down` |
+| `DELETE /content/:list/:id` | See below | 409 with `fields.id: "in_use"` if products need it |
+| `GET /content/sections` | `content.edit` | Shared texts and visibility |
+| `PUT /content/sections/:id` | `content.edit` | `isVisible`, `texts` in both languages, `seenAt` |
+| `GET /content/templates/:id` | `content.edit` | Texts, pictures and section order of one template |
+| `PUT /content/templates/:id` | `content.edit` | The same, and `seenAt` |
+| `GET`, `PUT /settings/company` | `settings.manage` | Company, contact details, logos, quotation defaults |
+| `GET`, `PUT /settings/seo` | `settings.manage` | Title and description per language, and one picture |
 | `POST /auth/login` | Public | Email and password. Sets the cookie |
 | `POST /auth/logout` | Account | Ends the session |
 | `GET /auth/me` | Account | The user, role and permissions |
@@ -63,5 +77,11 @@ The name of an uploaded file travels in the header `X-File-Name`, percent-encode
 | `DELETE /media/:id` | `media.manage` | 409 with `uses` if it is in use |
 | `POST /documents/:id/link` | Depends on the document | A download link for a private file, valid for 5 minutes |
 | `GET /audit` | `audit.read` | Newest first. `limit` (100 at most), `action`, and `before` with the `next` value of the last answer |
+
+`:list` is `services`, `categories`, `brands` or `products` for `content.edit`, and `social` for `settings.manage`.
+
+`seenAt` is the `updatedAt` that the person opened. If the entry has changed since then, the answer is 409 `conflict` and nothing is saved.
+
+Reason codes of the content forms: `required`, `too_long`, `too_many`, `invalid_url`, `invalid_phone`, `invalid_number`, `permission_needed`, `name_taken`, `missing` (a picture, category or brand that no longer exists).
 
 Outside `/v1`: `GET /health` (the process runs) and `GET /ready` (the database and the storage answer).

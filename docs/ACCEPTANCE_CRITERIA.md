@@ -62,10 +62,10 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P05-01 | Real R2 upload works when credentials are available. | BLOCKED | Buckets exist. `r2.cloud.ts` and its workflow wait for the R2 key (K-19) |
+| P05-01 | Real R2 upload works when credentials are available. | PASSED | `r2.cloud.ts` against the real buckets, R2 workflow on pull request 8 |
 | P05-02 | Database media references are correct. | PASSED | `media.test.ts` |
-| P05-03 | Public images load correctly. | BLOCKED | PASSED with local storage: `media.test.ts`, `media.spec.ts`. The real address needs the R2 key and a public address (K-19) |
-| P05-04 | Private documents remain protected. | BLOCKED | PASSED with local storage: `media.test.ts`. The private bucket has no public address. The real check needs the R2 key (K-19) |
+| P05-03 | Public images load correctly. | PASSED | `r2.cloud.ts` opens a picture at its real public address; `media.test.ts`, `media.spec.ts` |
+| P05-04 | Private documents remain protected. | PASSED | `r2.cloud.ts`: the plain address and an expired link are refused; `media.test.ts` |
 | P05-05 | Media replacement works. | PASSED | `media.test.ts`, `media.spec.ts` |
 | P05-06 | Unsafe deletion is prevented. | PASSED | `media.test.ts`, `media.test.tsx` |
 | P05-07 | Original files remain unchanged. | PASSED | Checksums of all 66 originals before and after; `media.test.ts` |
@@ -94,11 +94,11 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P08-01 | All CRUD operations work. | NOT STARTED |  |
-| P08-02 | Published changes appear on all templates. | NOT STARTED |  |
-| P08-03 | Data persists. | NOT STARTED |  |
-| P08-04 | Media selection works. | NOT STARTED |  |
-| P08-05 | Responsive and localization tests pass. | NOT STARTED |  |
+| P08-01 | All CRUD operations work. | PASSED | `content.test.ts`: every list and every action; `content.test.tsx` |
+| P08-02 | Published changes appear on all templates. | PASSED | `content.spec.ts` publishes a service and finds it in A, B and C |
+| P08-03 | Data persists. | PASSED | `content.test.ts`; `content.spec.ts` reads the result without the dashboard |
+| P08-04 | Media selection works. | PASSED | `content.spec.ts` uploads a picture and chooses it; `content.test.ts` refuses missing and private files |
+| P08-05 | Responsive and localization tests pass. | PASSED | `responsive.spec.ts`, ten new views, 11 widths, both languages |
 
 ### Phase 09: Business Operations and Automation
 
@@ -159,13 +159,13 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | DB-03 | §5 | Turso in production through environment variables | 03 | `packages/database/client` | Same tests pass on a Turso test database | cloud.turso | PASSED |  | Turso test database |
 | DB-04 | §5 | Exact money storage | 03, 09 | `packages/shared/money` | No floating point in totals | money.unit | IN PROGRESS |  | D-13 |
 | DB-05 | §5 | Documented import of approved local data | 03 | `scripts/transfer` | Trial run and real run on a test database | transfer.int | PASSED |  |  |
-| R2-01 | §6 | Pictures in R2, never Base64 or application folder | 05 | `modules/media` | No binary data in the database | `media.test.ts`, `r2.test.ts`, `r2.cloud.ts` | BLOCKED |  | R2 key |
+| R2-01 | §6 | Pictures in R2, never Base64 or application folder | 05 | `modules/media` | No binary data in the database | `media.test.ts`, `r2.test.ts`, `r2.cloud.ts` | PASSED |  |  |
 | R2-02 | §6 | Upload one or many, drag and drop, progress, preview | 05 | `admin/media` | Works by mouse, keyboard and phone | `media.spec.ts`, `media.test.tsx` | PASSED |  |  |
 | R2-03 | §6 | Search, filter, picker, copy address, alt text | 05 | `admin/media` | Each works in both languages | `media.spec.ts`, `media.test.tsx` | PASSED |  |  |
 | R2-04 | §6 | Check type, content and size | 05 | `modules/media/pictures` | Renamed and damaged files are refused | `pictures.test.ts`, `media.test.ts` | PASSED |  |  |
 | R2-05 | §6 | Picture sizes and thumbnails | 05 | `modules/media/pictures` | Never enlarged; location data removed | `pictures.test.ts` | PASSED |  |  |
 | R2-06 | §6 | Used pictures cannot be deleted; replacement updates every use | 05 | `modules/media/uses` | 409 with a list of uses | `media.test.ts` | PASSED |  |  |
-| R2-07 | §6 | Private files need permission or an expiring link | 05 | `modules/media/routes` | Direct address refused; expired link refused | `media.test.ts`, `r2.cloud.ts` | BLOCKED |  | R2 key |
+| R2-07 | §6 | Private files need permission or an expiring link | 05 | `modules/media/routes` | Direct address refused; expired link refused | `media.test.ts`, `r2.cloud.ts` | PASSED |  |  |
 | R2-08 | §6 | Repeatable migration of approved files with a report | 05 | `src/import-assets` | Second run uploads nothing | `media.test.ts` | PASSED |  |  |
 | TPL-01 | §7 | All three templates in one application on the same content | 06 | `templates/a, b, c` | Same facts in all three | `site.test.ts`, `templates.spec.ts` | PASSED |  |  |
 | TPL-02 | §7 | Central registry with safe fallback | 06 | `templates/registry` | Unknown id shows A and logs an error | `routes.test.tsx`, `site.test.ts` | PASSED |  |  |
@@ -187,11 +187,11 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | SEC-03 | §10 | Secure cookies across website and API; CSRF protection | 04 | `modules/auth` | Foreign origin refused; nothing in localStorage | `accounts.test.ts`, `app.test.ts`, `accounts.spec.ts` | PASSED |  |  |
 | SEC-04 | §10 | First owner by command, no default password | 04 | `src/owner.ts` | Refuses weak passwords and a second first owner | `owner.test.ts` | PASSED |  |  |
 | SEC-05 | §11 | Audit of sign-in, content, media, templates, quotations, approvals, users | 04 to 09 | `modules/audit` | Each action writes one entry | audit.int | NOT STARTED |  |  |
-| CMS-01 | §11 | Overview from real queries | 08 | `modules/overview` | Numbers equal seeded data | overview.int | NOT STARTED |  |  |
-| CMS-02 | §11 | Company text, sections, order, visibility, header, footer, drafts | 08 | `modules/content` | Draft invisible until published | content.e2e | NOT STARTED |  | M3 |
-| CMS-03 | §11 | Services: full management, publish, order, search | 08 | `modules/services` | Appears on A, B and C | services.e2e | NOT STARTED |  |  |
-| CMS-04 | §11 | Categories, brands, products, specifications | 08 | `modules/catalog` | No partnership or stock claims | catalog.e2e | NOT STARTED |  | D-09 |
-| CMS-05 | §11 | Settings, social links, SEO defaults; no secrets shown | 08 | `modules/settings` | No key in any response | settings.int | NOT STARTED |  | M1 |
+| CMS-01 | §11 | Overview from real queries | 08 | `modules/content` | Numbers equal seeded data | `content.test.ts` | PASSED |  |  |
+| CMS-02 | §11 | Company text, sections, order, visibility, header, footer, drafts | 08 | `modules/content` | Draft invisible until published | `content.test.ts`, `content.spec.ts` | PASSED |  | M3 |
+| CMS-03 | §11 | Services: full management, publish, order, search | 08 | `modules/content` | Appears on A, B and C | `content.test.ts`, `content.spec.ts` | PASSED |  |  |
+| CMS-04 | §11 | Categories, brands, products, specifications | 08 | `modules/content` | No partnership or stock claims | `content.test.ts`. Products stay hidden on the website | PASSED |  | D-09 |
+| CMS-05 | §11 | Settings, social links, SEO defaults; no secrets shown | 08 | `modules/content` | No key in any response | `content.test.ts` | PASSED |  | M1 |
 | OPS-01 | §11 | Inquiries: list, status, notes, reply, history | 09 | `modules/inquiries` | Public form to closed request | inquiry.e2e | NOT STARTED |  |  |
 | OPS-02 | §11 | Profile requests: pending, approve, reject, deliver | 09 | `modules/profile-requests` | No access before approval | profile.e2e | NOT STARTED |  |  |
 | OPS-03 | §11 | Profile content, versions, preview, PDF, active version | 09 | `modules/profiles` | 16 pages in both languages match the approved PDF | profile-pdf.visual | NOT STARTED |  | M1 |
@@ -205,7 +205,7 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | EML-02 | §13 | Delivery log, safe retry, no duplicates | 09 | `modules/email` | Same key never sends twice | email.int | NOT STARTED |  |  |
 | EML-03 | §13 | No real customer emails in tests | 09 | `modules/email` | Test mode refuses unknown addresses | email.int | NOT STARTED |  |  |
 | EML-04 | §13 | MX, SPF, DKIM, DMARC documented and verified | 11 | `docs/DEPLOYMENT` | Domain verified in Resend | manual | NOT STARTED |  | M10, D-14 |
-| SEO-01 | §14 | Titles, descriptions, canonical, Open Graph, sitemap, robots, structured data | 06, 08 | `modules/publishing` | Present in HTML without JavaScript | seo.e2e | NOT STARTED |  |  |
+| SEO-01 | §14 | Titles, descriptions, canonical, Open Graph, sitemap, robots, structured data | 06, 08 | `modules/publishing` | Present in HTML without JavaScript | `render.test.tsx`, `content.spec.ts` | PASSED |  |  |
 | SEO-02 | §14 | Language addresses and hreflang | 06 | `modules/publishing` | Each page links to the other language | `routes.test.tsx` | PASSED |  | D-10 |
 | PRF-01 | §14 | Lighthouse mobile: speed 90, accessibility 95, practices 95, SEO 95 | 10 | `apps/web` | Median of five runs per template and language | lighthouse | NOT STARTED |  |  |
 | TST-01 | §15 | Unit, API, cloud, end-to-end and visual tests; stand-ins labelled | 01 to 10 | `tests` | 22 listed journeys automated | all | NOT STARTED |  | Test keys |
@@ -218,10 +218,10 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | ID | Journey | Phase | Status |
 |---|---|---|---|
 | E2E-01 | Admin login. | 04 | PASSED |
-| E2E-02 | Create a service. | 08 | NOT STARTED |
-| E2E-03 | Upload a service image. | 05 | NOT STARTED |
-| E2E-04 | Publish the service. | 08 | NOT STARTED |
-| E2E-05 | Verify it appears on the public website. | 08 | NOT STARTED |
+| E2E-02 | Create a service. | 08 | PASSED |
+| E2E-03 | Upload a service image. | 05 | PASSED |
+| E2E-04 | Publish the service. | 08 | PASSED |
+| E2E-05 | Verify it appears on the public website. | 08 | PASSED |
 | E2E-06 | Preview Template B. | 07 | PASSED |
 | E2E-07 | Verify public website remains on Template A. | 07 | PASSED |
 | E2E-08 | Activate Template B. | 07 | PASSED |

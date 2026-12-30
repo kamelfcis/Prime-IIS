@@ -1,24 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openAdmin } from './helpers';
+import { makePicture, openAdmin, randomColor } from './helpers';
 
-/** A real picture, drawn by the browser. The colour makes its content unique. */
-async function makePicture(page: Page, name: string, color: string) {
-  const data = await page.evaluate((fill) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1200;
-    canvas.height = 800;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('No canvas');
-    context.fillStyle = fill;
-    context.fillRect(0, 0, 1200, 800);
-    return canvas.toDataURL('image/png').split(',')[1] ?? '';
-  }, color);
-  return { name, mimeType: 'image/png', buffer: Buffer.from(data, 'base64') };
-}
-const randomColor = () =>
-  `#${Math.floor(Math.random() * 0xffffff)
-    .toString(16)
-    .padStart(6, '0')}`;
 const input = (page: Page) => page.locator('input[type=file][multiple]');
 
 test('upload, describe, replace and delete a picture', async ({ page, request }) => {

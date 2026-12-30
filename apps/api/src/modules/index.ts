@@ -10,6 +10,10 @@ import { authRoutes } from './auth/routes';
 import { createSessions, type Sessions } from './auth/sessions';
 import type { ObjectStore } from '../storage';
 import { createLibrary, type Library } from './media/library';
+import { itemRoutes } from './content/items';
+import { overviewRoutes } from './content/overview';
+import { settingsRoutes } from './content/settings';
+import { textRoutes } from './content/texts';
 import { mediaRoutes } from './media/routes';
 import type { SiteRenderer } from './site/renderer';
 import { siteRoutes } from './site/routes';
@@ -76,6 +80,10 @@ export function createModules({
       ...userRoutes(context),
       ...mediaRoutes(context),
       ...auditRoutes(context),
+      ...overviewRoutes(context),
+      ...itemRoutes(context),
+      ...textRoutes(context),
+      ...settingsRoutes(context),
       ...siteRoutes(context),
     ],
     findUser: sessions.findUser,

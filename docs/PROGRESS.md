@@ -7,10 +7,49 @@
 | 02 Design system and responsive shell | PASSED, approved 2026-12-29, with its three new designs |
 | 03 Database | PASSED, approved 2026-12-29 |
 | 04 Sign-in and security | PASSED, approved 2026-12-30, with its new screens |
-| 05 Picture storage and library | Approved 2026-12-30. Three criteria BLOCKED until the R2 key exists |
+| 05 Picture storage and library | PASSED, approved 2026-12-30. The real R2 test passed with Phase 08 |
 | 06 Website templates A, B and C | PASSED, approved 2026-12-30, with its differences from the designs |
-| 07 Switching templates | **AWAITING APPROVAL.** Tested with local storage, real R2 waits for the key |
-| 08 to 12 | NOT STARTED |
+| 07 Switching templates | PASSED, approved 2026-12-30, with its new screen. The storage is tested on real R2, the Pages function follows in Phase 11 |
+| 08 Content management | **AWAITING APPROVAL** |
+| 09 to 12 | NOT STARTED |
+
+## Phase 08 report
+
+**Summary.** Everything the website shows can be edited in the dashboard, in both languages. An edit is saved first, can be looked at in a preview, and reaches visitors with "Publish changes".
+
+**Built**
+
+| Part | What works |
+|---|---|
+| Overview | Numbers from the database, recent activity and shortcuts. Each role sees only its own part |
+| Services, categories, products, brands, social links | Add, edit, show or hide, order, search, delete. Pictures come from the library |
+| Pages and text | Shared texts, visibility of sections, texts, pictures and section order of each template, with a live preview beside the form on wide screens |
+| About the company | Overview, mission and vision for the company profile of Phase 09 |
+| Privacy | A page of its own with a link in the footer. It appears when the client's text exists in both languages |
+| Settings | Company and contact details, logos, defaults for quotations, search engines |
+| Search engines | `sitemap.xml`, `robots.txt`, Open Graph with a picture, and structured data about the company |
+| Safety | Nobody overwrites a newer version unseen, unsaved text is not lost without a question, every change is in the audit log |
+
+**Files changed in the original design folder:** none.
+
+**New or different from the approved designs, waiting for approval**
+
+- The overview shows recent activity where the prototype shows requests. Requests follow in Phase 09.
+- "Products" has a second tab for single products, and "Pages and text" has tabs instead of one long form.
+- On phones, the form of an entry opens in a window.
+- The privacy page and its link in the footer.
+
+**Decisions:** D-97 to D-107 in [DECISIONS](DECISIONS.md).
+
+**Tests:** see [TEST_REPORT](TEST_REPORT.md).
+
+**Responsive check:** ten new views fit all 11 widths in both languages. axe has no findings at 390 and 1440 px.
+
+**Acceptance criteria:** all 5 passed, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md).
+
+**Blockers for Phase 09:** none for building it. Real emails need the Resend key and the domain, and the quotation needs the accountant's answers (D-13).
+
+**Next:** Phase 09, requests, quotations, business cards, company profile and emails.
 
 ## Phase 07 report
 
@@ -99,7 +138,7 @@
 
 **Responsive check:** both new screens pass at all 11 widths in both languages, without axe findings.
 
-**Acceptance criteria:** 4 passed, 3 BLOCKED (real R2 upload, public address, private bucket), see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md). The approved files are not in R2 yet for the same reason.
+**Acceptance criteria:** all 7 passed. The three that needed real R2 passed on pull request 8, see [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md). The approved files go to R2 with the production database in Phase 11.
 
 **Blockers for Phase 06:** none. The templates can be built with local files.
 

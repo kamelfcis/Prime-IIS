@@ -1,9 +1,13 @@
 import { PERMISSION_KEYS, ROLES, type Me, type WebsiteStatus } from '@prime/shared';
-import { render, screen, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { routes } from '../../app/routes';
+import { createQueryClient } from '../../lib/query-client';
+import { SessionContext } from '../session';
+import { Preview } from './PreviewDialog';
 
 const OWNER: Me = {
   id: 'u1',
@@ -26,11 +30,13 @@ let status: WebsiteStatus;
 let me: Me;
 let calls: { name: string; body: unknown }[];
 let isRefused: boolean;
+let expiresAt: string;
 
 beforeEach(() => {
   me = OWNER;
   calls = [];
   isRefused = false;
+  expiresAt = '2026-12-30T01:00:00.000Z';
   status = {
     active: 'a',
     previous: null,
@@ -53,7 +59,7 @@ beforeEach(() => {
     if (name === 'POST /v1/website/preview-links') {
       return Response.json({
         token: `${body.template}.1.x`,
-        expiresAt: '2026-12-30T01:00:00.000Z',
+        expiresAt,
       });
     }
     if (isRefused) {
@@ -152,13 +158,35 @@ it('lets an editor publish, but not switch', async () => {
   status = { ...status, active: 'b', previous: 'a', hasChanges: true };
   await open();
   expect(screen.getByRole('button', { name: 'Publish changes' })).toBeVisible();
-  expect(
-    screen.queryByRole('button', { name: /Activate|Preview|Go back/ }),
-  ).not.toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: /^Preview of/ })).toHaveLength(3);
+  expect(screen.queryByRole('button', { name: /Activate|Go back/ })).not.toBeInTheDocument();
 });
 
 it('tells when the website still updates', async () => {
   status = { ...status, isLive: false };
   await open();
   expect(screen.getByText(/still updating/)).toBeVisible();
+});
+
+it('renews an expired link when an open preview loads again', async () => {
+  const client = createQueryClient();
+  const show = (version: string) => (
+    <QueryClientProvider client={client}>
+      <SessionContext value={me}>
+        <Preview draft template={template('a', 'Corporate')} version={version} />
+      </SessionContext>
+    </QueryClientProvider>
+  );
+  const links = () => calls.filter(({ name }) => name.endsWith('/preview-links')).length;
+  const { rerender } = render(show('1'));
+  const pause = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+  await screen.findByRole('link');
+  expect(links()).toBe(1);
+  expiresAt = new Date(Date.now() + 20 * 60_000).toISOString();
+  rerender(show('2'));
+  await vi.waitFor(() => expect(links()).toBe(2));
+  await pause();
+  rerender(show('3'));
+  await pause();
+  expect(links()).toBe(2);
 });

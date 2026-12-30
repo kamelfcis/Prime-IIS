@@ -1,5 +1,6 @@
 export * from './accounts';
 export * from './api';
+export * from './content';
 export * from './domain';
 export * from './language';
 export * from './media';
