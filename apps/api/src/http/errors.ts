@@ -14,6 +14,7 @@ const STATUS: Record<ErrorCode, number> = {
   conflict: 409,
   not_found: 404,
   payload_too_large: 413,
+  unavailable: 503,
   internal_error: 500,
 };
 

@@ -8,11 +8,12 @@ import { ORDERED_SECTIONS, presentationTextSchemas } from './site';
 
 // The forms of the dashboard and the API use the same rules. Messages are codes for the texts.
 
-const optional = (max: number) => z.string().trim().max(max, { error: 'too_long' }).default('');
-const required = (max: number) =>
+export const optional = (max: number) =>
+  z.string().trim().max(max, { error: 'too_long' }).default('');
+export const required = (max: number) =>
   z.string().trim().min(1, { error: 'required' }).max(max, { error: 'too_long' });
 /** An empty field is stored as "unknown", so the website can leave it out. */
-const orNull = <T extends z.ZodType<string>>(schema: T) =>
+export const orNull = <T extends z.ZodType<string>>(schema: T) =>
   z.preprocess(
     (value) => (typeof value === 'string' && !value.trim() ? null : value),
     schema.nullable(),
@@ -25,7 +26,7 @@ export const webAddressSchema = z
   .regex(/^https?:\/\/[^\s/]+\.[^\s]+$/i, { error: 'invalid_url' })
   .pipe(z.url({ error: 'invalid_url' }));
 /** International, because links to call or to WhatsApp need the country code. */
-const phone = z
+export const phone = z
   .string()
   .transform((value) => value.replace(/[\s()-]/g, ''))
   .pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, { error: 'invalid_phone' }));

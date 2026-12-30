@@ -90,6 +90,12 @@ export const AUDIT_ACTIONS = [
   'content.updated',
   'content.deleted',
   'settings.updated',
+  'inquiry.status',
+  'quotation.created',
+  'quotation.updated',
+  'quotation.deleted',
+  'quotation.issued',
+  'quotation.status',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

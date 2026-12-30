@@ -13,6 +13,7 @@ export const ERROR_CODES = [
   'conflict',
   'not_found',
   'payload_too_large',
+  'unavailable',
   'internal_error',
 ] as const;
 

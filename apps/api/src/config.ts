@@ -47,6 +47,8 @@ const schema = z
     WEBSITE_DIR: z.string().min(1).default('./apps/web/dist-render'),
     STORAGE_DIR: z.string().min(1).default('./apps/api/data/storage'),
     ...R2_SETTINGS,
+    // Chrome or Chromium, for PDF files
+    CHROMIUM_PATH: optional(z.string()),
     // An empty line in .env counts as "not set"
     HASH_SECRET: z.preprocess(
       (value) => value || undefined,
@@ -132,6 +134,8 @@ export type Config = {
   storage: StorageSettings;
   /** Holds render.js, which draws the finished pages. */
   websiteDir: string;
+  /** The browser that makes PDF files, if there is one. */
+  chromiumPath: string | null;
   database: { url: string; authToken?: string | undefined };
 };
 
@@ -166,6 +170,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
         }
       : { kind: 'local', folder: data.STORAGE_DIR, baseUrl: `http://localhost:${data.PORT}` },
     websiteDir: data.WEBSITE_DIR,
+    chromiumPath: data.CHROMIUM_PATH ?? null,
     database: { url: data.DATABASE_URL, authToken: data.DATABASE_AUTH_TOKEN },
   };
 }
