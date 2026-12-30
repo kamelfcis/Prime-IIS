@@ -12,6 +12,8 @@ import { LoginScreen } from './LoginScreen';
 import { MediaScreen } from './media/MediaScreen';
 import { ADMIN_SCREENS } from './navigation';
 import { RequireSession } from './RequireSession';
+import { QuotationsScreen } from './sales/QuotationsScreen';
+import { RequestsScreen } from './sales/RequestsScreen';
 import { ScreenGuard } from './ScreenGuard';
 import { OverviewScreen } from './OverviewScreen';
 import { PlannedScreen } from './PlannedScreen';
@@ -20,6 +22,8 @@ import { TemplatesScreen } from './website/TemplatesScreen';
 
 /** Finished screens by address. The others say which phase builds them. */
 const SCREENS: Record<string, ReactNode> = {
+  requests: <RequestsScreen />,
+  quotations: <QuotationsScreen />,
   content: <ContentScreen />,
   templates: <TemplatesScreen />,
   services: <ServicesScreen />,

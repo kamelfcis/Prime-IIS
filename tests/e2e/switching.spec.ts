@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { CLIENT_HEADER } from '../../packages/shared/src/api';
+import { CLIENT_HEADER } from '../../packages/shared/src/client-header';
 import { API, openAdmin } from './helpers';
 
 const HEADLINES = {

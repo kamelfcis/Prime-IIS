@@ -10,8 +10,26 @@
 | 05 Picture storage and library | PASSED, approved 2026-12-30. The real R2 test passed with Phase 08 |
 | 06 Website templates A, B and C | PASSED, approved 2026-12-30, with its differences from the designs |
 | 07 Switching templates | PASSED, approved 2026-12-30, with its new screen. The storage is tested on real R2, the Pages function follows in Phase 11 |
-| 08 Content management | **AWAITING APPROVAL** |
-| 09 to 12 | NOT STARTED |
+| 08 Content management | PASSED, approved 2026-12-30, with its new screens |
+| 09 Business operations | **IN PROGRESS.** Part 1 is built: requests, quotations and their PDF. Company profile, business cards and emails follow |
+| 10 to 12 | NOT STARTED |
+
+## Phase 09, part 1
+
+**Built**
+
+| Part | What works |
+|---|---|
+| Form on the website | Requests go to the dashboard and get a number. If the server is down, the visitor gets a ready WhatsApp message, so no request is lost |
+| Requests | List, search, status, internal notes, history, and a quotation with one click |
+| Quotations | Draft with items, discount, tax and terms, with the paper beside the form. Issuing freezes it. Copies, status with history |
+| PDF | Real Arabic text in the approved design, several pages if needed, stored in the private storage |
+
+**Still to do in this phase:** company profile with approval, employees and business cards with QR, emails.
+
+**Rules used until the accountant answers (D-13):** each line is rounded to two decimals, half up. The discount applies to the sum, and the tax to what is left. One tax rate per quotation. Numbers look like PIIS-2026-001, start again each year, and a deleted draft leaves a gap.
+
+**Decisions:** D-108 to D-114 in [DECISIONS](DECISIONS.md).
 
 ## Phase 08 report
 

@@ -13,11 +13,9 @@ export const ERROR_CODES = [
   'conflict',
   'not_found',
   'payload_too_large',
+  'unavailable',
   'internal_error',
 ] as const;
-
-/** Sent with every change. A plain form on another site cannot add it. */
-export const CLIENT_HEADER = 'X-Prime-Client';
 
 export const apiErrorSchema = z.object({
   error: z.object({

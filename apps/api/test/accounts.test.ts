@@ -347,6 +347,8 @@ describe('permissions', () => {
       'get /site',
       // Needs a signed link
       'get /site/preview',
+      // The form on the website, with a limit per address
+      'post /inquiries',
     ]);
   });
 

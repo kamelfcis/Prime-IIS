@@ -1,4 +1,4 @@
-import { cpSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
@@ -20,6 +20,17 @@ await build({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   logLevel: 'info',
 });
+
+// Fonts and logo of the printed documents
+for (const [folder, pattern] of [
+  ['../../../packages/design-system/src/styles/fonts/', /^(barlow|ibm).*-normal\.woff2$/],
+  ['../../web/src/assets/', /horizontal_color\.svg$/],
+]) {
+  const from = new URL(folder, import.meta.url);
+  for (const name of readdirSync(from).filter((file) => pattern.test(file))) {
+    cpSync(new URL(name, from), new URL(`../dist/print/${name}`, import.meta.url));
+  }
+}
 
 // The API compares the database with these when it starts
 cpSync(

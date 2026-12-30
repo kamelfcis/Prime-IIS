@@ -73,6 +73,12 @@ const ar = {
     'content.updated': 'تعديل محتوى',
     'content.deleted': 'مسح محتوى',
     'settings.updated': 'تعديل الإعدادات',
+    'inquiry.status': 'حالة طلب',
+    'quotation.created': 'عرض سعر جديد',
+    'quotation.updated': 'تعديل عرض سعر',
+    'quotation.deleted': 'مسح مسودة عرض',
+    'quotation.issued': 'إصدار عرض سعر',
+    'quotation.status': 'حالة عرض سعر',
   } as Record<AuditAction, string>,
 };
 export const AUDIT_TEXT: Texts<typeof ar> = {
@@ -121,6 +127,12 @@ export const AUDIT_TEXT: Texts<typeof ar> = {
       'content.updated': 'Content changed',
       'content.deleted': 'Content deleted',
       'settings.updated': 'Settings changed',
+      'inquiry.status': 'Request status',
+      'quotation.created': 'Quotation created',
+      'quotation.updated': 'Quotation changed',
+      'quotation.deleted': 'Quotation draft deleted',
+      'quotation.issued': 'Quotation issued',
+      'quotation.status': 'Quotation status',
     },
   },
 };

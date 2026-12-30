@@ -8,7 +8,10 @@ import { auditRoutes } from './audit/routes';
 import type { AuditOrigin } from './audit/write';
 import { authRoutes } from './auth/routes';
 import { createSessions, type Sessions } from './auth/sessions';
+import type { Printer } from '../print/printer';
 import type { ObjectStore } from '../storage';
+import { inquiryRoutes } from './inquiries/routes';
+import { quotationRoutes } from './quotations/routes';
 import { createLibrary, type Library } from './media/library';
 import { itemRoutes } from './content/items';
 import { overviewRoutes } from './content/overview';
@@ -26,6 +29,8 @@ export type ModuleSettings = {
   /** Draws the finished pages. Without it, the website reads its content from the API. */
   renderer?: SiteRenderer | null;
   logger: Pick<Logger, 'error' | 'info'>;
+  /** Makes PDF files. Without it, everything else still works. */
+  printer?: Printer | null;
   hashSecret: string;
   secureCookie: boolean;
 };
@@ -35,6 +40,7 @@ export type ModuleContext = {
   store: ObjectStore;
   library: Library;
   website: Website;
+  printer: Printer | null;
   /** For values we must recognise again but do not want to read, such as addresses. */
   hash: (value: string) => string;
   ipHashOf: (req: Request) => string;
@@ -46,6 +52,7 @@ export function createModules({
   db,
   store,
   renderer = null,
+  printer = null,
   logger,
   hashSecret,
   secureCookie,
@@ -65,6 +72,7 @@ export function createModules({
     store,
     library,
     website,
+    printer,
     hash,
     ipHashOf,
     originOf: (req, actorId) => ({
@@ -85,6 +93,8 @@ export function createModules({
       ...textRoutes(context),
       ...settingsRoutes(context),
       ...siteRoutes(context),
+      ...inquiryRoutes(context),
+      ...quotationRoutes(context),
     ],
     findUser: sessions.findUser,
   };

@@ -20,7 +20,6 @@
 | K-18 | Medium | No second factor at sign-in | Not in the specification. Recommended for owners before launch, as a separate decision |
 | K-20 | Low | Cloudflare placed both buckets in Eastern North America | Pictures come from Cloudflare's cache near the visitor, so only the first request is slower. While the buckets are empty they can be created again in Europe |
 | K-21 | Low | The original of an uploaded picture is not kept, only WebP up to 2400 px | Enough for the website. Keep originals for print elsewhere |
-| K-22 | Medium | Forms open WhatsApp and store nothing | Until Phase 09 (D-81) |
 | K-23 | Medium | The pages name the files of one website build. If Cloudflare removes those files before the API has drawn the pages again, visitors see a page without its styles for a moment | Phase 11 sets the order: first the new files beside the old ones, then the API, then the old files go |
 | K-24 | Low | Switches from two servers at once are refused by the database, but both draw their pages first | Only one API runs (see ARCHITECTURE) |
 | K-25 | Low | Texts of the privacy page have headings, paragraphs and lists, but no links or bold text | Enough for a policy. An editor for rich text would bring more risk than use |

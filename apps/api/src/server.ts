@@ -4,6 +4,7 @@ import { loadConfig, type Config } from './config';
 import { createLogger } from './logger';
 import { createModules } from './modules';
 import { loadRenderer } from './modules/site/renderer';
+import { createPrinter } from './print/printer';
 import { createStore } from './storage';
 
 const SHUTDOWN_LIMIT_MS = 10_000;
@@ -43,10 +44,13 @@ if (!renderer) {
   }
   logger.warn('the website is not built, so it reads its content from the API');
 }
+const printer = config.chromiumPath ? createPrinter(config.chromiumPath) : null;
+if (!printer) logger.warn('CHROMIUM_PATH is not set, so no PDF files can be made');
 const { website, ...modules } = createModules({
   db: database.db,
   store,
   renderer,
+  printer,
   logger,
   hashSecret: config.hashSecret,
   secureCookie: config.env === 'production',
@@ -83,7 +87,7 @@ function stop(signal: string) {
     process.exit(1);
   }, SHUTDOWN_LIMIT_MS).unref();
   server.close(() => {
-    void website.settled().then(() => {
+    void Promise.all([website.settled(), printer?.close()]).then(() => {
       database.close();
       process.exit(0);
     });

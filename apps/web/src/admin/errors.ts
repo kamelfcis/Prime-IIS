@@ -5,6 +5,7 @@ const ar = {
   notSaved: 'التغيير ما اتحفظش. جرّب تاني.',
   unreachable: 'تعذّر الوصول إلى الـ API',
   failed: 'حصل خطأ. جرّب تاني.',
+  unavailable: 'الخدمة دي مش متاحة على السيرفر دلوقتي.',
   changedByOther: 'حد تاني عدّل ده وإنت فاتحه. حمّل النسخة الجديدة وعدّل عليها.',
   checkFields: 'راجع الخانات المكتوب تحتها ملاحظة.',
   wrongCredentials: 'الإيميل أو كلمة المرور غير صحيحة.',
@@ -26,6 +27,11 @@ const ar = {
     permission_needed: 'اكتب مكان حفظ موافقة صاحب الماركة على استخدام اللوجو.',
     missing: 'الاختيار ده اتمسح. اختار غيره.',
     name_taken: 'الاسم ده موجود بالفعل.',
+    invalid_amount: 'اكتب رقم زي 1500 أو 1,500.50.',
+    invalid_date: 'اكتب تاريخ صحيح.',
+    date_passed: 'التاريخ ده فات.',
+    no_items: 'ضيف بند واحد على الأقل.',
+    total_too_large: 'الإجمالي أكبر من المسموح.',
   } as Record<string, string>,
 };
 
@@ -35,6 +41,7 @@ export const ERROR_TEXT: Texts<typeof ar> = {
     notSaved: 'The change was not saved. Try again.',
     unreachable: 'The API cannot be reached',
     failed: 'Something went wrong. Try again.',
+    unavailable: 'This is not available on the server at the moment.',
     changedByOther:
       'Someone else changed this while you had it open. Load the new version and edit that.',
     checkFields: 'Check the fields with a note below them.',
@@ -57,6 +64,11 @@ export const ERROR_TEXT: Texts<typeof ar> = {
       permission_needed: 'Note where the written permission of the brand owner is kept.',
       missing: 'This was deleted. Choose another one.',
       name_taken: 'This name already exists.',
+      invalid_amount: 'Enter a number like 1500 or 1,500.50.',
+      invalid_date: 'Enter a valid date.',
+      date_passed: 'This date has passed.',
+      no_items: 'Add at least one item.',
+      total_too_large: 'The total is larger than allowed.',
     },
   },
 };
@@ -75,6 +87,7 @@ export function formErrors(error: unknown, text: typeof ar): FormErrors {
     invalid_credentials: text.wrongCredentials,
     too_many_attempts: text.tooMany(Math.ceil((error.retryAfterSeconds ?? 60) / 60)),
     unreachable: text.unreachable,
+    unavailable: text.unavailable,
   };
   return { fields, form: messages[error.code] ?? text.failed };
 }

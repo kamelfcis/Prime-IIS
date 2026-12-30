@@ -31,6 +31,8 @@ export type Form<Values extends object> = {
 export function useEntityForm<Values extends object>(
   stored: Version<Values>,
   save: (values: Values, seenAt: string) => Promise<Version<Values>>,
+  /** Said after saving. Content for the website mentions that it still has to be published. */
+  savedText?: string,
 ): Form<Values> {
   const text = useText(CONTENT_TEXT);
   const errorText = useText(ERROR_TEXT);
@@ -63,7 +65,7 @@ export function useEntityForm<Values extends object>(
       const saved = await save(values, base.updatedAt);
       release();
       load(saved);
-      toast(text.saved);
+      toast(savedText ?? text.saved);
     } catch (problem) {
       setError(problem);
     } finally {

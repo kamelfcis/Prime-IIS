@@ -3,7 +3,7 @@ import { INQUIRY_NEEDS } from '@prime/shared';
 import { MessageCircle } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useText, type Texts } from '../lib/i18n';
-import { formatPhone, useSite, whatsappLink } from './site-data';
+import { formatPhone, sendForm, useSite, whatsappLink } from './site-data';
 import { Heading, Section, Text } from './ui';
 
 type Need = (typeof INQUIRY_NEEDS)[number];
@@ -22,6 +22,14 @@ const TEXT: Texts<{
   detailsMissing: string;
   contactMissing: string;
   ready: string;
+  down: string;
+  failed: string;
+  received: (reference: string) => string;
+  receivedBody: string;
+  sending: string;
+  phoneInvalid: string;
+  emailInvalid: string;
+  tooMany: string;
   open: string;
   edit: string;
 }> = {
@@ -45,7 +53,15 @@ const TEXT: Texts<{
     send: 'إرسال الطلب',
     detailsMissing: 'اكتب رقم القطعة أو الموديل أو وصف العطل.',
     contactMissing: 'اكتب رقم هاتف أو بريدًا إلكترونيًا لنرد عليك.',
-    ready: 'طلبك جاهز. أرسله على واتساب، ويمكنك إرفاق صورة لوحة البيانات في المحادثة.',
+    received: (reference) => `وصلنا طلبك برقم ${reference}`,
+    receivedBody: 'سنرد عليك قريبًا. يمكنك إرسال صورة لوحة البيانات على واتساب مع رقم الطلب.',
+    sending: 'جارٍ الإرسال',
+    phoneInvalid: 'اكتب رقم هاتف صحيحًا.',
+    emailInvalid: 'اكتب بريدًا إلكترونيًا صحيحًا.',
+    tooMany: 'أرسلت عدة طلبات. انتظر قليلًا ثم جرّب مرة أخرى، أو تواصل معنا على واتساب.',
+    ready: 'طلبك جاهز. أرسله على واتساب.',
+    down: 'تعذّر الإرسال من الموقع الآن، وطلبك جاهز. أرسله على واتساب، ويمكنك إرفاق صورة لوحة البيانات في المحادثة.',
+    failed: 'تعذّر الإرسال. راجع البيانات ثم جرّب مرة أخرى.',
     open: 'أرسل على واتساب',
     edit: 'تعديل الطلب',
   },
@@ -69,8 +85,16 @@ const TEXT: Texts<{
     send: 'Send request',
     detailsMissing: 'Enter the part number, the model or the fault.',
     contactMissing: 'Enter a phone number or an email, so we can answer.',
-    ready:
-      'Your request is ready. Send it on WhatsApp, where you can also attach a photo of the nameplate.',
+    received: (reference) => `We have your request, number ${reference}`,
+    receivedBody:
+      'We will answer soon. You can send a photo of the nameplate on WhatsApp with this number.',
+    sending: 'Sending',
+    phoneInvalid: 'Enter a valid phone number.',
+    emailInvalid: 'Enter a valid email address.',
+    tooMany: 'You sent several requests. Wait a little and try again, or contact us on WhatsApp.',
+    ready: 'Your request is ready. Send it on WhatsApp.',
+    down: 'The website cannot send right now, but your request is ready. Send it on WhatsApp, where you can also attach a photo of the nameplate.',
+    failed: 'It could not be sent. Check the details and try again.',
     open: 'Send on WhatsApp',
     edit: 'Change the request',
   },
@@ -79,13 +103,16 @@ const TEXT: Texts<{
 export const FIELD = 'min-h-12.5 rounded-sm px-3.5';
 const LABELS = '[&_label]:text-[15px]';
 
-/** Opens a ready message. Phase 09 sends requests to the dashboard instead. */
+/** Opens a ready message. The way out when the server cannot be reached. */
 export function ReadyMessage({
   message,
+  isDown = false,
   onEdit,
   className,
 }: {
   message: string;
+  /** The server could not be reached. */
+  isDown?: boolean;
   onEdit: () => void;
   className?: string;
 }) {
@@ -100,7 +127,7 @@ export function ReadyMessage({
       role="status"
       className={cn('flex flex-col items-start gap-5 border p-6 outline-none', className)}
     >
-      <Text>{text.ready}</Text>
+      <Text>{isDown ? text.down : text.ready}</Text>
       <div className="flex flex-wrap gap-3">
         {company.whatsapp && (
           <Button asChild variant="primary" size="large">
@@ -118,29 +145,96 @@ export function ReadyMessage({
   );
 }
 
+/** After the request has arrived in the dashboard. */
+function Receipt({ reference }: { reference: string }) {
+  const text = useText(TEXT);
+  const { company } = useSite();
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.focus({ preventScroll: true }), []);
+  return (
+    <div
+      ref={box}
+      tabIndex={-1}
+      role="status"
+      className="flex flex-col items-start gap-4 border p-6 outline-none"
+    >
+      <p className="text-[21px] font-semibold">{text.received(reference)}</p>
+      <Text>{text.receivedBody}</Text>
+      {company.whatsapp && (
+        <Button asChild size="large">
+          <a href={whatsappLink(company.whatsapp, reference)} target="_blank" rel="noreferrer">
+            <MessageCircle aria-hidden />
+            {text.open}
+          </a>
+        </Button>
+      )}
+    </div>
+  );
+}
+
+type Errors = { details?: string; contact?: string; email?: string; form?: string };
 function QuoteForm({ partNumber }: { partNumber: string }) {
   const text = useText(TEXT);
-  const { language } = useSite();
+  const { language, template } = useSite();
   const form = useRef<HTMLFormElement>(null);
   const [ready, setReady] = useState<{ message: string; partNumber: string } | null>(null);
-  // Another part number from the first screen makes the prepared message wrong
+  const [received, setReceived] = useState<{ reference: string; partNumber: string } | null>(null);
+  const [isSending, setSending] = useState(false);
+  // Another part number from the first screen starts another request
   const message = ready?.partNumber === partNumber ? ready.message : null;
-  const [errors, setErrors] = useState<{ details?: string; contact?: string }>({});
+  const reference = received?.partNumber === partNumber ? received.reference : null;
+  const [errors, setErrors] = useState<Errors>({});
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function show(found: Errors) {
+    setErrors(found);
+    const name = found.contact ? 'phone' : found.email ? 'email' : found.details ? 'details' : null;
+    if (name) form.current?.querySelector<HTMLElement>(`[name=${name}]`)?.focus();
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSending) return;
     const data = new FormData(event.currentTarget);
     const read = (name: string) => String(data.get(name) ?? '').trim();
     const found = {
       ...(read('details') ? {} : { details: text.detailsMissing }),
       ...(read('phone') || read('email') ? {} : { contact: text.contactMissing }),
     };
-    setErrors(found);
-    if (Object.keys(found).length) {
-      const field = found.contact ? 'phone' : 'details';
-      form.current?.querySelector<HTMLElement>(`[name=${field}]`)?.focus();
+    show(found);
+    if (Object.keys(found).length) return;
+
+    setSending(true);
+    const answer = await sendForm('/v1/inquiries', {
+      need: read('need'),
+      message: read('details'),
+      company: read('company'),
+      contactName: read('name'),
+      phone: read('phone'),
+      email: read('email'),
+      homepage: read('homepage'),
+      language,
+      template,
+    });
+    setSending(false);
+    if ('reference' in answer) {
+      setReceived({ reference: answer.reference, partNumber });
       return;
     }
+    if ('fields' in answer) {
+      const { phone, email, message: details } = answer.fields;
+      show({
+        ...(phone ? { contact: text.phoneInvalid } : {}),
+        ...(email ? { email: text.emailInvalid } : {}),
+        ...(details === 'required' ? { details: text.detailsMissing } : {}),
+        ...(phone || email || details === 'required' ? {} : { form: text.failed }),
+      });
+      return;
+    }
+    if (answer.failed === 'limit') {
+      setErrors({ form: text.tooMany });
+      return;
+    }
+    // Nobody loses a request because the server is down
     const lines = [
       ['', text.needs[read('need') as Need]],
       [text.details, read('details')],
@@ -156,14 +250,15 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
     setReady({ message: summary, partNumber });
   }
 
+  if (reference) return <Receipt reference={reference} />;
   return (
     <>
-      {message && <ReadyMessage message={message} onEdit={() => setReady(null)} />}
+      {message && <ReadyMessage isDown message={message} onEdit={() => setReady(null)} />}
       <form
         ref={form}
         noValidate
         hidden={message !== null}
-        onSubmit={submit}
+        onSubmit={(event) => void submit(event)}
         className={cn(
           'grid grid-cols-1 content-start gap-x-6 gap-y-5 [&[hidden]]:hidden sm:grid-cols-2',
           LABELS,
@@ -171,11 +266,19 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
       >
         <Field label={text.company}>
           {(control) => (
-            <input {...control} name="company" autoComplete="organization" className={INPUT} />
+            <input
+              {...control}
+              name="company"
+              maxLength={160}
+              autoComplete="organization"
+              className={INPUT}
+            />
           )}
         </Field>
         <Field label={text.name}>
-          {(control) => <input {...control} name="name" autoComplete="name" className={INPUT} />}
+          {(control) => (
+            <input {...control} name="name" maxLength={120} autoComplete="name" className={INPUT} />
+          )}
         </Field>
         <Field label={text.contactPhone} error={errors.contact}>
           {(control) => (
@@ -189,7 +292,7 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
             />
           )}
         </Field>
-        <Field label={text.contactEmail}>
+        <Field label={text.contactEmail} error={errors.email}>
           {(control) => (
             <input
               {...control}
@@ -219,14 +322,30 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
               key={`${language} ${partNumber}`}
               {...control}
               name="details"
+              maxLength={3000}
               rows={4}
               defaultValue={partNumber}
               className={cn(INPUT, 'resize-y')}
             />
           )}
         </Field>
-        <Button type="submit" variant="primary" size="large" className="sm:col-span-2">
-          {text.send}
+        {/* People never see it. Programs that fill in every field give themselves away */}
+        <div aria-hidden className="hidden">
+          <input name="homepage" tabIndex={-1} autoComplete="off" />
+        </div>
+        {errors.form && (
+          <p role="alert" className="font-medium text-orange-400 sm:col-span-2">
+            {errors.form}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          size="large"
+          loading={isSending}
+          className="sm:col-span-2"
+        >
+          {isSending ? text.sending : text.send}
         </Button>
       </form>
     </>

@@ -31,6 +31,7 @@ The name of an uploaded file travels in the header `X-File-Name`, percent-encode
 | `payload_too_large` | 413 | More than 100 KB, or 15 MB for a picture |
 | `validation_failed` | 422 | Some fields are wrong |
 | `too_many_attempts` | 429 | Wait and try again |
+| `unavailable` | 503 | Something the server needs is missing, such as the browser for PDF files |
 | `internal_error` | 500 | Details are only in the log |
 
 ## Routes
@@ -46,6 +47,21 @@ The name of an uploaded file travels in the header `X-File-Name`, percent-encode
 | `POST /website/activate` | `templates.activate` | `template`, and `current` as shown to the person. 409 if it changed in the meantime |
 | `POST /website/restore` | `templates.activate` | `current`. Back to the template before |
 | `POST /website/publish` | `content.publish` | Shows the edited content to visitors |
+| `POST /inquiries` | Public | The form of the website. Answers with `reference`. 5 in 10 minutes per address |
+| `GET /inquiries` | `inquiries.manage` | `q`, `status`, `page` |
+| `GET /inquiries/:id` | `inquiries.manage` | With notes, history and quotations |
+| `PATCH /inquiries/:id/status` | `inquiries.manage` | `status`, and `current` as shown to the person |
+| `POST /inquiries/:id/notes` | `inquiries.manage` | `body` |
+| `GET /quotations` | `quotations.manage` | `q`, `status`, `page` |
+| `POST /quotations` | `quotations.manage` | A draft with the defaults, and with the customer of `inquiryId` |
+| `GET /quotations/:id` | `quotations.manage` | One quotation with its history |
+| `PUT /quotations/:id` | `quotations.manage` | Drafts only. Numbers as text, and `seenAt` |
+| `DELETE /quotations/:id` | `quotations.manage` | Drafts only |
+| `POST /quotations/:id/duplicate` | `quotations.manage` | A new draft with the same content |
+| `POST /quotations/:id/preview` | `quotations.manage` | The paper as HTML, also for text that is not saved yet |
+| `POST /quotations/:id/issue` | `quotations.manage` | Freezes it |
+| `PATCH /quotations/:id/status` | `quotations.manage` | `status`, `current`, `note` |
+| `POST /quotations/:id/pdf` | `quotations.manage` | A link for 5 minutes. 503 `unavailable` without `CHROMIUM_PATH` |
 | `GET /overview` | Account | Numbers for the first screen. Parts that the role may not see are `null` |
 | `GET /content/:list` | See below | `q`, `status`, `page` (50 entries each) |
 | `GET /content/:list/:id` | See below | One entry |

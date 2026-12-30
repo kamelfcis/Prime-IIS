@@ -5,6 +5,7 @@ describe('loadConfig', () => {
   it('has safe defaults for development', () => {
     expect(loadConfig({})).toEqual({
       env: 'development',
+      chromiumPath: null,
       host: '127.0.0.1',
       port: 4000,
       logLevel: 'info',
