@@ -1,8 +1,7 @@
 import { mkdir, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import type { Client, InStatement, Transaction } from '@libsql/client';
-import { connect, type Connection } from './client';
+import { connect, MEMORY, type Connection } from './client';
 
 /** Rows of these stay behind: after a restore, everybody signs in again. */
 const WITHOUT_ROWS = new Set(['sessions', 'login_attempts']);
@@ -128,24 +127,20 @@ export async function backupDatabase(
   const file = path.join(folder, name);
   // Only a finished copy gets the real name
   const unfinished = `${file}.part`;
-  const clean = () =>
-    Promise.all(['', '-wal', '-shm'].map((end) => rm(`${unfinished}${end}`, { force: true })));
-  await clean();
-  const target = await connect({ url: pathToFileURL(unfinished).href });
+  // Built in memory and written at once: Windows keeps a file busy that this program had open
+  const copy = await connect({ url: MEMORY });
   let lines: CopyLine[];
   try {
-    lines = await copyDatabase(source, target);
-    const { rows } = await target.client.execute('pragma integrity_check');
+    lines = await copyDatabase(source, copy);
+    const { rows } = await copy.client.execute('pragma integrity_check');
     if (rows[0]?.[0] !== 'ok') throw new Error('The copy is damaged');
-    // One single file, without a second one beside it
-    await target.client.execute('pragma journal_mode = delete');
-  } catch (error) {
-    target.close();
-    await clean().catch(() => {});
-    throw error;
+    await rm(unfinished, { force: true });
+    await copy.client.execute({ sql: 'vacuum into ?', args: [unfinished] });
+    await rename(unfinished, file);
+  } finally {
+    copy.close();
+    await rm(unfinished, { force: true }).catch(() => {});
   }
-  target.close();
-  await rename(unfinished, file);
 
   const old = (await readdir(folder)).filter((entry) => FILE_NAME.test(entry)).sort();
   const removed = old.slice(0, Math.max(0, old.length - keep));
