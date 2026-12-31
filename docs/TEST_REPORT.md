@@ -14,7 +14,8 @@
 |---|---|
 | Unit, component and API tests | 563 of 563 passed. The real R2 tests run in GitHub Actions |
 | Browser tests, Chromium | 345 of 345 passed |
-| Windows, Firefox and WebKit (Safari) | **Not run yet.** Written and pushed. GitHub kept the jobs waiting on this day |
+| GitHub Actions, 2026-12-31 | Unit and API tests on Linux and Windows: 563 passed, 1 skipped. Browser tests: Chromium 345, Firefox 294, WebKit (Safari) 294 passed. One WebKit test needed a second try |
+| Found by Firefox and WebKit | A library tried to write code at run time, which our content policy refused. The printed quotation had a wrong list structure for screen readers. Both are fixed. Four tests depended on one browser or on another test, and are corrected |
 | Types, linting, formatting, secret scan, build | Passed |
 
 **Speed.** Lighthouse, mobile, the middle of five runs. The targets are 90 for speed and 95 for the rest. Measured on a local copy with compression like Cloudflare's.
@@ -34,7 +35,7 @@
 
 | Test | What it proves |
 |---|---|
-| `quality.spec.ts` | Every screen shows that it loads, says when loading fails and recovers, and says when there is nothing. Every kind of button does something. The keyboard always shows where it is |
+| `quality.spec.ts` | The 15 screens of the menu show that they load, say when loading fails, and recover. Five lists say when they are empty. Every kind of button on 16 screens does something, and a refused change is reported. On six pages, the first 45 steps of the keyboard show where it is |
 | `phone.spec.ts` | Daily work at 375 px with touch |
 | `hostile.test.ts` | No address and no form can be broken with strange input |
 | `audit.test.ts` | Each change writes one entry in the log. A new action without a test fails |

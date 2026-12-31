@@ -12,7 +12,7 @@
 | 07 Switching templates | PASSED, approved 2026-12-30, with its new screen. The storage is tested on real R2, the Pages function follows in Phase 11 |
 | 08 Content management | PASSED, approved 2026-12-30, with its new screens |
 | 09 Business operations | Part 1 (requests, quotations) approved 2026-12-30. Part 2 (cards, company profile, emails) approved 2026-12-30, with its new screens. Real sending is BLOCKED until Phase 13 |
-| 10 Quality | Checks and fixes are done, and **wait for approval**. The run in Firefox, WebKit and Windows is still open |
+| 10 Quality | PASSED, approved 2026-12-30. Also green in Firefox, WebKit and on Windows since 2026-12-31 |
 | 11 to 13 | NOT STARTED |
 
 ## Phase 10
@@ -27,7 +27,7 @@
 
 **Security:** see the review in [SECURITY](SECURITY.md).
 
-**Open:** the run in GitHub Actions, and real delivery of emails (Phase 13).
+**Open:** real delivery of emails (Phase 13).
 
 **Next:** Phase 11, the launch.
 

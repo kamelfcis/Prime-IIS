@@ -292,10 +292,23 @@ it('writes exactly one entry for everything that a person changes', async () => 
     post('/auth/password', { currentPassword: PASSWORD, newPassword: 'copper lantern harbor' }),
   );
   await step('auth.logout', () => post('/auth/logout'));
-  for (let count = 0; count < 6; count += 1) {
-    await post('/auth/login', { email: 'new@example.com', password: 'wrong one' });
+  const known = (await readLog()).length;
+  const answers: number[] = [];
+  for (let count = 0; count < 7; count += 1) {
+    const { status } = await post('/auth/login', {
+      email: 'new@example.com',
+      password: 'wrong one',
+    });
+    answers.push(status);
   }
-  for (const { action } of await readLog()) seen.add(action);
+  expect(answers).toEqual([401, 401, 401, 401, 401, 429, 429]);
+  const attempts = (await readLog()).slice(known).map(({ action }) => action);
+  // Sorted, because entries of the same millisecond have no order
+  expect(attempts.toSorted()).toEqual([
+    ...Array(5).fill('auth.login_failed'),
+    'auth.login_limited',
+  ]);
+  for (const action of attempts) seen.add(action);
 
   // A new action needs a step here
   expect([...seen].toSorted()).toEqual([...AUDIT_ACTIONS].toSorted());

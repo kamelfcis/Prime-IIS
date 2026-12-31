@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
 import { openAdmin } from './helpers';
 import { PAGES } from './pages';
 
@@ -70,6 +70,9 @@ for (const path of LISTS) {
     await expect(retry.first()).toBeVisible();
     isDown = false;
     await retry.first().click();
+    await expect(retry).toHaveCount(0);
+    // Only the end of loading shows that it worked
+    await expect(main.getByRole('status').filter({ hasText: 'Loading' })).toHaveCount(0);
     await expect(retry).toHaveCount(0);
     await expect(main.getByText(/could not|went wrong/i)).toHaveCount(0);
   });
@@ -167,6 +170,7 @@ for (const [name, path] of Object.entries(BUTTONS)) {
         });
       });
     const dead: string[] = [];
+    const silent: string[] = [];
     for (const { index, label } of await list()) {
       await page.goto(`/admin${path}`);
       await settle();
@@ -174,6 +178,12 @@ for (const [name, path] of Object.entries(BUTTONS)) {
       let effect = '';
       const note = (text: string) => () => void (effect ||= text);
       const [onRequest, onDownload, onPopup] = ['request', 'download', 'window'].map(note);
+      let isRefused = false;
+      const onChange = (request: Request) => {
+        const { pathname } = new URL(request.url());
+        if (request.method() !== 'GET' && !/\/(auth\/.*|preview)$/.test(pathname)) isRefused = true;
+      };
+      page.on('request', onChange);
       page.once('filechooser', note('file chooser'));
       page.on('request', onRequest!);
       page.on('download', onDownload!);
@@ -204,12 +214,19 @@ for (const [name, path] of Object.entries(BUTTONS)) {
         )
         .toBeTruthy()
         .catch(() => dead.push(label || String(index)));
+      if (isRefused) {
+        await expect(page.getByText(/something went wrong|was not saved/i).first())
+          .toBeVisible()
+          .catch(() => silent.push(label || String(index)));
+      }
+      page.off('request', onChange);
       page.off('request', onRequest!);
       page.off('download', onDownload!);
       page.context().off('page', onPopup!);
       for (const other of page.context().pages().slice(1)) await other.close();
     }
     expect(dead).toEqual([]);
+    expect(silent).toEqual([]);
   });
 }
 

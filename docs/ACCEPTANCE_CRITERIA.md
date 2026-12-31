@@ -115,7 +115,7 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P10-01 | All mandatory automated tests pass. | IN PROGRESS | All tests pass in Chromium on this machine. The run in GitHub Actions, with Windows, Firefox and WebKit, is waiting for GitHub |
+| P10-01 | All mandatory automated tests pass. | PASSED | GitHub Actions on Linux and Windows, and in Chromium, Firefox and WebKit, 2026-12-31 |
 | P10-02 | No unresolved critical or high-severity defects. | PASSED | No defect of this severity is open. K-02 (public repository) is a decision of the owner and ends before the server is connected |
 | P10-03 | No broken critical workflows. | PASSED | All 22 journeys except real email delivery (E2E-18, Phase 13) |
 | P10-04 | Responsive evidence is available. | PASSED | [RESPONSIVE_REPORT](RESPONSIVE_REPORT.md) and its pictures |
