@@ -20,7 +20,11 @@ for (const [name, visit] of Object.entries(PAGES)) {
       for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+        expect(
+          violations.map(
+            (v) => `${width}px, ${v.id}: ${v.nodes[0]?.html} ${v.nodes[0]?.failureSummary}`,
+          ),
+        ).toEqual([]);
       }
     });
   }
