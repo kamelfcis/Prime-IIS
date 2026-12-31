@@ -138,13 +138,25 @@ export async function openCard(page: Page, language: 'ar' | 'en'): Promise<void>
 }
 
 /** A draft of the company profile, on a page with a picture and many texts. */
-export async function openProfile(page: Page, language: 'ar' | 'en'): Promise<void> {
+export async function openProfile(
+  page: Page,
+  language: 'ar' | 'en',
+  { isNew = false } = {},
+): Promise<void> {
   const { versions } = await callApi(page, 'get', '/profiles');
   const known = versions.find(
     (version: { language: string; status: string }) =>
       version.language === language && version.status === 'draft',
   );
-  const { id } = known ?? (await callApi(page, 'post', '/profiles', { language }));
+  const { id } = (!isNew && known) || (await callApi(page, 'post', '/profiles', { language }));
+  if (isNew) {
+    // A new version starts from the last one, which another test may just have changed
+    const { content, updatedAt } = await callApi(page, 'get', `/profiles/${id}`);
+    await callApi(page, 'put', `/profiles/${id}`, {
+      content: { order: [...content.order].sort(), hidden: [], texts: {}, pictures: {} },
+      seenAt: updatedAt,
+    });
+  }
   await openAdmin(page, `/profile?id=${id}`, language);
   await page.getByRole('list').getByRole('button', { name: /^3/ }).click();
   await expect(page.getByRole('switch').first()).toBeVisible();

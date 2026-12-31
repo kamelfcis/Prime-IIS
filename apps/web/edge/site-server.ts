@@ -1,11 +1,14 @@
 // Runs at Cloudflare and in the local preview, so it uses only what both know.
 
 /** The same as in public/_headers, which Cloudflare does not add to these answers. */
-const SAFETY = {
+export const SAFETY = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   // The dashboard shows previews in a frame, other websites may not
   'X-Frame-Options': 'SAMEORIGIN',
+  'Strict-Transport-Security': 'max-age=31536000',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
 };
 
 type Read = (key: string) => Promise<string | null>;

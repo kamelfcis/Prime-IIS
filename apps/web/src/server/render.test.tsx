@@ -18,6 +18,7 @@ vi.mock('../../dist/.vite/manifest.json?raw', () => ({
     },
     '_quote.js': { file: 'assets/quote.js', imports: ['index.html'] },
     '_far.js': { file: 'assets/far.js' },
+    '../fonts/barlow-latin-700-normal.woff2': { file: 'assets/barlow.woff2' },
   }),
 }));
 
@@ -57,7 +58,13 @@ describe('finished pages', () => {
     // Readable without scripts
     expect(body).not.toMatch(/<div hidden|\$RC/);
     expect(body).toContain('"path":"/en"');
+    expect(head).toContain('rel="preload" as="font" crossorigin href="/assets/barlow.woff2"');
     expect(pages[3]?.html).toContain('Page not found');
+    // Search engines may show everything except the page for wrong addresses
+    expect(pages.filter((page) => page.html.includes('noindex')).map(({ key }) => key)).toEqual([
+      'ar/404.html',
+      'en/404.html',
+    ]);
   });
 
   it('include the privacy page only when there is a policy', async () => {
@@ -106,7 +113,7 @@ describe('finished pages', () => {
   });
 
   it('refuse a build without a place for the page', () => {
-    const page = { path: '/en', site, markup: '<div id="root">x</div>', files: [] };
+    const page = { path: '/en', site, markup: '<div id="root">x</div>', files: [], fonts: [] };
     expect(() => toDocument('<html></html>', page)).toThrow('#root');
     expect(filesOf({}, 'missing')).toEqual([]);
   });

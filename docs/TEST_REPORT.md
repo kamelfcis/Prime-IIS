@@ -8,6 +8,51 @@
 | `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
 
+## Phase 10, 2026-12-30
+
+| Check | Result |
+|---|---|
+| Unit, component and API tests | 563 of 563 passed. The real R2 tests run in GitHub Actions |
+| Browser tests, Chromium | 345 of 345 passed |
+| GitHub Actions, 2026-12-31 | Unit and API tests on Linux and Windows: 563 passed, 1 skipped. Browser tests: Chromium 345, Firefox 294, WebKit (Safari) 294 passed. One WebKit test needed a second try |
+| Found by Firefox and WebKit | A library tried to write code at run time, which our content policy refused. The printed quotation had a wrong list structure for screen readers. Both are fixed. Four tests depended on one browser or on another test, and are corrected |
+| Types, linting, formatting, secret scan, build | Passed |
+
+**Speed.** Lighthouse, mobile, the middle of five runs. The targets are 90 for speed and 95 for the rest. Measured on a local copy with compression like Cloudflare's.
+
+| Template | Language | Speed | Accessibility | Practices | Search engines | Largest picture or text | Blocked | Movement | Size |
+|---|---|---|---|---|---|---|---|---|---|
+| A | Arabic | 98 | 100 | 100 | 100 | 1.60 s | 168 ms | 0.002 | 596 KB |
+| A | English | 99 | 100 | 100 | 100 | 1.60 s | 88 ms | 0.000 | 522 KB |
+| B | Arabic | 98 | 100 | 100 | 100 | 1.45 s | 150 ms | 0.009 | 593 KB |
+| B | English | 99 | 100 | 100 | 100 | 1.45 s | 108 ms | 0.000 | 519 KB |
+| C | Arabic | 100 | 100 | 100 | 100 | 0.91 s | 69 ms | 0.000 | 450 KB |
+| C | English | 100 | 100 | 100 | 100 | 0.79 s | 82 ms | 0.000 | 397 KB |
+
+**Load on a computer with 2 cores.** 50 visitors at once: 518 answers per second for the website's content, 95 % within 154 ms, no errors. 10 people in the dashboard at once: 95 % within 150 ms. The database was a local file. Turso adds the way over the network.
+
+**New kinds of tests**
+
+| Test | What it proves |
+|---|---|
+| `quality.spec.ts` | The 15 screens of the menu show that they load, say when loading fails, and recover. Five lists say when they are empty. Every kind of button on 16 screens does something, and a refused change is reported. On six pages, the first 45 steps of the keyboard show where it is |
+| `phone.spec.ts` | Daily work at 375 px with touch |
+| `hostile.test.ts` | No address and no form can be broken with strange input |
+| `audit.test.ts` | Each change writes one entry in the log. A new action without a test fails |
+
+**Faults found, now fixed**
+
+| Severity | Fault |
+|---|---|
+| **High** | Every finished page of the website told search engines to leave it out, so Google would never have shown the website |
+| Medium | The pages had no content policy, although SECURITY.md said so |
+| Medium | Template B in Arabic reached 87 for speed, because the text moved when its font arrived |
+| Low | Names of profile pages were broken inside a word at some widths |
+| Low | "Add" did nothing while the empty form was already open. It is now switched off there |
+| Low | SECURITY.md named Turnstile, which is not built in |
+
+**Not tested:** real phones, screen readers used by a person, an independent penetration test, and someone from the client trying the main tasks.
+
 ## Phase 09, part 2, 2026-12-30
 
 | Check | Result |

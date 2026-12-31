@@ -108,7 +108,8 @@ function PageList({
             <li
               key={id}
               className={cn(
-                'flex min-h-14 items-center gap-1 border-t first:border-t-0',
+                // The buttons go below the name when there is no room for whole words
+                'flex min-h-14 flex-wrap items-center gap-1 border-t first:border-t-0',
                 id === current && 'bg-row-hover',
               )}
             >
@@ -117,18 +118,18 @@ function PageList({
                 aria-current={id === current}
                 onClick={() => onChoose(id)}
                 className={cn(
-                  'flex min-h-(--touch) min-w-0 flex-1 items-center gap-3 px-3 text-start font-medium -outline-offset-2',
+                  'flex min-h-(--touch) flex-[1_1_9rem] items-center gap-3 px-3 text-start font-medium -outline-offset-2',
                   id === current && 'font-bold',
                 )}
               >
                 <bdi className="w-6 shrink-0 text-small text-muted-foreground tabular-nums">
                   {index + 1}
                 </bdi>
-                <span className="wrap-anywhere">{title}</span>
+                <span className="wrap-break-word">{title}</span>
                 {isHidden && <Badge>{text.hiddenPage}</Badge>}
               </button>
               {canHide && !isLocked && (
-                <>
+                <div className="ms-auto flex items-center gap-1 pe-1">
                   <Button
                     variant="ghost"
                     size="icon"
@@ -157,7 +158,7 @@ function PageList({
                       )
                     }
                   />
-                </>
+                </div>
               )}
             </li>
           );

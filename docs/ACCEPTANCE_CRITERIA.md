@@ -115,11 +115,11 @@ Taken from section 16 of the specification.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| P10-01 | All mandatory automated tests pass. | NOT STARTED |  |
-| P10-02 | No unresolved critical or high-severity defects. | NOT STARTED |  |
-| P10-03 | No broken critical workflows. | NOT STARTED |  |
-| P10-04 | Responsive evidence is available. | NOT STARTED |  |
-| P10-05 | Known limitations are documented. | NOT STARTED |  |
+| P10-01 | All mandatory automated tests pass. | PASSED | GitHub Actions on Linux and Windows, and in Chromium, Firefox and WebKit, 2026-12-31 |
+| P10-02 | No unresolved critical or high-severity defects. | PASSED | No defect of this severity is open. K-02 (public repository) is a decision of the owner and ends before the server is connected |
+| P10-03 | No broken critical workflows. | PASSED | All 22 journeys except real email delivery (E2E-18, Phase 13) |
+| P10-04 | Responsive evidence is available. | PASSED | [RESPONSIVE_REPORT](RESPONSIVE_REPORT.md) and its pictures |
+| P10-05 | Known limitations are documented. | PASSED | [KNOWN_ISSUES](KNOWN_ISSUES.md) |
 
 ### Phase 11: Production Deployment
 
@@ -152,12 +152,12 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 
 | ID | Spec | Requirement | Phase | Files | Accepted when | Tests | Status | Evidence | Waiting for |
 |---|---|---|---|---|---|---|---|---|---|
-| STK-01 | §3 | Specified stack: React, Vite, TypeScript, Tailwind, shadcn/ui, Express, Drizzle, libSQL | 01 | `package.json` | Every named library is used; none replaced without approval | Build | IN PROGRESS |  | D-02 |
+| STK-01 | §3 | Specified stack: React, Vite, TypeScript, Tailwind, shadcn/ui, Express, Drizzle, libSQL | 01 | `package.json` | Every named library is used; none replaced without approval | Build | PASSED |  | D-02 |
 | STK-02 | §4 | Monorepo, original design folders unchanged | 01 | `pnpm-workspace.yaml` | Checksums of originals unchanged | Checksum script | PASSED |  |  |
 | DB-01 | §5 | Local database created by migrations from any working directory | 03 | `packages/database` | Works from three different folders | database.int | PASSED |  |  |
 | DB-02 | §5 | Normalised tables for all listed entities | 03 | `packages/database/schema` | Schema review and constraint tests | schema.int | PASSED |  |  |
 | DB-03 | §5 | Turso in production through environment variables | 03 | `packages/database/client` | Same tests pass on a Turso test database | cloud.turso | PASSED |  | Turso test database |
-| DB-04 | §5 | Exact money storage | 03, 09 | `packages/shared/money` | No floating point in totals | money.unit | IN PROGRESS |  | D-13 |
+| DB-04 | §5 | Exact money storage | 03, 09 | `packages/shared/money` | No floating point in totals | `money.test.ts`, `quotations.test.ts` | PASSED |  | D-13 |
 | DB-05 | §5 | Documented import of approved local data | 03 | `scripts/transfer` | Trial run and real run on a test database | transfer.int | PASSED |  |  |
 | R2-01 | §6 | Pictures in R2, never Base64 or application folder | 05 | `modules/media` | No binary data in the database | `media.test.ts`, `r2.test.ts`, `r2.cloud.ts` | PASSED |  |  |
 | R2-02 | §6 | Upload one or many, drag and drop, progress, preview | 05 | `admin/media` | Works by mouse, keyboard and phone | `media.spec.ts`, `media.test.tsx` | PASSED |  |  |
@@ -177,16 +177,16 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | TPL-08 | §7 | A, B, C, A without losing content; survives restart | 07 | `modules/site` | Content checksum equal | `switching.spec.ts`, `site.test.ts` | PASSED |  |  |
 | DS-01 | §8 | Central tokens from the approved files | 02 | `packages/design-system` | Generated file matches tokens.json | tokens.unit | PASSED |  |  |
 | DS-02 | §8 | All listed components in RTL and LTR | 02 | `packages/design-system` | Gallery screenshots in both | gallery.visual | PASSED |  |  |
-| RSP-01 | §9 | 11 widths, both languages | 02, 06, 08, 10 | `tests/responsive` | No sideways scroll, clipping or overlap | responsive | IN PROGRESS |  |  |
+| RSP-01 | §9 | 11 widths, both languages | 02, 06, 08, 10 | `tests/responsive` | No sideways scroll, clipping or overlap | `responsive.spec.ts` | PASSED |  |  |
 | RSP-02 | §9 | Mobile menu and reduced motion on the website | 02 | `layouts/public` | Works by keyboard; animation stops when asked | nav.e2e | PASSED |  |  |
 | RSP-03 | §9 | Sidebar: expanded, collapsed, remembered, tooltips | 02 | `layouts/dashboard` | State kept after reload | sidebar.e2e | PASSED |  |  |
 | RSP-04 | §9 | Mobile drawer: backdrop, close, Escape, focus, scroll lock | 02 | `layouts/dashboard` | Every item tested in RTL and LTR | sidebar.e2e | PASSED |  |  |
-| RSP-05 | §9 | Tables, dialogs, filters and uploads usable on phones | 02, 08, 09 | `design-system` | Main tasks completed at 375 px | mobile.e2e | IN PROGRESS |  |  |
+| RSP-05 | §9 | Tables, dialogs, filters and uploads usable on phones | 02, 08, 09 | `design-system` | Main tasks completed at 375 px | `phone.spec.ts` | PASSED |  |  |
 | SEC-01 | §10 | Sign-in, sign-out, expiry, hashing, rate limit | 04 | `modules/auth` | See SECURITY | `accounts.test.ts` | PASSED |  |  |
 | SEC-02 | §10 | Permission check on every API route | 04 | `http/routes` | Test fails for an undeclared route | `accounts.test.ts` | PASSED |  | M7 |
 | SEC-03 | §10 | Secure cookies across website and API; CSRF protection | 04 | `modules/auth` | Foreign origin refused; nothing in localStorage | `accounts.test.ts`, `app.test.ts`, `accounts.spec.ts` | PASSED |  |  |
 | SEC-04 | §10 | First owner by command, no default password | 04 | `src/owner.ts` | Refuses weak passwords and a second first owner | `owner.test.ts` | PASSED |  |  |
-| SEC-05 | §11 | Audit of sign-in, content, media, templates, quotations, approvals, users | 04 to 09 | `modules/audit` | Each action writes one entry | audit.int | NOT STARTED |  |  |
+| SEC-05 | §11 | Audit of sign-in, content, media, templates, quotations, approvals, users | 04 to 09 | `modules/audit` | Each action writes one entry | `audit.test.ts` | PASSED |  |  |
 | CMS-01 | §11 | Overview from real queries | 08 | `modules/content` | Numbers equal seeded data | `content.test.ts` | PASSED |  |  |
 | CMS-02 | §11 | Company text, sections, order, visibility, header, footer, drafts | 08 | `modules/content` | Draft invisible until published | `content.test.ts`, `content.spec.ts` | PASSED |  | M3 |
 | CMS-03 | §11 | Services: full management, publish, order, search | 08 | `modules/content` | Appears on A, B and C | `content.test.ts`, `content.spec.ts` | PASSED |  |  |
@@ -199,16 +199,16 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | OPS-05 | §11 | Issued quotations are frozen | 09 | `modules/quotations` | Later price change has no effect | `quotations.test.ts` | PASSED |  |  |
 | OPS-06 | §11 | Quotation PDF, email, status history | 09 | `modules/quotations` | Arabic is correct and selectable | `quotations.test.ts`, `emails.test.ts`, `sales.spec.ts` | PASSED |  |  |
 | OPS-07 | §11 | Employees, photos, digital cards, QR, print PDF | 09 | `modules/employees` | QR opens the right page; 96 x 61 mm with bleed | `employees.test.ts`, `print.spec.ts` | PASSED |  | M4, D-12 |
-| UX-01 | §12 | Loading, empty, error, success, confirm, pages in every module | 08, 09 | `features/dashboard` | Checklist per screen | states.e2e | NOT STARTED |  |  |
-| UX-02 | §12 | No fake buttons, browser-only data or silent failures | 10 | `all` | Every button tested or removed | review | NOT STARTED |  |  |
+| UX-01 | §12 | Loading, empty, error, success, confirm, pages in every module | 08, 09 | `features/dashboard` | Checklist per screen | `quality.spec.ts` | PASSED |  |  |
+| UX-02 | §12 | No fake buttons, browser-only data or silent failures | 10 | `all` | Every button tested or removed | `quality.spec.ts` presses every kind of button | PASSED |  |  |
 | EML-01 | §13 | Branded Arabic and English emails with preview | 09 | `modules/email` | Screenshots of each | `emails.test.ts`, `print.spec.ts` | PASSED |  |  |
 | EML-02 | §13 | Delivery log, safe retry, no duplicates | 09 | `modules/email` | Same key never sends twice | `emails.test.ts`, `sales.test.tsx` | PASSED |  |  |
 | EML-03 | §13 | No real customer emails in tests | 09 | `modules/email` | Test mode refuses unknown addresses | `emails.test.ts` | PASSED |  |  |
 | EML-04 | §13 | MX, SPF, DKIM, DMARC documented and verified | 11 | `docs/DEPLOYMENT` | Domain verified in Resend | manual | NOT STARTED |  | M10, D-14 |
 | SEO-01 | §14 | Titles, descriptions, canonical, Open Graph, sitemap, robots, structured data | 06, 08 | `modules/publishing` | Present in HTML without JavaScript | `render.test.tsx`, `content.spec.ts` | PASSED |  |  |
 | SEO-02 | §14 | Language addresses and hreflang | 06 | `modules/publishing` | Each page links to the other language | `routes.test.tsx` | PASSED |  | D-10 |
-| PRF-01 | §14 | Lighthouse mobile: speed 90, accessibility 95, practices 95, SEO 95 | 10 | `apps/web` | Median of five runs per template and language | lighthouse | NOT STARTED |  |  |
-| TST-01 | §15 | Unit, API, cloud, end-to-end and visual tests; stand-ins labelled | 01 to 10 | `tests` | 22 listed journeys automated | all | NOT STARTED |  | Test keys |
+| PRF-01 | §14 | Lighthouse mobile: speed 90, accessibility 95, practices 95, SEO 95 | 10 | `apps/web` | Median of five runs per template and language | `scripts/speed.mjs`, local copy. Again on the real address in Phase 11 | PASSED |  |  |
+| TST-01 | §15 | Unit, API, cloud, end-to-end and visual tests; stand-ins labelled | 01 to 10 | `tests` | 22 listed journeys automated | 21 of 22 journeys. E2E-18 needs the Resend key | IN PROGRESS |  | Test keys |
 | OPR-01 | §16 | Launch: Pages, VPS, Turso, R2, Resend, domain | 11 | `docs/DEPLOYMENT` | Smoke test on the live address | smoke.e2e | NOT STARTED |  | D-05, M10 |
 | OPR-02 | §16 | Monitoring, backup, rollback | 11 | `docs/BACKUP_RECOVERY` | A real restore and a real rollback | manual | NOT STARTED |  |  |
 | DOC-01 | §18 | All listed documents kept current | 00 to 12 | `docs` | Reviewed at every gate | review | IN PROGRESS | [docs](../README.md) |  |

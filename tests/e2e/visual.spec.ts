@@ -4,9 +4,12 @@ import {
   open,
   openAdmin,
   openEditor,
+  openEmployee,
   openLogin,
   openOverview,
   openPictures,
+  openProfile,
+  openQuotation,
   openTemplate,
   TEMPLATES,
 } from './helpers';
@@ -78,6 +81,33 @@ for (const language of ['ar', 'en'] as const) {
         // The time of the publication
         mask: [page.getByText(/آخر نشر|Last published/)],
       });
+    }
+  });
+
+  test(`print and sales, ${language}`, async ({ page }) => {
+    // Numbers, dates and versions grow with every test
+    const heading = page.getByRole('heading', { level: 1 });
+    await page.setViewportSize(DESKTOP);
+    await openQuotation(page, language);
+    const mask = [heading, page.locator('iframe'), page.getByRole('main').locator('time, li bdi')];
+    await expect(page).toHaveScreenshot(`quotation-${language}-1440.png`, { mask });
+    await page.setViewportSize(PHONE);
+    await expect(page).toHaveScreenshot(`quotation-${language}-390.png`, { mask });
+
+    await openProfile(page, language, { isNew: true });
+    for (const size of [DESKTOP, PHONE]) {
+      await page.setViewportSize(size);
+      await page.waitForLoadState('networkidle');
+      await expect(page).toHaveScreenshot(`profile-${language}-${size.width}.png`, {
+        mask: [page.getByRole('main').getByRole('combobox')],
+      });
+    }
+    await page.setViewportSize(DESKTOP);
+    await openEmployee(page, language);
+    for (const size of [DESKTOP, PHONE]) {
+      await page.setViewportSize(size);
+      await page.waitForLoadState('networkidle');
+      await expect(page).toHaveScreenshot(`cards-${language}-${size.width}.png`);
     }
   });
 

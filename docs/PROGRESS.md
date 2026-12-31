@@ -11,8 +11,25 @@
 | 06 Website templates A, B and C | PASSED, approved 2026-12-30, with its differences from the designs |
 | 07 Switching templates | PASSED, approved 2026-12-30, with its new screen. The storage is tested on real R2, the Pages function follows in Phase 11 |
 | 08 Content management | PASSED, approved 2026-12-30, with its new screens |
-| 09 Business operations | Part 1 (requests, quotations) approved 2026-12-30. Part 2 (cards, company profile, emails) is built and **waits for approval**. Real sending is BLOCKED until Phase 13 |
-| 10 to 13 | NOT STARTED |
+| 09 Business operations | Part 1 (requests, quotations) approved 2026-12-30. Part 2 (cards, company profile, emails) approved 2026-12-30, with its new screens. Real sending is BLOCKED until Phase 13 |
+| 10 Quality | PASSED, approved 2026-12-30. Also green in Firefox, WebKit and on Windows since 2026-12-31 |
+| 11 to 13 | NOT STARTED |
+
+## Phase 10
+
+**Summary.** The whole system was checked: every screen, button, address and change, speed, rights, strange input and 11 widths. One serious fault and five smaller ones were found and fixed. See [TEST_REPORT](TEST_REPORT.md).
+
+**Built:** content policy for every page, early fonts, a smaller first script, tests for screens, buttons, phones, strange input and the log, a script that measures the speed, and the journeys in Firefox and WebKit.
+
+**Files changed in the original design folder:** none. **New designs:** none.
+
+**Decisions:** D-125 to D-127 in [DECISIONS](DECISIONS.md).
+
+**Security:** see the review in [SECURITY](SECURITY.md).
+
+**Open:** real delivery of emails (Phase 13).
+
+**Next:** Phase 11, the launch.
 
 ## Phase 09, part 2
 

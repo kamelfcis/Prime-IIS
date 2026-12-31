@@ -1,5 +1,6 @@
+import './lib/no-eval';
 import '@prime/design-system/styles.css';
-import { StrictMode } from 'react';
+import { startTransition, StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { routes } from './app/routes';
@@ -18,5 +19,6 @@ const app = (
   </StrictMode>
 );
 // The page for a wrong address is drawn once for all of them, so its links can differ
-if (page?.path === window.location.pathname) hydrateRoot(root, app);
+// In small steps, so that a phone still reacts to a touch in between
+if (page?.path === window.location.pathname) startTransition(() => void hydrateRoot(root, app));
 else createRoot(root).render(app);

@@ -1,5 +1,5 @@
 import { DEFAULT_LANGUAGE, directionOf, type Language } from '@prime/shared';
-import { Direction, Tooltip } from 'radix-ui';
+import { Direction } from 'radix-ui';
 import { createContext, use, type ReactNode } from 'react';
 
 const LABELS = {
@@ -42,9 +42,7 @@ const UiContext = createContext<Language>(DEFAULT_LANGUAGE);
 export function UiProvider({ language, children }: { language: Language; children: ReactNode }) {
   return (
     <UiContext value={language}>
-      <Direction.Provider dir={directionOf(language)}>
-        <Tooltip.Provider delayDuration={200}>{children}</Tooltip.Provider>
-      </Direction.Provider>
+      <Direction.Provider dir={directionOf(language)}>{children}</Direction.Provider>
     </UiContext>
   );
 }

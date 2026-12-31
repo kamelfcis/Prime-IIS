@@ -10,7 +10,7 @@
 | K-08 | Low | Linktree's WhatsApp links lack the country code | Client edits Linktree |
 | K-09 | Low | The LinkedIn link is a personal profile | Client decides |
 | K-11 | Low | Prices of external services can change | Check again in Phase 11 |
-| K-12 | Low | The first script is 460 KB (148 KB compressed), mostly React and its router | Text and pictures no longer wait for it, because the pages arrive finished. Speed is measured in Phase 10 |
+| K-12 | Low | The first script is 432 KB (about 135 KB compressed), mostly React and its router | Accepted. The measured speed is above the target (see TEST_REPORT) |
 | K-13 | Low | Each horizontal logo SVG is 31 KB (11 KB compressed), partly embedded origin data | The website uses it from the library. A lighter copy can replace it there |
 | K-14 | Medium | The secret `TURSO_API_TOKEN` opens the whole Turso account | Phase 04 changed the schema, so the job ran again. Delete the secret, and the token in Turso, after this phase. The job then shows as skipped. Add a new one when the schema changes |
 | K-15 | Low | Two old packages inside the migration generator are marked as deprecated | Development only, not in the product. Goes away with Drizzle 1.0 |
@@ -26,3 +26,5 @@
 | K-27 | Medium | No email leaves yet. The Resend key and the verified domain are missing | Everything else is built. Phase 13 connects it and tests real delivery |
 | K-28 | Low | "Sent" means that Resend accepted the email. The dashboard does not yet learn about delivered or bounced ones | A webhook from Resend in Phase 13 |
 | K-29 | Low | The PDF of the profile is about 7 MB because of its pictures | Customers get a link, not an attachment |
+| K-30 | Low | The public forms have a hidden field and limits, but no Turnstile | Add it if spam arrives after the launch |
+| K-31 | Low | Speed was measured on a local copy with compression like Cloudflare's | Measure again on the real address in Phase 11 |

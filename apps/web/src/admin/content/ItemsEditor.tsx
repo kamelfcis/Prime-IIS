@@ -299,7 +299,7 @@ export function ItemsEditor<Kind extends ItemKind>({
     );
 
   const add = (
-    <Button variant="primary" onClick={() => select(NEW)}>
+    <Button variant="primary" disabled={isNew} onClick={() => select(NEW)}>
       <Plus aria-hidden />
       {own.add}
     </Button>

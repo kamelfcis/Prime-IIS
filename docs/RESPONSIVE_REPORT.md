@@ -17,6 +17,23 @@ Pictures: [phase-02 folder](evidence/phase-02) and `tests/e2e/__screenshots__`.
 
 Not covered yet: Safari and Firefox (Phase 10), real phones, and the templates themselves (Phase 06).
 
+## Phase 10: the whole system
+
+36 views of the website, dashboard, cards, private links and component gallery fit all 11 widths in both languages. That makes 792 cases, checked on every pull request. axe finds nothing at 390 and 1440 px.
+
+Daily work was also done from start to end at 375 px with touch: asking for an offer, writing and issuing a quotation, editing an entry, and adding a picture.
+
+| Pictures at all 11 widths | |
+|---|---|
+| Website | [website](evidence/phase-10/website.webp) |
+| Overview | [overview](evidence/phase-10/overview.webp) |
+| Quotation | [quotation](evidence/phase-10/quotation.webp) |
+| Company profile | [profile](evidence/phase-10/profile.webp) |
+
+Looking at these pictures showed one fault that the tests did not see: names of profile pages were broken inside a word at 320 and 1280 px. Fixed.
+
+Not covered: real phones. The tests use the browser engines on a computer.
+
 ## Phase 08: content screens
 
 Ten new views (services, categories, new product, brands, sections, template texts, privacy, company settings, social links, search engines) and the new overview pass the same checks at the same 11 widths in both languages. Below 1024 px, the form of an entry opens in a window that fills a phone screen.

@@ -348,7 +348,7 @@ export function CardsScreen() {
         title={text.title}
         description={text.body}
         actions={
-          <Button variant="primary" onClick={() => open(NEW)}>
+          <Button variant="primary" disabled={id === NEW} onClick={() => open(NEW)}>
             <Plus aria-hidden />
             {text.add}
           </Button>

@@ -71,7 +71,7 @@ it('sends the same safety headers as the files of the build', async () => {
     .split('\n\n')[0]
     ?.split('\n')
     .slice(1);
-  expect(lines?.length).toBe(3);
+  expect(lines?.length).toBe(6);
   const page = await get('/ar');
   for (const line of lines ?? []) {
     const [name = '', value] = line.trim().split(': ');
@@ -159,4 +159,10 @@ it('works as a Cloudflare function', async () => {
   });
   expect(await (await onRequest(context('/en'))).text()).toBe('1 en');
   expect(await (await onRequest(context('/admin'))).text()).toBe('application');
+});
+
+it('lets search engines into the shell, which stands in while the storage is down', () => {
+  expect(readFileSync(new URL('../../index.html', import.meta.url), 'utf8')).not.toContain(
+    'noindex',
+  );
 });
