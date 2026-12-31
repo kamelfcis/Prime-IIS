@@ -1,9 +1,10 @@
 import { Button, cn } from '@prime/design-system';
 import type { DigitalCard, Language } from '@prime/shared';
-import { Globe, Mail, MapPin, MessageCircle, Phone, UserPlus, type LucideIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Globe, Mail, MapPin, Phone, UserPlus } from 'lucide-react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { useParams } from 'react-router';
 import { formatPhone, loadCard, whatsappLink } from '../site/site-data';
+import { WhatsAppIcon } from '../site/WhatsAppIcon';
 import { toVcard } from '../site/vcard';
 import { SmallPage, useAddressLanguage } from './SmallPage';
 
@@ -44,7 +45,7 @@ function Row({
   value,
   href,
 }: {
-  icon: LucideIcon;
+  icon: ComponentType<{ className?: string }>;
   label: string;
   value: string;
   href?: string | undefined;
@@ -101,7 +102,7 @@ function Card({ card, language, slug }: { card: DigitalCard; language: Language;
           <h1 className="text-[30px] leading-tight font-bold wrap-anywhere">{name}</h1>
           {title && <p className="mt-1 text-[18px] font-medium text-primary-text">{title}</p>}
         </div>
-        <Button variant="primary" size="large" onClick={save}>
+        <Button variant="action" size="large" onClick={save}>
           <UserPlus aria-hidden />
           {text.save}
         </Button>
@@ -117,7 +118,7 @@ function Card({ card, language, slug }: { card: DigitalCard; language: Language;
         )}
         {card.whatsapp && (
           <Row
-            icon={MessageCircle}
+            icon={WhatsAppIcon}
             label={text.whatsapp}
             value={formatPhone(card.whatsapp)}
             href={whatsappLink(card.whatsapp)}

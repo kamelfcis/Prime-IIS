@@ -53,7 +53,7 @@ export function DocumentPage() {
           </Button>
         ) : (
           <Button
-            variant="primary"
+            variant="action"
             size="large"
             loading={state === 'busy'}
             onClick={() => void open()}

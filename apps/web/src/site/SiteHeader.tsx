@@ -1,5 +1,5 @@
 import { Button, cn, Drawer, useMediaQuery, useUiLanguage } from '@prime/design-system';
-import { Menu, MessageCircle } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import logoReversed from '../assets/PRIME-IIS_horizontal_reversed.svg';
@@ -9,6 +9,7 @@ import { isFinishedPage } from './finished-page';
 import { useCurrentSection } from './motion';
 import { goToSection, isShown } from './sections';
 import { usePreviewSearch, useSite, whatsappLink } from './site-data';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import { SECTION_KEYS, SITE_TEXT } from './texts';
 
 /** The header of all three templates. Template B uses the dark tone. */
@@ -76,7 +77,7 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
           {other === 'ar' ? 'العربية' : 'English'}
         </Link>
         {withQuote && (
-          <Button asChild variant="primary" size="large" className="hidden sm:inline-flex">
+          <Button asChild variant="action" size="large" className="hidden sm:inline-flex">
             <Link to={`${home}${search}#quote`}>{text.quote}</Link>
           </Button>
         )}
@@ -107,16 +108,16 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
           </nav>
           <div className="flex flex-col gap-3 p-5">
             {withQuote && (
-              <Button asChild variant="primary" size="large">
+              <Button asChild variant="action" size="large">
                 <Link to={`${home}${search}#quote`} onClick={() => setMenuOpen(false)}>
                   {text.quote}
                 </Link>
               </Button>
             )}
             {company.whatsapp && (
-              <Button asChild size="large">
+              <Button asChild variant="whatsapp" size="large" className="[&_svg]:size-6">
                 <a href={whatsappLink(company.whatsapp)}>
-                  <MessageCircle aria-hidden />
+                  <WhatsAppIcon />
                   {text.whatsapp}
                 </a>
               </Button>

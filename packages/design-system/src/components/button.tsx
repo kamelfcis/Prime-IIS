@@ -15,6 +15,9 @@ export const buttonVariants = cva(
       variant: {
         primary:
           'border-primary bg-primary text-primary-foreground not-disabled:hover:border-primary-hover not-disabled:hover:bg-primary-hover not-disabled:active:border-orange-600 not-disabled:active:bg-orange-600',
+        /** The website: white on a deeper orange. The text must stay large and bold to be readable. */
+        action: 'border-0 button-raised button-action',
+        whatsapp: 'border-0 button-raised button-whatsapp',
         outline:
           'border-input bg-transparent text-foreground not-disabled:hover:border-foreground not-disabled:hover:bg-accent not-disabled:active:bg-border',
         dark: 'border-foreground bg-foreground text-background not-disabled:hover:bg-navy-700 not-disabled:active:bg-navy-600 dark:not-disabled:hover:bg-steel-100 dark:not-disabled:active:bg-steel-200',
@@ -27,10 +30,17 @@ export const buttonVariants = cva(
       },
       size: {
         default: 'min-h-(--control) px-4 text-small',
-        large: 'min-h-13 rounded-sm px-6.5 text-body',
+        large: 'min-h-14 rounded-[12px] px-6 text-body',
         icon: 'size-(--control) p-0',
       },
     },
+    compoundVariants: [
+      {
+        variant: ['action', 'whatsapp'],
+        size: 'large',
+        className: 'text-[19px] font-bold',
+      },
+    ],
     defaultVariants: { variant: 'outline', size: 'default' },
   },
 );

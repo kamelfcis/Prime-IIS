@@ -10,7 +10,7 @@ export function ErrorPage() {
         Something went wrong.
       </p>
       <Button
-        variant="primary"
+        variant="action"
         size="large"
         className="mt-8"
         onClick={() => window.location.reload()}

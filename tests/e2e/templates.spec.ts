@@ -21,7 +21,9 @@ test('all three templates show the same sections and content', async ({ page }) 
       'PLCs',
       'Schneider Electric',
     ]) {
-      await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+      await expect(
+        page.getByText(name, { exact: true }).filter({ visible: true }).first(),
+      ).toBeVisible();
     }
     for (const name of ['Motor maintenance', 'Electrical commissioning', 'Light revamping']) {
       await expect(
@@ -55,6 +57,24 @@ test('a preview keeps its template when the language changes', async ({ page }) 
 test('a link to a section opens at that section', async ({ page }) => {
   await open(page, '/en#quote');
   await expect(page.locator('#quote')).toBeInViewport();
+});
+
+test('A: a phone starts with the picture, the part number and WhatsApp', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTemplate(page, 'a', 'ar');
+  const hero = page.locator('main section').first();
+  const price = hero.getByRole('button', { name: 'اطلب السعر' });
+  const whatsapp = hero.getByRole('link', { name: 'واتساب' });
+  await expect(price).toBeInViewport({ ratio: 1 });
+  await expect(whatsapp).toBeInViewport({ ratio: 1 });
+  await expect(whatsapp).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+$/);
+  const [picture, title] = await Promise.all([
+    hero.getByRole('img').boundingBox(),
+    hero.getByRole('heading', { level: 1 }).boundingBox(),
+  ]);
+  expect(picture!.y).toBeLessThan(title!.y);
+  await hero.getByRole('link', { name: 'المحركات الكهربائية' }).click();
+  await expect(page.locator('#products')).toBeInViewport();
 });
 
 test('A: the part number continues in the quotation form', async ({ page }) => {

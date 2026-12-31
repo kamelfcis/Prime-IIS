@@ -1,5 +1,6 @@
 import { Button, cn } from '@prime/design-system';
 import type { SitePicture } from '@prime/shared';
+import { ArrowRight, Search } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { BrandNames } from '../../site/BrandNames';
 import { ProfileSection } from '../../site/ProfileSection';
@@ -7,6 +8,10 @@ import { QuoteLink } from '../../site/QuoteLink';
 import { QuoteSection } from '../../site/QuoteSection';
 import { SectionLink } from '../../site/SectionLink';
 import { goToSection, isShown } from '../../site/sections';
+import { whatsappLink } from '../../site/site-data';
+import { SITE_TEXT } from '../../site/texts';
+import { WhatsAppIcon } from '../../site/WhatsAppIcon';
+import { useText } from '../../lib/i18n';
 import { Heading, Picture, Section, SWIPE_ROW, Text } from '../../site/ui';
 import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
@@ -14,6 +19,7 @@ import type { TemplateProps } from '../registry';
 function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) => void }) {
   const { presentation: text, pictures } = site;
   const id = useId();
+  const words = useText(SITE_TEXT);
   const withQuote = isShown(site, 'quote');
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -22,48 +28,93 @@ function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) =>
     goToSection('quote');
   }
   return (
-    <section className="grid grid-cols-1 overflow-hidden bg-secondary lg:grid-cols-[680fr_760fr]">
-      <div className="flex flex-col justify-center gap-7 py-14 ps-[max(clamp(20px,5vw,80px),calc((100vw-var(--container))/2))] pe-[clamp(20px,4vw,56px)] lg:py-26">
-        <Heading as="h1" size="hero-a" className="enter-slide">
+    <section className="hero-navy grid grid-cols-1 overflow-hidden bg-secondary lg:grid-cols-[680fr_760fr]">
+      <div className="relative flex flex-col justify-center gap-5 pt-0 pb-12 ps-[max(clamp(20px,5vw,80px),calc((100vw-var(--container))/2))] pe-[clamp(20px,5vw,80px)] max-lg:-mt-3 lg:gap-7 lg:py-26 lg:pe-[clamp(20px,4vw,56px)]">
+        <Heading as="h1" size="hero-a" className="enter-slide max-sm:text-[33px]">
           {text.heroTitle}
         </Heading>
-        <Text className="enter [animation-delay:100ms] max-w-130 text-[20px]">{text.heroBody}</Text>
+        <Text className="enter max-w-130 [animation-delay:100ms] max-lg:text-navy-100 lg:text-[20px]">
+          {text.heroBody}
+        </Text>
         {withQuote && (
           <form
             onSubmit={submit}
-            className="enter [animation-delay:200ms] flex w-full max-w-140 flex-col gap-2.5"
+            className="enter flex w-full max-w-140 flex-col gap-2.5 text-navy-900 [animation-delay:200ms] max-lg:mt-1 max-lg:rounded-[20px] max-lg:bg-white max-lg:p-4.5 max-lg:shadow-[0_24px_40px_-16px_rgb(0_0_0/0.6)]"
           >
             <label htmlFor={id} className="text-[16px] font-semibold">
               {text.partLabel}
             </label>
             <div className="flex flex-wrap gap-2.5">
-              <input
-                id={id}
-                name="part"
-                autoComplete="off"
-                className="min-h-14 min-w-0 flex-[1_1_260px] rounded-sm border border-input bg-background px-4 text-[17px]"
-              />
-              <Button type="submit" variant="primary" size="large" className="max-sm:flex-1">
+              <div className="relative min-w-0 flex-[1_1_100%] lg:flex-[1_1_260px]">
+                <Search
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 start-4 my-auto size-5 text-steel-500"
+                />
+                <input
+                  id={id}
+                  name="part"
+                  autoComplete="off"
+                  className="min-h-14 w-full rounded-[12px] border border-input bg-background ps-12 pe-4 text-[17px]"
+                />
+              </div>
+              <Button
+                type="submit"
+                variant="action"
+                size="large"
+                className="max-sm:px-2.5 max-lg:flex-[1.4_1_auto]"
+              >
                 {text.partButton}
+                <span className="rounded-[8px] bg-white/18 p-1.5">
+                  <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+                </span>
               </Button>
+              {site.company.whatsapp && (
+                <Button
+                  asChild
+                  variant="whatsapp"
+                  size="large"
+                  className="px-4 max-sm:px-2.5 max-lg:flex-[1_1_auto] lg:hidden [&_svg]:size-6.5"
+                >
+                  <a href={whatsappLink(site.company.whatsapp)}>
+                    <WhatsAppIcon />
+                    {words.whatsapp}
+                  </a>
+                </Button>
+              )}
             </div>
           </form>
+        )}
+        {isShown(site, 'products') && (
+          <ul className="swipe-row enter flex gap-2 [animation-delay:300ms] *:shrink-0 sm:flex-wrap lg:hidden">
+            {site.categories.map(({ id: key, name }) => (
+              <li key={key}>
+                <SectionLink
+                  section="products"
+                  className="inline-flex min-h-(--touch) items-center rounded-full border border-white/25 bg-white/8 px-4 text-[15px] font-semibold whitespace-nowrap"
+                >
+                  {name}
+                </SectionLink>
+              </li>
+            ))}
+          </ul>
         )}
         {isShown(site, 'profile') && (
           <SectionLink
             section="profile"
-            className="enter [animation-delay:300ms] -mt-4 inline-flex min-h-(--touch) items-center self-start text-[16px] font-medium underline underline-offset-5"
+            className="enter inline-flex min-h-(--touch) items-center self-start text-[16px] font-medium underline underline-offset-5 [animation-delay:300ms] max-lg:-my-2 lg:-mt-4"
           >
             {text.profileLink}
           </SectionLink>
         )}
       </div>
-      <Picture
-        picture={pictures.hero}
-        priority
-        sizes="(min-width: 1024px) 54vw, 100vw"
-        className="enter-picture h-full max-h-[62vh] min-h-70 w-full object-cover lg:max-h-none lg:min-h-160 lg:lean-start"
-      />
+      <div className="hero-cut max-lg:order-first max-lg:bg-linear-to-r max-lg:from-orange-500 max-lg:to-orange-300 max-lg:pb-3">
+        <Picture
+          picture={pictures.hero}
+          priority
+          sizes="(min-width: 1024px) 54vw, 100vw"
+          className="enter-picture hero-cut h-[clamp(230px,70vw,440px)] w-full object-cover lg:h-full lg:min-h-160 lg:lean-start"
+        />
+      </div>
     </section>
   );
 }
