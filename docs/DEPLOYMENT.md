@@ -53,7 +53,7 @@ In a PowerShell window opened as administrator, inside the folder `server` of a 
 
 1. `.\setup.ps1 -ServiceWrapper <WinSW 2.12 exe>` prepares folders, Node and the service.
 2. `.\settings.ps1 -R2AccountId <id>` asks for the keys. A person pastes them. They are not shown and never leave the server.
-3. `.\release.ps1 -Name <name> -Sha256 <checksum>` prepares the database and starts the API.
+3. `.\release.ps1 -Name <name> -Sha256 <checksum>` prepares the database and starts the API. Then import the pictures with `dist\media.js import --source <folder> --apply` (same way as step 4), and press "Publish" in the dashboard once. The API draws the first pages as soon as it starts, before the pictures exist.
 4. `C:\PrimeIIS\node\node.exe --env-file=C:\PrimeIIS\config\api.env C:\PrimeIIS\current\dist\owner.js create --email <email> --name "<name>"` makes the first owner. A person types the password.
 5. `.\tunnel.ps1 -Cloudflared <cloudflared exe>` connects the API. Add the DNS record it prints.
 6. `.\backup.ps1 -Schedule` starts the nightly copies.
