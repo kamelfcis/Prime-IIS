@@ -9,7 +9,8 @@ const STORAGE = 'apps/api/data/e2e-storage';
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 /** The same journeys in another browser, for example E2E_BROWSER=webkit, the one inside Safari. */
 const OTHERS = { firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] };
-const other = (process.env.E2E_BROWSER || undefined) as keyof typeof OTHERS | undefined;
+const wanted = process.env.E2E_BROWSER || 'chromium';
+const other = wanted === 'chromium' ? undefined : (wanted as keyof typeof OTHERS);
 if (other && !OTHERS[other]) throw new Error(`E2E_BROWSER cannot be ${other}`);
 
 // "pnpm test:e2e" builds first, then runs this against the built files.

@@ -44,6 +44,12 @@ for (const [name, visit] of Object.entries(PAGES)) {
   if (name === 'gallery') continue;
   test(`${name}: the browser has nothing to complain about`, async ({ page }) => {
     const complaints = complaintsOf(page);
+    // Some browsers refuse something without a word in their console
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', ({ violatedDirective, blockedURI }) =>
+        reportError(new Error(`Refused by the content policy: ${violatedDirective} ${blockedURI}`)),
+      );
+    });
     await visit(page, 'ar');
     await page.waitForLoadState('networkidle');
     expect(complaints).toEqual([]);
@@ -213,14 +219,19 @@ for (const name of ['homepage', 'sign-in', 'a quotation', 'settings', 'pictures'
     const lost: string[] = [];
     for (let count = 0; count < 45; count += 1) {
       await page.keyboard.press('Tab');
-      const fault = await page.evaluate(() => {
+      const fault = await page.evaluate(async () => {
         const element = document.activeElement;
         // After the last element, the browser itself has the focus
         if (!element || element === document.body || element.tagName === 'IFRAME') return null;
         // The browser marks the calendar inside the field itself
         if (element.matches('input[type=date]:not(:focus-visible)')) return null;
         const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(element);
-        const box = element.getBoundingClientRect();
+        let box = element.getBoundingClientRect();
+        // Safari scrolls to the element a moment after it got the focus
+        for (let wait = 0; wait < 20 && box.top >= innerHeight; wait += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          box = element.getBoundingClientRect();
+        }
         const isMarked =
           (outlineStyle !== 'none' && outlineWidth !== '0px') || boxShadow !== 'none';
         const isSeen = box.bottom > 0 && box.top < innerHeight && box.width > 0;

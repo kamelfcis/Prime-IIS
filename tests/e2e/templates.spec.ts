@@ -157,8 +157,13 @@ test('C: a category shows what a quotation needs', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('pictures are sent in a size that fits', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('pictures are sent in a size that fits', async ({ browser }) => {
+  // Screens with more dots rightly take larger pictures
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+  });
+  const page = await context.newPage();
   await openTemplate(page, 'a', 'en');
   const used = await page
     .locator('main img')
@@ -167,6 +172,7 @@ test('pictures are sent in a size that fits', async ({ page }) => {
     );
   expect(used.length).toBeGreaterThan(5);
   expect(used.every((width) => width === '480')).toBe(true);
+  await context.close();
 });
 
 test('the finished homepage needs neither the API nor scripts', async ({ page, browser }) => {
