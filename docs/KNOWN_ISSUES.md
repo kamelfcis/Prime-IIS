@@ -27,5 +27,5 @@
 | K-28 | Low | "Sent" means that Resend accepted the email. The dashboard does not yet learn about delivered or bounced ones | A webhook from Resend in Phase 13 |
 | K-29 | Low | The PDF of the profile is about 7 MB because of its pictures | Customers get a link, not an attachment |
 | K-30 | Low | The public forms have a hidden field and limits, but no Turnstile | Add it if spam arrives after the launch |
-| K-31 | Low | Speed was measured on a local copy with compression like Cloudflare's | Measure again on the real address in Phase 11 |
-| K-32 | Medium | A file that is missing under `/assets/` is answered with the page `index.html` and kept in Cloudflare's cache for a year. Nobody may ask for a new file before Cloudflare Pages has it | Purge that one address in Cloudflare if it happens. A rule for missing files follows |
+| K-31 | Low | Speed was measured on a local copy with compression like Cloudflare's | Closed on 2026-12-31: Google PageSpeed Insights on the real address, `/ar`, mobile: 100 in all four |
+| K-32 | Medium | A file that was missing under `/assets/` was answered with the page `index.html` and kept in Cloudflare's cache for a year | Closed on 2026-12-31 (D-141): the answer is 404 and is not kept |

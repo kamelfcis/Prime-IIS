@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { createSiteServer } from '../../edge/site-server';
 import { onRequest } from '../../functions/[[path]]';
@@ -165,4 +165,13 @@ it('lets search engines into the shell, which stands in while the storage is dow
   expect(readFileSync(new URL('../../index.html', import.meta.url), 'utf8')).not.toContain(
     'noindex',
   );
+});
+
+it('leaves missing files to Cloudflare, which does not keep a 404', () => {
+  const file = (name: string) => new URL(`../../public/${name}`, import.meta.url);
+  // Cloudflare looks for the nearest 404.html. One at the top would switch off the dashboard's addresses
+  expect(existsSync(file('assets/404.html'))).toBe(true);
+  expect(existsSync(file('404.html'))).toBe(false);
+  // A rule for every address would answer a missing file with a page, kept for a year
+  expect(existsSync(file('_redirects'))).toBe(false);
 });
