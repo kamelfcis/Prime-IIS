@@ -30,7 +30,12 @@ function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) =>
   return (
     <section className="hero-navy grid grid-cols-1 overflow-hidden bg-secondary lg:grid-cols-[680fr_760fr]">
       <div className="relative flex flex-col justify-center gap-5 pt-1 pb-12 ps-[max(clamp(20px,5vw,80px),calc((100vw-var(--container))/2))] pe-[clamp(20px,5vw,80px)] lg:gap-7 lg:py-26 lg:pe-[clamp(20px,4vw,56px)]">
-        <Heading as="h1" size="hero-a" className="enter-slide max-sm:text-[33px]">
+        {/* Safari keeps an inherited color when a tablet is turned, so the texts name their own */}
+        <Heading
+          as="h1"
+          size="hero-a"
+          className="enter-slide text-white max-sm:text-[33px] lg:text-foreground"
+        >
           {text.heroTitle}
         </Heading>
         <Text className="enter max-w-130 [animation-delay:100ms] max-lg:text-navy-100 lg:text-[20px]">
@@ -90,7 +95,7 @@ function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) =>
               <li key={key}>
                 <SectionLink
                   section="products"
-                  className="inline-flex min-h-(--touch) items-center rounded-full border border-white/25 bg-white/8 px-4 text-[15px] font-semibold whitespace-nowrap"
+                  className="inline-flex min-h-(--touch) items-center rounded-full border border-white/25 bg-white/8 px-4 text-[15px] text-white font-semibold whitespace-nowrap"
                 >
                   {name}
                 </SectionLink>
@@ -101,7 +106,7 @@ function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) =>
         {isShown(site, 'profile') && (
           <SectionLink
             section="profile"
-            className="enter inline-flex min-h-(--touch) items-center self-start text-[16px] font-medium underline underline-offset-5 [animation-delay:300ms] max-lg:-my-2 lg:-mt-4"
+            className="enter inline-flex min-h-(--touch) items-center self-start text-[16px] font-medium text-white underline underline-offset-5 lg:text-foreground [animation-delay:300ms] max-lg:-my-2 lg:-mt-4"
           >
             {text.profileLink}
           </SectionLink>

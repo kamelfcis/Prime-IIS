@@ -129,7 +129,6 @@
 /* Template A below the wide layout: navy with a fine grid, and a picture cut at an angle */
 @utility hero-navy {
   @media (width < 64rem) {
-    color: #fff;
     background:
       linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
       linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
