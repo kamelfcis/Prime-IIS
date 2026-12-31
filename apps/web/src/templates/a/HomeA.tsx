@@ -147,7 +147,7 @@ export default function HomeA({ site }: TemplateProps<'a'>) {
                   />
                 </span>
                 <span className="flex flex-col gap-2 pt-5.5">
-                  <Heading as="h3" size="tile-a">
+                  <Heading as="h3" size="tile-a" className="max-sm:text-[20px]">
                     {name}
                   </Heading>
                   <Text className="text-[16.5px] text-steel-600">{description}</Text>
