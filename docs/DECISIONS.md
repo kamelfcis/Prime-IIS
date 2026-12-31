@@ -171,3 +171,4 @@
 | D-130 | The API may use at most 512 MB for its data and runs with a lower priority | The other projects come first when the server is busy |
 | D-131 | Keys are typed on the server by a person and stored in one private file | They never pass through chat, GitHub or a log |
 | D-132 | A backup is a complete SQLite file, and restoring needs an empty database | Any tool can read it, and a restore can never mix with other data |
+| D-133 | Asked for by the owner on 2026-12-31: sections arrive while scrolling, the menu glides, and the header stays at the top (72 px on phones). It uses the browser's own functions and no library | A library that takes over the wheel feels foreign on some devices. Pages stay complete without scripts, on paper and with reduced motion |

@@ -1,6 +1,7 @@
 import type { SiteSnapshot } from '@prime/shared';
 import { Suspense, useEffect, type ComponentType } from 'react';
 import { readFinishedPage } from '../site/finished-page';
+import { useArrivals } from '../site/motion';
 import { goToSection } from '../site/sections';
 import { useSite } from '../site/site-data';
 import { SiteHead } from '../site/SiteHead';
@@ -11,8 +12,14 @@ function GoToHash() {
   useEffect(() => {
     // In a finished page, the browser found the section by itself
     const isDrawn = readFinishedPage()?.path === window.location.pathname;
-    if (!isDrawn) goToSection(window.location.hash.slice(1));
+    if (!isDrawn) goToSection(window.location.hash.slice(1), { glide: false });
   }, []);
+  return null;
+}
+
+/** Stands beside the content, so it starts when the content is there. */
+function Arrivals({ of }: { of: SiteSnapshot }) {
+  useArrivals(of);
   return null;
 }
 
@@ -28,6 +35,7 @@ export function HomePage() {
       <Suspense fallback={<div className="min-h-dvh" />}>
         <Home site={site} />
         <GoToHash />
+        <Arrivals of={site} />
       </Suspense>
     </>
   );

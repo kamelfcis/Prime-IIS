@@ -23,6 +23,13 @@ beforeEach(() => {
     unobserve() {}
     disconnect() {}
   };
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
 });
 
 afterEach(() => {

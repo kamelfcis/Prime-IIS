@@ -8,6 +8,16 @@
 | `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
 
+## Motion on the website, 2026-12-31
+
+| Check | Result |
+|---|---|
+| Browser tests, Chromium | 355 of 355 passed. After a last change to template C, the 52 tests of the website's look and motion passed again |
+| Pictures of the phone view | Renewed. Below the header they are the same as before |
+| Lighthouse, mobile, the middle of three runs | Speed 99 to 100 in all templates and languages, the rest 100 |
+
+**Found and fixed:** template C first fell to 90 for speed, because its largest text began invisible.
+
 ## Phase 10, 2026-12-30
 
 | Check | Result |

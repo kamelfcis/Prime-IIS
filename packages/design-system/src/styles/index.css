@@ -82,6 +82,77 @@
   }
 }
 
+/* The website: its header stays at the top, and sections stop right below it */
+[data-surface='site'] {
+  --header-height: 72px;
+  scroll-padding-top: var(--header-height);
+  @media (min-width: 768px) {
+    --header-height: 88px;
+  }
+}
+
+/* A line under the menu entry that is pointed at or being read */
+@utility nav-line {
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 6px;
+    height: 2px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-slow) var(--easing);
+  }
+  &:dir(rtl)::after {
+    transform-origin: right;
+  }
+  &:is(:hover, [aria-current])::after {
+    transform: none;
+  }
+}
+
+/* The first screen. The largest text is never invisible, because the page would feel slower */
+@utility enter {
+  animation: enter 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@utility enter-slide {
+  animation: enter-slide 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@utility enter-picture {
+  animation: enter-picture 1600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes enter-slide {
+  from {
+    transform: translateY(24px);
+  }
+}
+@keyframes enter-picture {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+/* The header lifts off the page with the first movement */
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 96px;
+  }
+}
+@keyframes header-lift {
+  to {
+    box-shadow: 0 8px 28px rgb(11 18 32 / 0.14);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
