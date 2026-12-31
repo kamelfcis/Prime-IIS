@@ -24,9 +24,9 @@ function Row({ brands, isCopy = false }: { brands: Brands; isCopy?: boolean }) {
           key={id}
           lang="en"
           className={cn(
-            'flex h-24 w-46 shrink-0 items-center justify-center rounded-sm border px-5 text-center sm:h-30 sm:w-60',
+            'brand-tile flex h-24 w-46 shrink-0 items-center justify-center px-5 text-center sm:h-32 sm:w-62',
             // Logos are made for white paper, so they also get it in the dark template
-            logo ? 'border-steel-200 bg-white' : 'bg-background',
+            logo && 'brand-tile-paper',
           )}
         >
           {logo ? (
