@@ -233,7 +233,7 @@ export function layoutFaults(page: Page): Promise<string[]> {
     );
     for (const el of controls) {
       const box = el.getBoundingClientRect();
-      const inScroller = el.closest('[role="region"], [role="tablist"]');
+      const inScroller = el.closest('[role="region"], [role="tablist"], .swipe-row');
       if (!inScroller && (box.left < -0.5 || box.right > root.clientWidth + 0.5)) {
         faults.push(`${name(el)} is outside the window`);
       }

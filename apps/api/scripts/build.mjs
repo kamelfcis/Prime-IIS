@@ -8,7 +8,12 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url),
 rmSync(new URL('../dist', import.meta.url), { recursive: true, force: true });
 await build({
   absWorkingDir: root,
-  entryPoints: ['src/server.ts', 'src/owner.ts', 'src/media.ts'],
+  entryPoints: {
+    server: 'src/server.ts',
+    owner: 'src/owner.ts',
+    media: 'src/media.ts',
+    db: '../../packages/database/src/cli.ts',
+  },
   outdir: 'dist',
   bundle: true,
   platform: 'node',

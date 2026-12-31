@@ -8,6 +8,20 @@
 | `pnpm test:cloud` | Tests against real Turso. Runs only in the Turso workflow |
 | `pnpm test:e2e` | Builds everything, then runs the browser tests |
 
+## Motion, brands, phones and search engines, 2026-12-31
+
+| Check | Result |
+|---|---|
+| Unit and API tests | 567 passed, 1 skipped |
+| Browser tests, Chromium | 359 of 359 passed |
+| Pictures of the website | Renewed for the new brands and phone view, and looked at |
+| Lighthouse, mobile, local copy, the middle of three runs | Speed 99 to 100 in all templates and languages, the rest 100 |
+| PageSpeed Insights on www.primeiis.com, before this release | Mobile 99, 100, 92, 100. Desktop 100 in all four, after Cloudflare's analytics script was switched off |
+
+**Found and fixed:** template C first fell to 90 for speed, because its largest text began invisible. With reduced motion, delayed texts still waited. Cloudflare put its analytics script into every page although it was never chosen, and the page's policy blocked it with an error.
+
+**Not tested yet:** Safari and Firefox with these changes. They run in GitHub Actions before the merge.
+
 ## Phase 10, 2026-12-30
 
 | Check | Result |

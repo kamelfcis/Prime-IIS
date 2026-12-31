@@ -172,10 +172,10 @@ export async function readContent({ db, library, log }: Options): Promise<Publis
         quoteNeeds: language === 'ar' ? row.quoteNeedsAr : row.quoteNeedsEn,
         picture: picture(row.mediaId),
       })),
-      brands: brandRows.map(({ id, name, logoMediaId }) => ({
+      brands: brandRows.map(({ id, name, logoMediaId, logoShown }) => ({
         id,
         name,
-        logo: picture(logoMediaId),
+        logo: logoShown ? picture(logoMediaId) : null,
       })),
       social: links.map(({ platform, label, url }) => ({ platform, label, url })),
       texts,

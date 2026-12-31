@@ -1,12 +1,14 @@
 import { Button, cn } from '@prime/design-system';
 import type { SitePicture } from '@prime/shared';
 import { useText } from '../../lib/i18n';
+import { BrandNames } from '../../site/BrandNames';
 import { ProfileSection } from '../../site/ProfileSection';
 import { QuoteLink } from '../../site/QuoteLink';
 import { QuoteSection } from '../../site/QuoteSection';
+import { SectionLink } from '../../site/SectionLink';
 import { isShown } from '../../site/sections';
 import { SITE_TEXT } from '../../site/texts';
-import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
+import { Heading, Picture, Section, SWIPE_ROW, Text } from '../../site/ui';
 import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
 import { MotorStage } from './MotorStage';
@@ -95,7 +97,7 @@ export default function HomeB({ site }: TemplateProps<'b'>) {
         className={cn(followsServices && 'pt-0')}
       >
         <Heading size="strong">{text.productsTitle}</Heading>
-        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ul className={cn('grid grid-cols-1 gap-4 lg:grid-cols-2', SWIPE_ROW)}>
           {categories.map(({ id, name, description, picture }) => (
             <Tile key={id} picture={pictures[id] ?? picture} name={name} body={description} />
           ))}
@@ -132,20 +134,20 @@ export default function HomeB({ site }: TemplateProps<'b'>) {
     <div className="on-dark bg-background text-foreground">
       <section className="overflow-hidden bg-(--stage-dark)">
         <div className="relative z-1 page-container grid grid-cols-1 items-end gap-x-16 gap-y-6 pt-10 max-md:pb-8 lg:grid-cols-[minmax(0,820fr)_minmax(0,400fr)] lg:pt-14">
-          <Heading as="h1" size="hero-b">
+          <Heading as="h1" size="hero-b" className="enter-slide">
             {text.heroTitle}
           </Heading>
-          <div className="flex max-w-100 flex-col gap-6">
+          <div className="enter [animation-delay:150ms] flex max-w-100 flex-col gap-6">
             <Text className="text-[20px] text-navy-100">{text.heroBody}</Text>
             <div className="flex flex-wrap gap-3.5">
               {isShown(site, 'quote') && (
                 <Button asChild variant="primary" size="large">
-                  <a href="#quote">{labels.quote}</a>
+                  <SectionLink section="quote">{labels.quote}</SectionLink>
                 </Button>
               )}
               {isShown(site, 'profile') && (
                 <Button asChild size="large">
-                  <a href="#profile">{text.profileButton}</a>
+                  <SectionLink section="profile">{text.profileButton}</SectionLink>
                 </Button>
               )}
             </div>

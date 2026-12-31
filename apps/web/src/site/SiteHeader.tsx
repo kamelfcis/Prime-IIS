@@ -6,6 +6,7 @@ import logoReversed from '../assets/PRIME-IIS_horizontal_reversed.svg';
 import logo from '../assets/PRIME-IIS_horizontal_color.svg';
 import { useText } from '../lib/i18n';
 import { isFinishedPage } from './finished-page';
+import { useCurrentSection } from './motion';
 import { goToSection, isShown } from './sections';
 import { usePreviewSearch, useSite, whatsappLink } from './site-data';
 import { SECTION_KEYS, SITE_TEXT } from './texts';
@@ -25,17 +26,18 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   const other = language === 'ar' ? 'en' : 'ar';
   const home = `/${language}`;
   const sections = SECTION_KEYS.filter((key) => key === 'contact' || isShown(site, key));
+  const current = useCurrentSection(sections);
   const withQuote = isShown(site, 'quote');
   const ownLogo = tone === 'dark' ? company.logoReversed : company.logo;
 
   return (
     <header
       className={cn(
-        'text-foreground',
+        'site-header sticky top-0 z-(--layer-sticky) text-foreground',
         tone === 'dark' ? 'on-dark bg-(--stage-dark)' : 'border-b bg-background',
       )}
     >
-      <div className="page-container flex min-h-22 items-center gap-3 xl:gap-8">
+      <div className="page-container flex min-h-(--header-height) items-center gap-3 xl:gap-8">
         <Link
           to={home + search}
           aria-label={text.home}
@@ -55,7 +57,8 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
             <Link
               key={key}
               to={`${home}${search}#${key}`}
-              className="flex min-h-(--touch) items-center text-[16px] font-medium underline-offset-6 hover:underline"
+              aria-current={key === current ? 'location' : undefined}
+              className="nav-line relative flex min-h-(--touch) items-center text-[16px] font-medium"
             >
               {text.sections[key]}
             </Link>

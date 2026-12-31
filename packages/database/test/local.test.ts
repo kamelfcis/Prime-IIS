@@ -1,11 +1,14 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import {
+  auditLogs,
+  backupDatabase,
   connect,
+  copyDatabase,
   contentSections,
   contentTranslations,
   equipmentBrands,
@@ -14,6 +17,8 @@ import {
   mediaUsages,
   pendingMigrations,
   quotationItems,
+  quotations,
+  sessions,
   resolveDatabaseUrl,
   roles,
   runMigrations,
@@ -83,6 +88,7 @@ describe('new database', () => {
       '0001_locks',
       '0002_temporary_passwords',
       '0003_email_payload',
+      '0004_brand_logo_shown',
     ]);
   });
 });
@@ -226,5 +232,88 @@ describe('transfer', () => {
       'target database needs migrations',
     );
     expect(await source.db.select().from(roles)).toHaveLength(4);
+  });
+});
+
+describe('backup and restore', () => {
+  async function used(name: string): Promise<Connection> {
+    const c = await ready(name);
+    await seedSamples(c);
+    await c.db.insert(adminUsers).values({
+      id: 'u1',
+      email: 'a@example.com',
+      name: 'A',
+      passwordHash: 'x',
+      roleId: 'role-owner',
+    });
+    const now = new Date();
+    await c.db
+      .insert(sessions)
+      .values({ idHash: 'h', userId: 'u1', lastSeenAt: now, expiresAt: now });
+    await c.db.insert(auditLogs).values({ action: 'user.created', summary: 'A', actorId: 'u1' });
+    // An issued quotation is locked, and a revision refers to it
+    await c.db
+      .update(quotations)
+      .set({ status: 'issued', issuedSnapshot: { text: 'عرض سعر' } })
+      .where(eq(quotations.id, 'sample-quotation'));
+    await c.db.insert(quotations).values({
+      id: 'a-revision',
+      reference: 'SAMPLE-Q-1-R1',
+      language: 'ar',
+      customerCompany: 'مصنع',
+      currency: 'EGP',
+      taxBp: 0,
+      subtotalMinor: 0,
+      taxMinor: 0,
+      totalMinor: 0,
+      revisionOf: 'sample-quotation',
+    });
+    return c;
+  }
+
+  it('brings everything back into an empty database, with its locks', async () => {
+    const source = await used('backup-source');
+    const target = path.join(folder, 'backups');
+    const { file: copy, lines } = await backupDatabase(source, target);
+    expect(readdirSync(target)).toEqual([path.basename(copy)]);
+    expect(lines.length).toBeGreaterThan(33);
+
+    const saved = await connect({ url: pathToFileURL(copy).href });
+    const restored = await connect({ url: file('restored') });
+    open.push(saved, restored);
+    await copyDatabase(saved, restored);
+
+    expect(await pendingMigrations(restored)).toEqual([]);
+    for (const table of [quotations, quotationItems, auditLogs, services, contentTranslations]) {
+      expect(await restored.db.select().from(table)).toEqual(await source.db.select().from(table));
+    }
+    // Nobody stays signed in
+    expect(await restored.db.select().from(sessions)).toEqual([]);
+    await expect(
+      restored.client.execute("update quotations set tax_bp = 1 where id = 'sample-quotation'"),
+    ).rejects.toThrow('issued quotation is locked');
+  });
+
+  it('never writes into a database that is in use', async () => {
+    const source = await used('backup-busy');
+    const target = await ready('backup-not-empty');
+    await expect(copyDatabase(source, target)).rejects.toThrow('not empty');
+  });
+
+  it('leaves no half copy behind, and keeps only the newest ones', async () => {
+    const target = path.join(folder, 'kept');
+    const empty = await connect({ url: file('backup-empty') });
+    open.push(empty);
+    await expect(backupDatabase(empty, target)).rejects.toThrow('source database is empty');
+    expect(readdirSync(target)).toEqual([]);
+
+    const source = await ready('backup-kept');
+    for (const day of [1, 2, 3]) {
+      await backupDatabase(source, target, { keep: 2, now: new Date(Date.UTC(2027, 0, day)) });
+    }
+    expect(readdirSync(target).sort()).toEqual([
+      'prime-iis-2027-01-02T00-00-00Z.db',
+      'prime-iis-2027-01-03T00-00-00Z.db',
+    ]);
   });
 });

@@ -27,9 +27,12 @@ export function repositoryRoot(): string {
   }
 }
 
+/** A database that is gone after closing it. */
+export const MEMORY = 'file::memory:';
+
 /** Turns "file:./apps/api/data/primeiis.db" into the full address of that file. */
 export function resolveDatabaseUrl(url: string): string {
-  if (!url.startsWith('file:') || url.startsWith('file://')) return url;
+  if (!url.startsWith('file:') || url.startsWith('file://') || url === MEMORY) return url;
   const file = path.resolve(repositoryRoot(), url.slice('file:'.length));
   mkdirSync(path.dirname(file), { recursive: true });
   return pathToFileURL(file).href;

@@ -11,11 +11,14 @@ const listOf = (site: SiteSnapshot, section: HomeSection) => {
 export const isShown = (site: SiteSnapshot, section: HomeSection) =>
   !site.hiddenSections.includes(section) && listOf(site, section)?.length !== 0;
 
+/** Someone who gets dizzy from movement says so in the settings of the device. */
+export const wantsStillness = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** Continues at a section, for keyboards and screen readers too. */
-export function goToSection(id: string): void {
+export function goToSection(id: string, { glide = true } = {}): void {
   const section = document.getElementById(id);
   if (!section) return;
   section.tabIndex = -1;
   section.focus({ preventScroll: true });
-  section.scrollIntoView();
+  section.scrollIntoView({ behavior: glide && !wantsStillness() ? 'smooth' : 'instant' });
 }

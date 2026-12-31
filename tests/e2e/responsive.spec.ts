@@ -14,6 +14,8 @@ for (const [name, visit] of Object.entries(PAGES)) {
     });
 
     test(`${name}, ${language}: no accessibility faults`, async ({ page }) => {
+      // A text that is still fading in has a colour that nobody reads
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await visit(page, language);
       for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: 900 });

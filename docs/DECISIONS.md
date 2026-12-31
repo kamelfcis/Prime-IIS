@@ -161,3 +161,19 @@
 | D-125 | The content policy is a part of the built page, not of a server setting | The finished pages, the dashboard and the local tests all get the same rules |
 | D-126 | The first screen loads its two fonts early | Without it, the Arabic text changed its size while people read |
 | D-127 | Firefox and WebKit run the same journeys in GitHub Actions, without comparing pictures | Each browser draws letters a little differently |
+
+## Made in Phase 11
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-128 | A release is built elsewhere and arrives on the server as one checked file (replaces the runner in ARCHITECTURE) | Other live projects share the server. It never builds, and no outside program can start anything on it |
+| D-129 | The API uses port 4310, an own Node, an own tunnel and accounts of its own, all in `C:\PrimeIIS` | Port 4000 and the installed Node belong to other projects |
+| D-130 | The API may use at most 512 MB for its data and runs with a lower priority | The other projects come first when the server is busy |
+| D-131 | Keys are typed on the server by a person and stored in one private file | They never pass through chat, GitHub or a log |
+| D-132 | A backup is a complete SQLite file, and restoring needs an empty database | Any tool can read it, and a restore can never mix with other data |
+| D-133 | Asked for by the owner on 2026-12-31: sections arrive while scrolling, the menu glides, and the header stays at the top (72 px on phones). It uses the browser's own functions and no library | A library that takes over the wheel feels foreign on some devices. Pages stay complete without scripts, on paper and with reduced motion |
+| D-134 | Asked for by the owner on 2026-12-31: the brands pass by as a belt, and the dashboard decides for each brand whether its logo or its name appears. Replaces the rule in D-103 that a logo needs a written permission: the field now notes the source and whether there is a permission | The owner decides about the use of the logos. The notice that no authorised dealership is claimed stays below them |
+| D-135 | Everything that moves for longer than five seconds has a button to stop it | WCAG 2.2.2 |
+| D-136 | On phones the products are one row to swipe through, and a bar with the quotation and WhatsApp stays at the bottom until the form | The page is a fifth shorter, and the request is always one touch away |
+| D-137 | The styles stay in a file of their own | Written into the page they made the first picture later: 1.05 s against 0.85 s, the middle of five runs each |
+| D-138 | Titles for search engines begin with what people look for, and the company is described with its services | Asked for by the owner on 2026-12-31 |

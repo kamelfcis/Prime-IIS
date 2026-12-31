@@ -245,7 +245,7 @@ export const CATEGORIES: (typeof s.productCategories.$inferInsert)[] = CATEGORY_
   }),
 );
 
-/** Names only. A logo needs the brand owner's written permission. */
+/** Names only. The owner adds logos in the dashboard. */
 export const BRANDS: (typeof s.equipmentBrands.$inferInsert)[] = [
   'ABB',
   'Siemens',

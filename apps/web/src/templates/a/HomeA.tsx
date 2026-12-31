@@ -1,11 +1,13 @@
 import { Button, cn } from '@prime/design-system';
 import type { SitePicture } from '@prime/shared';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { BrandNames } from '../../site/BrandNames';
 import { ProfileSection } from '../../site/ProfileSection';
 import { QuoteLink } from '../../site/QuoteLink';
 import { QuoteSection } from '../../site/QuoteSection';
+import { SectionLink } from '../../site/SectionLink';
 import { goToSection, isShown } from '../../site/sections';
-import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
+import { Heading, Picture, Section, SWIPE_ROW, Text } from '../../site/ui';
 import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
 
@@ -22,12 +24,15 @@ function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) =>
   return (
     <section className="grid grid-cols-1 overflow-hidden bg-secondary lg:grid-cols-[680fr_760fr]">
       <div className="flex flex-col justify-center gap-7 py-14 ps-[max(clamp(20px,5vw,80px),calc((100vw-var(--container))/2))] pe-[clamp(20px,4vw,56px)] lg:py-26">
-        <Heading as="h1" size="hero-a">
+        <Heading as="h1" size="hero-a" className="enter-slide">
           {text.heroTitle}
         </Heading>
-        <Text className="max-w-130 text-[20px]">{text.heroBody}</Text>
+        <Text className="enter [animation-delay:100ms] max-w-130 text-[20px]">{text.heroBody}</Text>
         {withQuote && (
-          <form onSubmit={submit} className="flex w-full max-w-140 flex-col gap-2.5">
+          <form
+            onSubmit={submit}
+            className="enter [animation-delay:200ms] flex w-full max-w-140 flex-col gap-2.5"
+          >
             <label htmlFor={id} className="text-[16px] font-semibold">
               {text.partLabel}
             </label>
@@ -45,19 +50,19 @@ function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) =>
           </form>
         )}
         {isShown(site, 'profile') && (
-          <a
-            href="#profile"
-            className="-mt-4 inline-flex min-h-(--touch) items-center self-start text-[16px] font-medium underline underline-offset-5"
+          <SectionLink
+            section="profile"
+            className="enter [animation-delay:300ms] -mt-4 inline-flex min-h-(--touch) items-center self-start text-[16px] font-medium underline underline-offset-5"
           >
             {text.profileLink}
-          </a>
+          </SectionLink>
         )}
       </div>
       <Picture
         picture={pictures.hero}
         priority
         sizes="(min-width: 1024px) 54vw, 100vw"
-        className="h-full max-h-[62vh] min-h-70 w-full object-cover lg:max-h-none lg:min-h-160 lg:lean-start"
+        className="enter-picture h-full max-h-[62vh] min-h-70 w-full object-cover lg:max-h-none lg:min-h-160 lg:lean-start"
       />
     </section>
   );
@@ -124,7 +129,12 @@ export default function HomeA({ site }: TemplateProps<'a'>) {
           <Heading>{text.productsTitle}</Heading>
           <Text className="max-w-110 text-steel-600">{text.productsBody}</Text>
         </div>
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-7">
+        <ul
+          className={cn(
+            'grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-7',
+            SWIPE_ROW,
+          )}
+        >
           {categories.map(({ id, name, description, picture }) => (
             <li key={id}>
               <QuoteLink className="group flex flex-col">
@@ -137,7 +147,7 @@ export default function HomeA({ site }: TemplateProps<'a'>) {
                   />
                 </span>
                 <span className="flex flex-col gap-2 pt-5.5">
-                  <Heading as="h3" size="tile-a">
+                  <Heading as="h3" size="tile-a" className="max-sm:text-[20px]">
                     {name}
                   </Heading>
                   <Text className="text-[16.5px] text-steel-600">{description}</Text>

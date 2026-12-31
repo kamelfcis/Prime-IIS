@@ -21,6 +21,9 @@ const ar = {
   follow: 'تابعنا',
   privacy: 'سياسة الخصوصية',
   whatsapp: 'واتساب',
+  pause: 'أوقف حركة الماركات',
+  play: 'شغّل حركة الماركات',
+  quick: 'تواصل سريع',
 };
 
 export type SectionKey = keyof typeof ar.sections;
@@ -48,6 +51,9 @@ export const SITE_TEXT: Texts<typeof ar> = {
     follow: 'Follow us',
     privacy: 'Privacy policy',
     whatsapp: 'WhatsApp',
+    pause: 'Stop the moving brands',
+    play: 'Move the brands',
+    quick: 'Quick contact',
   },
 };
 

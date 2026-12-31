@@ -77,16 +77,14 @@ Quotations, profiles and cards are printed from HTML by headless Chromium. It sh
 
 ## Hosting on the VPS
 
-The account name suggests Windows Server. This must be confirmed (D-05), but the design works on Windows and Linux.
+The server runs Windows Server 2022 and also serves other projects, which must not notice this one.
 
 - The API runs as a **Windows service**, restarts by itself, and listens on `127.0.0.1` only.
 - **Cloudflare Tunnel** (`cloudflared`, also a service) connects it to `api.primeiis.com`. No web port is opened, HTTPS is handled by Cloudflare, and the server address stays hidden.
 - Secrets sit in one environment file outside the application folder, readable only by the service account.
 - Each release has its own folder. Rollback points the service to the previous folder.
 
-**Deployment:** a GitHub Actions runner installed on the VPS pulls each approved release. Nobody has to share the server password, and no remote desktop session is needed.
-
-> A self-hosted runner must never serve a public repository: a stranger's pull request could run code on the server. The repository has to be private before this is set up.
+**Deployment:** a release is built outside the server and published as one file with a checksum. A script on the server checks it, copies the database, switches, and goes back by itself if the new release does not start. See [DEPLOYMENT](DEPLOYMENT.md).
 
 ## Testing real services
 

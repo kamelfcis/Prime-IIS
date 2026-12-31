@@ -29,6 +29,13 @@
       "when": 1798616540364,
       "tag": "0003_email_payload",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798707359029,
+      "tag": "0004_brand_logo_shown",
+      "breakpoints": true
     }
   ]
 }

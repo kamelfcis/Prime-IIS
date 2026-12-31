@@ -7,6 +7,8 @@ import { SkipLink } from '../lib/SkipLink';
 import { useFocusOnNavigation } from '../lib/use-focus-on-navigation';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { FALLBACK, isTemplateId, TEMPLATES } from '../templates/registry';
+import { GlideToSections } from './motion';
+import { QuickBar } from './QuickBar';
 import {
   PREVIEW_PARAMETER,
   SiteContext,
@@ -77,6 +79,7 @@ function Frame({ request, children }: { request: SiteRequest; children: ReactNod
           {children}
         </main>
         <SiteFooter />
+        {isHome && <QuickBar tone={tone} />}
       </div>
     </SiteContext>
   );
@@ -103,6 +106,7 @@ export function SiteLayout() {
           <NotFoundPage />
         </main>
       )}
+      <GlideToSections />
       {/* Every newly loaded page has the key "default", so the key alone would mix them up */}
       <ScrollRestoration getKey={({ key, pathname, hash }) => `${key} ${pathname}${hash}`} />
     </UiProvider>

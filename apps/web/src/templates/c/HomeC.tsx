@@ -1,11 +1,13 @@
 import { Button, cn } from '@prime/design-system';
 import { useId, useState } from 'react';
 import { useText, type Texts } from '../../lib/i18n';
+import { BrandNames } from '../../site/BrandNames';
 import { ProfileSection } from '../../site/ProfileSection';
 import { QuoteSection } from '../../site/QuoteSection';
+import { SectionLink } from '../../site/SectionLink';
 import { isShown } from '../../site/sections';
 import { SITE_TEXT } from '../../site/texts';
-import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
+import { Heading, Picture, Section, Text } from '../../site/ui';
 import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
 import { MotorDrawing } from './MotorDrawing';
@@ -64,7 +66,7 @@ function Hero({ site }: TemplateProps<'c'>) {
     <section className="bg-secondary pt-4 md:pt-6">
       <div className="page-container grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="flex flex-col justify-between gap-12 border bg-background p-[clamp(28px,4vw,56px)]">
-          <Heading as="h1" size="hero-c">
+          <Heading as="h1" size="hero-c" className="enter-slide">
             {/* Each sentence starts its own line, on wide screens too */}
             {text.heroTitle.split(/(?<=\.)\s+/).map((sentence) => (
               <span key={sentence} className="block text-balance">
@@ -72,17 +74,17 @@ function Hero({ site }: TemplateProps<'c'>) {
               </span>
             ))}
           </Heading>
-          <div className="flex flex-col gap-6.5">
+          <div className="enter-slide flex flex-col gap-6.5">
             <Text className="text-[20px]">{text.heroBody}</Text>
             <div className="flex flex-wrap gap-3.5">
               {isShown(site, 'quote') && (
                 <Button asChild variant="primary" size="large">
-                  <a href="#quote">{labels.quote}</a>
+                  <SectionLink section="quote">{labels.quote}</SectionLink>
                 </Button>
               )}
               {isShown(site, 'profile') && (
                 <Button asChild size="large">
-                  <a href="#profile">{text.profileButton}</a>
+                  <SectionLink section="profile">{text.profileButton}</SectionLink>
                 </Button>
               )}
             </div>

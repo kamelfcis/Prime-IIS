@@ -187,6 +187,9 @@ it('closes a sign-in when the password was replaced at the same moment', async (
   expect(await connection.db.select().from(sessions)).toHaveLength(0);
 });
 
+/** Twenty passwords are meant to take long, above all on Windows. */
+const SLOW = { timeout: 30_000 };
+
 describe('attempt limits', () => {
   it('stops after five wrong passwords, even with the right one', async () => {
     const { app } = setup();
@@ -212,7 +215,7 @@ describe('attempt limits', () => {
     expect(answers.every((res) => [401, 429].includes(res.status))).toBe(true);
   });
 
-  it('limits one address that tries many accounts', async () => {
+  it('limits one address that tries many accounts', SLOW, async () => {
     const { app } = setup();
     for (let i = 0; i < 20; i += 1) {
       await signIn(browser(app), `someone${i}@example.com`, 'wrong').expect(401);
@@ -221,7 +224,7 @@ describe('attempt limits', () => {
     await signIn(browser(app, '198.51.100.9'), emailOf('owner')).expect(204);
   });
 
-  it('does not believe an address that the visitor made up', async () => {
+  it('does not believe an address that the visitor made up', SLOW, async () => {
     const { app } = setup();
     for (let i = 0; i < 20; i += 1) {
       // The tunnel adds the real address at the end
