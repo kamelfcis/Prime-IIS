@@ -18,7 +18,7 @@ import {
   type Inquiry,
 } from '@prime/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileText, Mail, MessageCircle } from 'lucide-react';
+import { FileText, Mail } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api, ApiError, send } from '../../lib/api';
@@ -28,6 +28,7 @@ import { EmailDialog, EmailLog, useEmails } from '../emails/Emails';
 import { ERROR_TEXT } from '../errors';
 import { useFormatTime } from '../format';
 import { PageHeader } from '../PageHeader';
+import { WhatsAppIcon } from '../../site/WhatsAppIcon';
 import { useSession } from '../session';
 import { BackButton, EntryList, Panel, Timeline, useOpened } from './parts';
 import { INQUIRY_TONES, QUOTATION_TONES, SALES_TEXT } from './texts';
@@ -107,7 +108,7 @@ function Detail({ inquiry, onBack }: { inquiry: Inquiry; onBack: () => void }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <MessageCircle aria-hidden />
+                  <WhatsAppIcon />
                   {text.whatsapp}
                 </a>
               </Button>

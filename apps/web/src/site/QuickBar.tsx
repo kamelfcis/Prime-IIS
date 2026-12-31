@@ -1,11 +1,11 @@
 import { Button, cn } from '@prime/design-system';
-import { MessageCircle } from 'lucide-react';
 import { useText } from '../lib/i18n';
 import { useIsBetween } from './motion';
 import { isShown } from './sections';
 import { SectionLink } from './SectionLink';
 import { useSite, whatsappLink } from './site-data';
 import { SITE_TEXT } from './texts';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 /** On phones, the quotation is always one touch away: after the first screen, until the form. */
 export function QuickBar({ tone }: { tone: 'light' | 'dark' }) {
@@ -24,13 +24,13 @@ export function QuickBar({ tone }: { tone: 'light' | 'dark' }) {
         !isOpen && 'invisible translate-y-full',
       )}
     >
-      <Button asChild variant="primary" size="large" className="flex-1">
+      <Button asChild variant="action" size="site" className="flex-1">
         <SectionLink section="quote">{text.quote}</SectionLink>
       </Button>
       {whatsapp && (
-        <Button asChild size="large" className="px-4">
+        <Button asChild variant="whatsapp" size="site" className="px-4 [&_svg]:size-7">
           <a href={whatsappLink(whatsapp)} aria-label={text.whatsapp}>
-            <MessageCircle aria-hidden />
+            <WhatsAppIcon />
           </a>
         </Button>
       )}

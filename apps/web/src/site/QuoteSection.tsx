@@ -1,9 +1,9 @@
 import { Button, cn, Field } from '@prime/design-system';
 import { INQUIRY_NEEDS } from '@prime/shared';
-import { MessageCircle } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useText, type Texts } from '../lib/i18n';
 import { formatPhone, sendForm, useSite, whatsappLink } from './site-data';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import { Heading, Section, Text } from './ui';
 
 type Need = (typeof INQUIRY_NEEDS)[number];
@@ -97,7 +97,7 @@ const TEXT: Texts<{
   },
 };
 
-export const FIELD = 'min-h-12.5 rounded-sm px-3.5';
+export const FIELD = 'min-h-13 rounded-[12px] px-4';
 const LABELS = '[&_label]:text-[15px]';
 
 /** Opens a ready message. The way out when the server cannot be reached. */
@@ -126,14 +126,14 @@ export function ReadyMessage({
       <Text>{intro}</Text>
       <div className="flex flex-wrap gap-3">
         {company.whatsapp && (
-          <Button asChild variant="primary" size="large">
+          <Button asChild variant="whatsapp" size="site" className="[&_svg]:size-6">
             <a href={whatsappLink(company.whatsapp, message)} target="_blank" rel="noreferrer">
-              <MessageCircle aria-hidden />
+              <WhatsAppIcon />
               {text.open}
             </a>
           </Button>
         )}
-        <Button size="large" onClick={onEdit}>
+        <Button size="site" onClick={onEdit}>
           {text.edit}
         </Button>
       </div>
@@ -165,9 +165,9 @@ function Receipt({ reference }: { reference: string }) {
       <p className="text-[21px] font-semibold">{text.received(reference)}</p>
       <Text>{text.receivedBody}</Text>
       {company.whatsapp && (
-        <Button asChild size="large">
+        <Button asChild variant="whatsapp" size="site" className="[&_svg]:size-6">
           <a href={whatsappLink(company.whatsapp, reference)} target="_blank" rel="noreferrer">
-            <MessageCircle aria-hidden />
+            <WhatsAppIcon />
             {text.open}
           </a>
         </Button>
@@ -346,8 +346,8 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
         )}
         <Button
           type="submit"
-          variant="primary"
-          size="large"
+          variant="action"
+          size="site"
           loading={isSending}
           className="sm:col-span-2"
         >

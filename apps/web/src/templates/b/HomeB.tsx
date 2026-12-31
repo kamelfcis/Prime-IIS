@@ -141,12 +141,12 @@ export default function HomeB({ site }: TemplateProps<'b'>) {
             <Text className="text-[20px] text-navy-100">{text.heroBody}</Text>
             <div className="flex flex-wrap gap-3.5">
               {isShown(site, 'quote') && (
-                <Button asChild variant="primary" size="large">
+                <Button asChild variant="action" size="site">
                   <SectionLink section="quote">{labels.quote}</SectionLink>
                 </Button>
               )}
               {isShown(site, 'profile') && (
-                <Button asChild size="large">
+                <Button asChild size="site">
                   <SectionLink section="profile">{text.profileButton}</SectionLink>
                 </Button>
               )}

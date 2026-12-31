@@ -177,3 +177,5 @@
 | D-136 | On phones the products are one row to swipe through, and a bar with the quotation and WhatsApp stays at the bottom until the form | The page is a fifth shorter, and the request is always one touch away |
 | D-137 | The styles stay in a file of their own | Written into the page they made the first picture later: 1.05 s against 0.85 s, the middle of five runs each |
 | D-138 | Titles for search engines begin with what people look for, and the company is described with its services | Asked for by the owner on 2026-12-31 |
+| D-139 | Template A below 1024 px starts with the picture cut at an angle, then navy with the form in a white card (chosen by the client out of three drawings) | The angled cut of the wide layout was lost on phones |
+| D-140 | Buttons of the website have white text on a deeper orange (`#E8650C` to `#C95206`), 19 px and bold. WhatsApp has its own green button and its real mark (Simple Icons, CC0). The dashboard keeps its buttons | White on the brand orange reaches a contrast of 2.8 only. Large bold text needs 3, and the new colors give 3.3 to 4.5 |
