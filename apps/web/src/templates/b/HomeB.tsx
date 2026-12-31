@@ -1,13 +1,14 @@
 import { Button, cn } from '@prime/design-system';
 import type { SitePicture } from '@prime/shared';
 import { useText } from '../../lib/i18n';
+import { BrandNames } from '../../site/BrandNames';
 import { ProfileSection } from '../../site/ProfileSection';
 import { QuoteLink } from '../../site/QuoteLink';
 import { QuoteSection } from '../../site/QuoteSection';
 import { SectionLink } from '../../site/SectionLink';
 import { isShown } from '../../site/sections';
 import { SITE_TEXT } from '../../site/texts';
-import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
+import { Heading, Picture, Section, SWIPE_ROW, Text } from '../../site/ui';
 import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
 import { MotorStage } from './MotorStage';
@@ -96,7 +97,7 @@ export default function HomeB({ site }: TemplateProps<'b'>) {
         className={cn(followsServices && 'pt-0')}
       >
         <Heading size="strong">{text.productsTitle}</Heading>
-        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ul className={cn('grid grid-cols-1 gap-4 lg:grid-cols-2', SWIPE_ROW)}>
           {categories.map(({ id, name, description, picture }) => (
             <Tile key={id} picture={pictures[id] ?? picture} name={name} body={description} />
           ))}

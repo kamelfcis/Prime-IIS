@@ -1,0 +1,1 @@
+ALTER TABLE `equipment_brands` ADD `logo_shown` integer DEFAULT true NOT NULL;

@@ -65,8 +65,10 @@ export const equipmentBrands = sqliteTable(
     scopeEn: text('scope_en').notNull().default(''),
     scopeAr: text('scope_ar').notNull().default(''),
     logoMediaId: mediaRef('logo_media_id'),
-    /** Where the brand owner's written permission is kept. A logo needs one. */
+    /** Where the logo comes from and what the brand owner allows. A logo needs it. */
     logoPermissionRef: text('logo_permission_ref'),
+    /** The dashboard can keep a logo and still show the name. */
+    logoShown: integer('logo_shown', { mode: 'boolean' }).notNull().default(true),
     ...listing(),
   },
   (t) => [

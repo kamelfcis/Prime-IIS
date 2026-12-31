@@ -33,6 +33,7 @@ const ar = {
   removePicture: 'شيل الصورة',
   oneEach: 'كل سطر عنصر.',
   none: 'بدون',
+  brandShows: { logo: 'اللوجو', name: 'الاسم' },
   kinds: {
     services: {
       title: 'الخدمات',
@@ -48,7 +49,7 @@ const ar = {
     },
     brands: {
       title: 'الماركات',
-      body: 'ماركات المعدات اللي بتوردها. أسماء بس، إلا لو معاك موافقة مكتوبة على اللوجو.',
+      body: 'ماركات المعدات اللي بتوردها. كل ماركة تظهر باسمها أو باللوجو.',
       add: 'ضيف ماركة',
       empty: 'لسه مفيش ماركات',
     },
@@ -89,7 +90,8 @@ const ar = {
     scopeAr: 'نطاق التوريد (عربي)',
     scopeEn: 'نطاق التوريد (إنجليزي)',
     logo: 'لوجو الماركة',
-    logoPermissionRef: 'مكان حفظ موافقة صاحب الماركة',
+    logoShown: 'اللي يظهر على الموقع',
+    logoPermissionRef: 'مصدر اللوجو وإذن صاحب الماركة',
     categoryId: 'الفئة',
     brandId: 'الماركة',
     partNumber: 'رقم القطعة',
@@ -230,6 +232,7 @@ export const CONTENT_TEXT: Texts<typeof ar> = {
     removePicture: 'Remove picture',
     oneEach: 'One per line.',
     none: 'None',
+    brandShows: { logo: 'The logo', name: 'The name' },
     kinds: {
       services: {
         title: 'Services',
@@ -245,7 +248,7 @@ export const CONTENT_TEXT: Texts<typeof ar> = {
       },
       brands: {
         title: 'Brands',
-        body: 'Brands of the equipment you supply. Names only, unless you have written permission for the logo.',
+        body: 'Brands of the equipment you supply. Each brand shows its name or its logo.',
         add: 'Add brand',
         empty: 'No brands yet',
       },
@@ -286,7 +289,8 @@ export const CONTENT_TEXT: Texts<typeof ar> = {
       scopeAr: 'Supply scope (Arabic)',
       scopeEn: 'Supply scope (English)',
       logo: 'Brand logo',
-      logoPermissionRef: 'Where the permission of the brand owner is kept',
+      logoShown: 'What the website shows',
+      logoPermissionRef: 'Source of the logo and permission of the brand owner',
       categoryId: 'Category',
       brandId: 'Brand',
       partNumber: 'Part number',

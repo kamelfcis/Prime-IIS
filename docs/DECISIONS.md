@@ -172,3 +172,8 @@
 | D-131 | Keys are typed on the server by a person and stored in one private file | They never pass through chat, GitHub or a log |
 | D-132 | A backup is a complete SQLite file, and restoring needs an empty database | Any tool can read it, and a restore can never mix with other data |
 | D-133 | Asked for by the owner on 2026-12-31: sections arrive while scrolling, the menu glides, and the header stays at the top (72 px on phones). It uses the browser's own functions and no library | A library that takes over the wheel feels foreign on some devices. Pages stay complete without scripts, on paper and with reduced motion |
+| D-134 | Asked for by the owner on 2026-12-31: the brands pass by as a belt, and the dashboard decides for each brand whether its logo or its name appears. Replaces the rule in D-103 that a logo needs a written permission: the field now notes the source and whether there is a permission | The owner decides about the use of the logos. The notice that no authorised dealership is claimed stays below them |
+| D-135 | Everything that moves for longer than five seconds has a button to stop it | WCAG 2.2.2 |
+| D-136 | On phones the products are one row to swipe through, and a bar with the quotation and WhatsApp stays at the bottom until the form | The page is a fifth shorter, and the request is always one touch away |
+| D-137 | The styles stay in a file of their own | Written into the page they made the first picture later: 1.05 s against 0.85 s, the middle of five runs each |
+| D-138 | Titles for search engines begin with what people look for, and the company is described with its services | Asked for by the owner on 2026-12-31 |

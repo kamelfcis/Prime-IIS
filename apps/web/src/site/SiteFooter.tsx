@@ -10,9 +10,17 @@ import { SITE_TEXT } from './texts';
 const LINK =
   'inline-flex min-h-(--touch) items-center text-navy-100 underline-offset-4 hover:text-white hover:underline';
 
-function Column({ title, children }: { title: string; children: ReactNode }) {
+function Column({
+  title,
+  className,
+  children,
+}: {
+  title: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div>
+    <div className={className}>
       <h2 className="mb-1.5 font-sans text-[17px] font-semibold text-white">{title}</h2>
       <ul className="text-[16px]">{children}</ul>
     </div>
@@ -37,9 +45,9 @@ export function SiteFooter() {
 
   return (
     <footer id="contact" className="on-dark bg-background text-navy-100">
-      <div className="page-container pt-16 pb-10 md:pt-22">
-        <div className="grid grid-cols-1 gap-x-10 gap-y-11 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+      <div className="page-container pt-14 pb-8 md:pb-10 md:pt-22">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 sm:gap-x-10 sm:gap-y-11 lg:grid-cols-4">
+          <div className="max-sm:col-span-2">
             <img
               src={company.logoReversed?.url ?? logo}
               alt={company.name}
@@ -53,7 +61,7 @@ export function SiteFooter() {
             </p>
           </div>
           {isShown(site, 'services') && core.length > 0 && (
-            <Column title={text.sections.services}>
+            <Column title={text.sections.services} className="max-sm:col-span-2">
               {core.map(({ id, name }) => (
                 <li key={id}>
                   <Link to={`/${language}${search}#services`} className={LINK}>
@@ -85,7 +93,7 @@ export function SiteFooter() {
             </Column>
           )}
         </div>
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-x-8 border-t pt-6.5 text-[15px] text-navy-300">
+        <div className="mt-10 flex md:mt-16 flex-wrap items-center justify-between gap-x-8 border-t pt-6.5 text-[15px] text-navy-300">
           <span className="ltr-value">© {company.name}</span>
           {site.privacy && (
             <Link to={`/${language}/privacy${search}`} className={cn(LINK, '-my-3')}>

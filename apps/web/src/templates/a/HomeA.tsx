@@ -1,12 +1,13 @@
 import { Button, cn } from '@prime/design-system';
 import type { SitePicture } from '@prime/shared';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { BrandNames } from '../../site/BrandNames';
 import { ProfileSection } from '../../site/ProfileSection';
 import { QuoteLink } from '../../site/QuoteLink';
 import { QuoteSection } from '../../site/QuoteSection';
 import { SectionLink } from '../../site/SectionLink';
 import { goToSection, isShown } from '../../site/sections';
-import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
+import { Heading, Picture, Section, SWIPE_ROW, Text } from '../../site/ui';
 import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
 
@@ -128,7 +129,12 @@ export default function HomeA({ site }: TemplateProps<'a'>) {
           <Heading>{text.productsTitle}</Heading>
           <Text className="max-w-110 text-steel-600">{text.productsBody}</Text>
         </div>
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-7">
+        <ul
+          className={cn(
+            'grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-7',
+            SWIPE_ROW,
+          )}
+        >
           {categories.map(({ id, name, description, picture }) => (
             <li key={id}>
               <QuoteLink className="group flex flex-col">

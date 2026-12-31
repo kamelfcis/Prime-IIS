@@ -1,12 +1,13 @@
 import { Button, cn } from '@prime/design-system';
 import { useId, useState } from 'react';
 import { useText, type Texts } from '../../lib/i18n';
+import { BrandNames } from '../../site/BrandNames';
 import { ProfileSection } from '../../site/ProfileSection';
 import { QuoteSection } from '../../site/QuoteSection';
 import { SectionLink } from '../../site/SectionLink';
 import { isShown } from '../../site/sections';
 import { SITE_TEXT } from '../../site/texts';
-import { BrandNames, Heading, Picture, Section, Text } from '../../site/ui';
+import { Heading, Picture, Section, Text } from '../../site/ui';
 import { SectionsInOrder, type Sections } from '../SectionsInOrder';
 import type { TemplateProps } from '../registry';
 import { MotorDrawing } from './MotorDrawing';

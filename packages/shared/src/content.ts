@@ -63,6 +63,7 @@ export const itemInputSchemas = {
       scopeEn: optional(300),
       mediaId,
       logoPermissionRef: optional(300),
+      logoShown: z.boolean().default(true),
     })
     .refine((brand) => !brand.mediaId || brand.logoPermissionRef, {
       path: ['logoPermissionRef'],

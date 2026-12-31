@@ -1,12 +1,12 @@
 import { cn } from '@prime/design-system';
-import type { SitePicture, SiteSnapshot } from '@prime/shared';
-import type { ComponentProps, ReactNode } from 'react';
+import type { SitePicture } from '@prime/shared';
+import type { ComponentProps } from 'react';
 
 const SPACE = {
-  xl: 'py-[clamp(74px,8.33vw,120px)]',
-  l: 'py-[clamp(69px,7.78vw,112px)]',
-  m: 'py-[clamp(62px,7vw,100px)]',
-  s: 'py-[clamp(55px,6.11vw,88px)]',
+  xl: 'py-[clamp(60px,8.33vw,120px)]',
+  l: 'py-[clamp(56px,7.78vw,112px)]',
+  m: 'py-[clamp(52px,7vw,100px)]',
+  s: 'py-[clamp(48px,6.11vw,88px)]',
 } as const;
 
 /** One band of the page. The id is the target of the menu links. */
@@ -19,10 +19,16 @@ export function Section({
 }: ComponentProps<'section'> & { space?: keyof typeof SPACE; innerClassName?: string }) {
   return (
     <section className={cn('text-foreground', SPACE[space], className)} {...props}>
-      <div className={cn('page-container flex flex-col gap-12', innerClassName)}>{children}</div>
+      <div className={cn('page-container flex flex-col gap-8 sm:gap-12', innerClassName)}>
+        {children}
+      </div>
     </section>
   );
 }
+
+/** On phones, a list of tiles becomes one row to swipe through. The next tile looks in from the side. */
+export const SWIPE_ROW =
+  'swipe-row max-sm:flex max-sm:gap-3.5 max-sm:*:w-[78vw] max-sm:*:shrink-0 max-sm:*:snap-start';
 
 const SIZES = {
   section: 'text-section',
@@ -101,41 +107,5 @@ export function Picture({
       decoding="async"
       className={className}
     />
-  );
-}
-
-export function BrandNames({
-  brands,
-  notice,
-}: {
-  brands: SiteSnapshot['brands'];
-  notice: ReactNode;
-}) {
-  return (
-    <>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] border-y">
-        {brands.map(({ id, name, logo }) => (
-          <li
-            key={id}
-            lang="en"
-            dir="ltr"
-            className="flex items-center justify-center px-4 py-10 text-center font-display text-[34px] leading-[1.1] font-semibold wrap-anywhere"
-          >
-            {logo ? (
-              // Logos are made for white paper, so they also get it in the dark template
-              <Picture
-                picture={logo}
-                alt={name}
-                sizes="180px"
-                className="h-16 w-45 bg-white object-contain p-2"
-              />
-            ) : (
-              name
-            )}
-          </li>
-        ))}
-      </ul>
-      <Text className="max-w-190 text-[15px] text-steel-600 dark:text-navy-300">{notice}</Text>
-    </>
   );
 }

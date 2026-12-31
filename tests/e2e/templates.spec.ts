@@ -185,7 +185,7 @@ test('the finished homepage needs neither the API nor scripts', async ({ page, b
   const context = await browser.newContext({ javaScriptEnabled: false });
   const plain = await context.newPage();
   await plain.goto('/en');
-  await expect(plain).toHaveTitle(/^PRIME IIS \|/);
+  await expect(plain).toHaveTitle(/\| PRIME IIS$/);
   await expect(plain.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(plain.locator('link[hreflang=ar]')).toHaveAttribute('href', /\/ar$/);
   await expect(plain.getByText('Motor maintenance', { exact: true }).first()).toBeVisible();

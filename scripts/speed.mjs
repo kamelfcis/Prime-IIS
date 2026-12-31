@@ -9,7 +9,16 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { brotliCompressSync, constants } from 'node:zlib';
 
-const run = promisify(execFile);
+const execute = promisify(execFile);
+/** Lighthouse sometimes misses the start of a page and asks to be run again. */
+async function run(command, args, options, attempts = 4) {
+  try {
+    return await execute(command, args, options);
+  } catch (error) {
+    if (attempts === 1 || !String(error.stderr).includes('NO_NAVSTART')) throw error;
+    return run(command, args, options, attempts - 1);
+  }
+}
 const LIGHTHOUSE = 'lighthouse@13.9.1';
 const API = 'http://127.0.0.1:4000/v1';
 const WEB = 'http://localhost:5173';

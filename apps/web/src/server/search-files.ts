@@ -7,6 +7,7 @@ const escape = (text: string) =>
 export function searchFiles(
   website: string | null,
   paths: readonly string[],
+  published = new Date(),
 ): { key: string; html: string }[] {
   const root = website?.replace(/\/$/, '');
   const robots = ['User-agent: *', 'Disallow: /admin'];
@@ -18,6 +19,7 @@ export function searchFiles(
       [
         '  <url>',
         `    <loc>${address(language, path)}</loc>`,
+        `    <lastmod>${published.toISOString().slice(0, 10)}</lastmod>`,
         ...LANGUAGES.map(
           (other) =>
             `    <xhtml:link rel="alternate" hreflang="${other}" href="${address(other, path)}"/>`,

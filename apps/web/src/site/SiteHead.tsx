@@ -2,16 +2,18 @@ import { DEFAULT_LANGUAGE, LANGUAGES, type SiteSnapshot } from '@prime/shared';
 import { useSite } from './site-data';
 
 /** Company facts for search engines. Unknown ones are left out, never guessed. */
-function companyData({ company, social, seo, language }: SiteSnapshot) {
+function companyData(site: SiteSnapshot) {
+  const { company, social, seo, language, services } = site;
   const phone = company.phone ?? company.whatsapp;
   const email = company.salesEmail ?? company.email;
-  return {
-    '@context': 'https://schema.org',
+  const root = company.website?.replace(/\/$/, '');
+  const organization = {
     '@type': 'Organization',
+    ...(root ? { '@id': `${root}/#company` } : {}),
     name: company.name,
     legalName: company.fullName,
     description: seo.description,
-    ...(company.website ? { url: company.website } : {}),
+    ...(root ? { url: root } : {}),
     ...(company.logo ? { logo: company.logo.url } : {}),
     ...(company.address ? { address: company.address } : {}),
     ...(social.length ? { sameAs: social.map(({ url }) => url) } : {}),
@@ -26,7 +28,37 @@ function companyData({ company, social, seo, language }: SiteSnapshot) {
           },
         }
       : {}),
-    inLanguage: language,
+    ...(services.length
+      ? {
+          hasOfferCatalog: {
+            '@type': 'OfferCatalog',
+            name: language === 'ar' ? 'الخدمات' : 'Services',
+            itemListElement: services.map(({ name, description }) => ({
+              '@type': 'Offer',
+              itemOffered: { '@type': 'Service', name, description },
+            })),
+          },
+        }
+      : {}),
+  };
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      organization,
+      ...(root
+        ? [
+            {
+              '@type': 'WebSite',
+              '@id': `${root}/#website`,
+              url: root,
+              name: company.name,
+              alternateName: company.fullName,
+              inLanguage: LANGUAGES,
+              publisher: { '@id': `${root}/#company` },
+            },
+          ]
+        : []),
+    ],
   };
 }
 
@@ -55,8 +87,18 @@ export function SiteHead({
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={company.name} />
       <meta property="og:locale" content={language === 'ar' ? 'ar_EG' : 'en_GB'} />
+      <meta property="og:locale:alternate" content={language === 'ar' ? 'en_GB' : 'ar_EG'} />
       <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
-      {image && <meta property="og:image" content={image.url} />}
+      {/* Lets search engines show a large picture beside the result */}
+      <meta name="robots" content="max-image-preview:large" />
+      {image && (
+        <>
+          <meta property="og:image" content={image.url} />
+          <meta property="og:image:alt" content={image.alt} />
+          {image.width && <meta property="og:image:width" content={String(image.width)} />}
+          {image.height && <meta property="og:image:height" content={String(image.height)} />}
+        </>
+      )}
       {root && (
         <>
           <meta property="og:url" content={address(language)} />

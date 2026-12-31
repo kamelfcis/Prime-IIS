@@ -286,6 +286,16 @@ describe('lists of the website', () => {
     expect(site.brands.find(({ name }) => name === 'Rockwell')?.logo?.url).toContain('abb-logo');
     // Notes of the office never reach visitors
     expect(JSON.stringify(site)).not.toContain('Email of 3 May');
+
+    // The logo stays in the dashboard while the website shows the name
+    const at = `/v1/content/brands/${brand.id}`;
+    const { values, updatedAt } = (await agent.get(at).expect(200)).body as typeof brand;
+    await agent
+      .put(at)
+      .send({ ...values, logoShown: false, seenAt: updatedAt })
+      .expect(200);
+    const named = await draft(agent);
+    expect(named.brands.find(({ name }) => name === 'Rockwell')).toMatchObject({ logo: null });
   });
 
   it('keep categories and brands that products still use', async () => {

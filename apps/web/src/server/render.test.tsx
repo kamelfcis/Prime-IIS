@@ -112,6 +112,18 @@ describe('finished pages', () => {
     expect(JSON.parse(text).site.seo.title).toBe('</script><b>');
   });
 
+  it('tell search engines who the company is and what it offers', async () => {
+    const { renderSite } = await import('./render');
+    const html = (await renderSite(both('x'), 'a'))[2]?.html ?? '';
+    const data = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)?.[1] ?? '';
+    const [company, website] = (JSON.parse(data) as { '@graph': Record<string, unknown>[] })[
+      '@graph'
+    ];
+    expect(company).toMatchObject({ '@type': 'Organization', name: 'PRIME IIS' });
+    expect(JSON.stringify(company?.hasOfferCatalog)).toContain(site.services[0]?.name);
+    expect(website).toMatchObject({ '@type': 'WebSite', publisher: { '@id': company?.['@id'] } });
+  });
+
   it('refuse a build without a place for the page', () => {
     const page = { path: '/en', site, markup: '<div id="root">x</div>', files: [], fonts: [] };
     expect(() => toDocument('<html></html>', page)).toThrow('#root');

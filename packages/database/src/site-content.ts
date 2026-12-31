@@ -52,7 +52,7 @@ export const PRESENTATIONS: Presentations = {
       ],
       repairTitle: 'الصيانة والإصلاح',
       repairBody: 'نحدد العطل ونشرحه بوضوح ونصلح ما يمكن إصلاحه.',
-      brandsTitle: 'ماركات نورّدها ونصونها',
+      brandsTitle: 'ماركات نورّدها ونقوم بصيانتها',
       supportTitle: 'دعم فني عند الطلب',
     },
   },
@@ -203,8 +203,8 @@ export const PRESENTATIONS: Presentations = {
 /** Texts that all three designs share, as "section.field". */
 export const SHARED_TEXTS: Record<string, Pair> = {
   'brands.notice': {
-    en: 'Brand names belong to their owners. They describe equipment we supply or service, and do not indicate an authorised distributor agreement.',
-    ar: 'أسماء الماركات مملوكة لأصحابها، وتصف المعدات التي نورّدها أو نصونها، ولا تعني وجود وكالة معتمدة.',
+    en: 'Brand names and logos belong to their owners. They describe equipment we supply or service, and do not indicate an authorised distributor agreement.',
+    ar: 'أسماء الماركات وشعاراتها مملوكة لأصحابها، وتصف المعدات التي نورّدها أو نقوم بصيانتها، ولا تعني وجود وكالة معتمدة.',
   },
   'support.body': {
     en: 'These services are confirmed case by case, depending on scope and engineer availability.',
@@ -245,14 +245,16 @@ export const ABOUT_TEXTS: Record<'overview' | 'mission' | 'vision', Pair> = {
   },
 };
 
-/** For search engines. Built from the approved texts. */
+/** For search engines: what people look for comes first, the name of the company last. */
 export const HOME_SEO: Record<Language, { title: string; description: string }> = {
   en: {
-    title: 'PRIME IIS | Industrial electrical solutions for factories',
-    description: PRESENTATIONS.a.en.heroBody,
+    title: 'Motor, VFD and PLC supply and repair in Egypt | PRIME IIS',
+    description:
+      'PRIME IIS supplies factories in Egypt with electrical motors, VFDs, PLCs, breakers and spare parts, repairs motors and drives, and offers annual maintenance contracts.',
   },
   ar: {
-    title: 'PRIME IIS | حلول كهربائية صناعية للمصانع',
-    description: PRESENTATIONS.a.ar.heroBody,
+    title: 'توريد وصيانة المحركات ومغيرات السرعة وPLC في مصر | PRIME IIS',
+    description:
+      'تورّد PRIME IIS للمصانع في مصر المحركات الكهربائية ومغيرات السرعة VFD وأجهزة PLC والقواطع وقطع الغيار، وتصلح المحركات والمغيرات، وتقدّم عقود صيانة سنوية. اطلب عرض سعر.',
   },
 };

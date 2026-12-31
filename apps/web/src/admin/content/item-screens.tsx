@@ -348,7 +348,14 @@ export function BrandsScreen() {
   const { language } = useSession();
   const options: EditorOptions<'brands'> = {
     kind: 'brands',
-    blank: { name: '', scopeAr: '', scopeEn: '', mediaId: null, logoPermissionRef: '' },
+    blank: {
+      name: '',
+      scopeAr: '',
+      scopeEn: '',
+      mediaId: null,
+      logoPermissionRef: '',
+      logoShown: true,
+    },
     describe: ({ values }) => ({
       title: values.name,
       detail: language === 'ar' ? values.scopeAr : values.scopeEn,
@@ -376,6 +383,21 @@ export function BrandsScreen() {
           path={(of) => inLanguage('scope', of)}
         />
         <ItemPicture form={form} item={item} folder="brands" label={text.fields.logo} />
+        {form.values.mediaId && (
+          <Field label={text.fields.logoShown ?? ''}>
+            {(control) => (
+              <Select
+                {...control}
+                value={form.values.logoShown ? 'logo' : 'name'}
+                onValueChange={(value) => form.set('logoShown', value === 'logo')}
+                options={[
+                  { value: 'logo', label: text.brandShows.logo },
+                  { value: 'name', label: text.brandShows.name },
+                ]}
+              />
+            )}
+          </Field>
+        )}
         {(form.values.mediaId || form.values.logoPermissionRef) && (
           <Field
             required

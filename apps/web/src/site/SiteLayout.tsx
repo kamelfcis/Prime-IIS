@@ -8,6 +8,7 @@ import { useFocusOnNavigation } from '../lib/use-focus-on-navigation';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { FALLBACK, isTemplateId, TEMPLATES } from '../templates/registry';
 import { GlideToSections } from './motion';
+import { QuickBar } from './QuickBar';
 import {
   PREVIEW_PARAMETER,
   SiteContext,
@@ -78,6 +79,7 @@ function Frame({ request, children }: { request: SiteRequest; children: ReactNod
           {children}
         </main>
         <SiteFooter />
+        {isHome && <QuickBar tone={tone} />}
       </div>
     </SiteContext>
   );

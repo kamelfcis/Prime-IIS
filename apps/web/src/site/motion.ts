@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NavigationType, useLocation, useNavigationType } from 'react-router';
 import { goToSection, wantsStillness } from './sections';
 
@@ -104,24 +104,20 @@ export function GlideToSections() {
   return null;
 }
 
-/** The section that is being read, for the menu. */
-export function useCurrentSection(ids: readonly string[]): string | undefined {
-  const [current, setCurrent] = useState<string>();
-  const list = ids.join(' ');
+/** Looks again after every movement of the page, at most once for each picture on the screen. */
+function useWhileScrolling<T>(look: () => T, start: T): T {
+  const [found, setFound] = useState(start);
+  const latest = useRef(look);
+  useEffect(() => {
+    latest.current = look;
+  });
   useEffect(() => {
     let frame = 0;
-    function look() {
-      frame = 0;
-      const line = window.innerHeight * 0.4;
-      // The dashboard decides the order of the sections, so the menu does not know it
-      const reading = list.split(' ').find((id) => {
-        const box = document.getElementById(id)?.getBoundingClientRect();
-        return box && box.top <= line && box.bottom > line;
-      });
-      setCurrent(reading);
-    }
     const plan = () => {
-      frame ||= requestAnimationFrame(look);
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        setFound(latest.current());
+      });
     };
     plan();
     window.addEventListener('scroll', plan, { passive: true });
@@ -129,6 +125,28 @@ export function useCurrentSection(ids: readonly string[]): string | undefined {
       window.removeEventListener('scroll', plan);
       cancelAnimationFrame(frame);
     };
-  }, [list]);
-  return current;
+  }, []);
+  return found;
+}
+const boxOf = (id: string) => document.getElementById(id)?.getBoundingClientRect();
+
+/** The section that is being read, for the menu. */
+export function useCurrentSection(ids: readonly string[]): string | undefined {
+  return useWhileScrolling<string | undefined>(() => {
+    const line = window.innerHeight * 0.4;
+    // The dashboard decides the order of the sections, so the menu does not know it
+    return ids.find((id) => {
+      const box = boxOf(id);
+      return box && box.top <= line && box.bottom > line;
+    });
+  }, undefined);
+}
+
+/** True between the end of the first screen and the given section. */
+export function useIsBetween(id: string): boolean {
+  return useWhileScrolling(
+    () =>
+      window.scrollY > window.innerHeight * 0.6 && (boxOf(id)?.top ?? 0) > window.innerHeight * 0.9,
+    false,
+  );
 }

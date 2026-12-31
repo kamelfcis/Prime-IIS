@@ -48,6 +48,7 @@
     *,
     *::before,
     *::after {
+      animation-delay: 0s !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -86,8 +87,11 @@
 [data-surface='site'] {
   --header-height: 72px;
   scroll-padding-top: var(--header-height);
+  /* The bar at the bottom of a phone must not cover what has the focus */
+  scroll-padding-bottom: 80px;
   @media (min-width: 768px) {
     --header-height: 88px;
+    scroll-padding-bottom: 0;
   }
 }
 
@@ -136,6 +140,65 @@
 @keyframes enter-picture {
   from {
     transform: scale(1.06);
+  }
+}
+
+/* Tiles in one row, from edge to edge of a phone */
+@utility swipe-row {
+  @media (width < 40rem) {
+    --edge: clamp(20px, 5vw, 80px);
+    margin-inline: calc(-1 * var(--edge));
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+}
+
+/* Brands that pass by. Both rows move by their own width, then it looks as at the start */
+@utility brand-belt {
+  --belt-gap: 16px;
+  display: flex;
+  gap: var(--belt-gap);
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  @media (prefers-reduced-motion: reduce) {
+    mask-image: none;
+    padding-inline: 20px;
+  }
+}
+@utility brand-row {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 100%;
+  justify-content: space-around;
+  gap: var(--belt-gap);
+  animation: belt var(--belt-time) linear infinite;
+  &:lang(ar) {
+    animation-direction: reverse;
+  }
+  .brand-belt:is([data-paused], :hover) > & {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+    > li {
+      flex: 1 1 40%;
+      max-width: 240px;
+    }
+    &[aria-hidden] {
+      display: none;
+    }
+  }
+}
+@keyframes belt {
+  to {
+    transform: translateX(calc(-100% - var(--belt-gap)));
   }
 }
 

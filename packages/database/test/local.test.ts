@@ -88,6 +88,7 @@ describe('new database', () => {
       '0001_locks',
       '0002_temporary_passwords',
       '0003_email_payload',
+      '0004_brand_logo_shown',
     ]);
   });
 });

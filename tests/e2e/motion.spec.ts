@@ -94,3 +94,50 @@ test('the header stays at the top', async ({ page }) => {
   await page.locator('#profile').scrollIntoViewIfNeeded();
   await expect(page.getByRole('banner')).toBeInViewport();
 });
+
+test('the brands pass by, and a button stops them', async ({ page }) => {
+  await open(page, '/ar');
+  const brands = page.locator('#brands');
+  await brands.scrollIntoViewIfNeeded();
+  const first = brands.getByRole('listitem').filter({ hasText: 'ABB' });
+  // Screen readers hear every brand once
+  await expect(first).toHaveCount(1);
+  const left = () => first.evaluate((el) => el.getBoundingClientRect().left);
+  const start = await left();
+  await expect.poll(left).not.toBe(start);
+
+  await page.mouse.move(5, 5);
+  await brands.getByRole('button', { name: 'أوقف حركة الماركات' }).click();
+  await expect(brands.getByRole('button', { name: 'شغّل حركة الماركات' })).toBeVisible();
+  const stopped = await left();
+  await page.waitForTimeout(300);
+  expect(await left()).toBe(stopped);
+});
+
+test('the brands stand still with reduced motion', async ({ page }) => {
+  await openTemplate(page, 'a', 'en');
+  const brands = page.locator('#brands');
+  await expect(brands.getByRole('button')).toBeHidden();
+  await expect(brands.locator('li:visible')).toHaveCount(4);
+});
+
+test('on a phone, the quotation stays one touch away until the form', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '/en');
+  const bar = page.getByRole('complementary', { name: 'Quick contact' });
+  await expect(bar).toBeHidden();
+  await page.locator('#services').scrollIntoViewIfNeeded();
+  await expect(bar).toBeInViewport();
+  await bar.getByRole('link', { name: 'Request a quotation' }).click();
+  await expect(page.locator('#quote')).toBeFocused();
+  await expect(bar).toBeHidden();
+});
+
+test('on a phone, the products are one row to swipe through', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTemplate(page, 'b', 'ar');
+  const tiles = page.locator('#products li');
+  await tiles.last().scrollIntoViewIfNeeded();
+  await expect(tiles.last()).toBeInViewport();
+  await expect(tiles.first()).not.toBeInViewport();
+});
