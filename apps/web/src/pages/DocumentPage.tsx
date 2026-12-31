@@ -48,13 +48,13 @@ export function DocumentPage() {
         <h1 className="text-[26px] leading-tight font-bold">{isEnded ? text.ended : text.title}</h1>
         <p className="text-muted-foreground">{isEnded ? text.endedBody : text.body}</p>
         {isEnded ? (
-          <Button asChild size="large">
+          <Button asChild size="site">
             <a href={`/${language}#profile`}>{text.again}</a>
           </Button>
         ) : (
           <Button
             variant="action"
-            size="large"
+            size="site"
             loading={state === 'busy'}
             onClick={() => void open()}
           >

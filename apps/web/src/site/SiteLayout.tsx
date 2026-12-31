@@ -39,7 +39,7 @@ function LoadFailed({ reason, onRetry }: { reason: Failure; onRetry: () => void 
       <p className="mt-3 text-muted-foreground">
         {reason === 'access' ? text.previewFailed : text.loadFailedBody}
       </p>
-      <Button variant="action" size="large" className="mt-8" onClick={onRetry}>
+      <Button variant="action" size="site" className="mt-8" onClick={onRetry}>
         {text.retry}
       </Button>
     </main>

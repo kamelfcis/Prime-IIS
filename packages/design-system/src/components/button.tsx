@@ -30,14 +30,15 @@ export const buttonVariants = cva(
       },
       size: {
         default: 'min-h-(--control) px-4 text-small',
-        large: 'min-h-14 rounded-[12px] px-6 text-body',
+        large: 'min-h-13 rounded-sm px-6.5 text-body',
+        site: 'min-h-14 rounded-[12px] px-6 text-body',
         icon: 'size-(--control) p-0',
       },
     },
     compoundVariants: [
       {
         variant: ['action', 'whatsapp'],
-        size: 'large',
+        size: 'site',
         className: 'text-[19px] font-bold',
       },
     ],

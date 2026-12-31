@@ -24,11 +24,11 @@ export function QuickBar({ tone }: { tone: 'light' | 'dark' }) {
         !isOpen && 'invisible translate-y-full',
       )}
     >
-      <Button asChild variant="action" size="large" className="flex-1">
+      <Button asChild variant="action" size="site" className="flex-1">
         <SectionLink section="quote">{text.quote}</SectionLink>
       </Button>
       {whatsapp && (
-        <Button asChild variant="whatsapp" size="large" className="px-4 [&_svg]:size-7">
+        <Button asChild variant="whatsapp" size="site" className="px-4 [&_svg]:size-7">
           <a href={whatsappLink(whatsapp)} aria-label={text.whatsapp}>
             <WhatsAppIcon />
           </a>

@@ -77,7 +77,7 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
           {other === 'ar' ? 'العربية' : 'English'}
         </Link>
         {withQuote && (
-          <Button asChild variant="action" size="large" className="hidden sm:inline-flex">
+          <Button asChild variant="action" size="site" className="hidden sm:inline-flex">
             <Link to={`${home}${search}#quote`}>{text.quote}</Link>
           </Button>
         )}
@@ -108,14 +108,14 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
           </nav>
           <div className="flex flex-col gap-3 p-5">
             {withQuote && (
-              <Button asChild variant="action" size="large">
+              <Button asChild variant="action" size="site">
                 <Link to={`${home}${search}#quote`} onClick={() => setMenuOpen(false)}>
                   {text.quote}
                 </Link>
               </Button>
             )}
             {company.whatsapp && (
-              <Button asChild variant="whatsapp" size="large" className="[&_svg]:size-6">
+              <Button asChild variant="whatsapp" size="site" className="[&_svg]:size-6">
                 <a href={whatsappLink(company.whatsapp)}>
                   <WhatsAppIcon />
                   {text.whatsapp}

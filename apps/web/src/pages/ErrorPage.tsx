@@ -11,7 +11,7 @@ export function ErrorPage() {
       </p>
       <Button
         variant="action"
-        size="large"
+        size="site"
         className="mt-8"
         onClick={() => window.location.reload()}
       >

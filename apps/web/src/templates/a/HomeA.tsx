@@ -29,7 +29,7 @@ function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) =>
   }
   return (
     <section className="hero-navy grid grid-cols-1 overflow-hidden bg-secondary lg:grid-cols-[680fr_760fr]">
-      <div className="relative flex flex-col justify-center gap-5 pt-0 pb-12 ps-[max(clamp(20px,5vw,80px),calc((100vw-var(--container))/2))] pe-[clamp(20px,5vw,80px)] max-lg:-mt-3 lg:gap-7 lg:py-26 lg:pe-[clamp(20px,4vw,56px)]">
+      <div className="relative flex flex-col justify-center gap-5 pt-1 pb-12 ps-[max(clamp(20px,5vw,80px),calc((100vw-var(--container))/2))] pe-[clamp(20px,5vw,80px)] lg:gap-7 lg:py-26 lg:pe-[clamp(20px,4vw,56px)]">
         <Heading as="h1" size="hero-a" className="enter-slide max-sm:text-[33px]">
           {text.heroTitle}
         </Heading>
@@ -60,7 +60,7 @@ function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) =>
               <Button
                 type="submit"
                 variant="action"
-                size="large"
+                size="site"
                 className="max-sm:px-2.5 max-lg:flex-[1.4_1_auto]"
               >
                 {text.partButton}
@@ -72,7 +72,7 @@ function Hero({ site, onPart }: TemplateProps<'a'> & { onPart: (part: string) =>
                 <Button
                   asChild
                   variant="whatsapp"
-                  size="large"
+                  size="site"
                   className="px-4 max-sm:px-2.5 max-lg:flex-[1_1_auto] lg:hidden [&_svg]:size-6.5"
                 >
                   <a href={whatsappLink(site.company.whatsapp)}>

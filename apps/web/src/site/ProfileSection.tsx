@@ -108,7 +108,7 @@ export function ProfileSection({ className }: { className?: string }) {
                   />
                   <Button
                     type="submit"
-                    size="large"
+                    size="site"
                     loading={state === 'sending'}
                     className="max-sm:flex-1"
                   >

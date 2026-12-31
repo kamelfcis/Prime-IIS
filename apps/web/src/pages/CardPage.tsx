@@ -102,7 +102,7 @@ function Card({ card, language, slug }: { card: DigitalCard; language: Language;
           <h1 className="text-[30px] leading-tight font-bold wrap-anywhere">{name}</h1>
           {title && <p className="mt-1 text-[18px] font-medium text-primary-text">{title}</p>}
         </div>
-        <Button variant="action" size="large" onClick={save}>
+        <Button variant="action" size="site" onClick={save}>
           <UserPlus aria-hidden />
           {text.save}
         </Button>

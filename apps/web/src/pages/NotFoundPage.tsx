@@ -24,7 +24,7 @@ export function NotFoundPage() {
       <meta name="robots" content="noindex" />
       <h1 className="text-section leading-[1.1] font-bold">{text.title}</h1>
       <p className="mt-3 text-muted-foreground">{text.body}</p>
-      <Button asChild variant="action" size="large" className="mt-8">
+      <Button asChild variant="action" size="site" className="mt-8">
         <Link to={`/${language}`}>{text.home}</Link>
       </Button>
     </div>

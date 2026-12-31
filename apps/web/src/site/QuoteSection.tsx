@@ -126,14 +126,14 @@ export function ReadyMessage({
       <Text>{intro}</Text>
       <div className="flex flex-wrap gap-3">
         {company.whatsapp && (
-          <Button asChild variant="whatsapp" size="large" className="[&_svg]:size-6">
+          <Button asChild variant="whatsapp" size="site" className="[&_svg]:size-6">
             <a href={whatsappLink(company.whatsapp, message)} target="_blank" rel="noreferrer">
               <WhatsAppIcon />
               {text.open}
             </a>
           </Button>
         )}
-        <Button size="large" onClick={onEdit}>
+        <Button size="site" onClick={onEdit}>
           {text.edit}
         </Button>
       </div>
@@ -165,7 +165,7 @@ function Receipt({ reference }: { reference: string }) {
       <p className="text-[21px] font-semibold">{text.received(reference)}</p>
       <Text>{text.receivedBody}</Text>
       {company.whatsapp && (
-        <Button asChild variant="whatsapp" size="large" className="[&_svg]:size-6">
+        <Button asChild variant="whatsapp" size="site" className="[&_svg]:size-6">
           <a href={whatsappLink(company.whatsapp, reference)} target="_blank" rel="noreferrer">
             <WhatsAppIcon />
             {text.open}
@@ -347,7 +347,7 @@ function QuoteForm({ partNumber }: { partNumber: string }) {
         <Button
           type="submit"
           variant="action"
-          size="large"
+          size="site"
           loading={isSending}
           className="sm:col-span-2"
         >
