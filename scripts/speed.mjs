@@ -62,50 +62,54 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 1500));
   };
   const rows = [];
-  for (const template of ['a', 'b', 'c']) {
-    await switchTo(template);
-    for (const language of ['ar', 'en']) {
-      const reports = [];
-      for (let count = 0; count < RUNS; count += 1) {
-        const file = path.join(folder, `${template}-${language}-${count}.json`);
-        await run(
-          'pnpm',
-          [
-            ...['dlx', LIGHTHOUSE, `http://localhost:${PORT}/${language}`, '--quiet'],
-            ...['--output=json', `--output-path=${file}`],
-            '--chrome-flags=--headless=new --no-sandbox',
-          ],
-          { maxBuffer: 1e8 },
+  try {
+    for (const template of ['a', 'b', 'c']) {
+      await switchTo(template);
+      for (const language of ['ar', 'en']) {
+        const reports = [];
+        for (let count = 0; count < RUNS; count += 1) {
+          const file = path.join(folder, `${template}-${language}-${count}.json`);
+          await run(
+            'pnpm',
+            [
+              ...['dlx', LIGHTHOUSE, `http://localhost:${PORT}/${language}`, '--quiet'],
+              ...['--output=json', `--output-path=${file}`],
+              '--chrome-flags=--headless=new --no-sandbox',
+            ],
+            { maxBuffer: 1e8 },
+          );
+          reports.push(JSON.parse(await readFile(file, 'utf8')));
+        }
+        const scores = Object.fromEntries(
+          Object.keys(TARGETS).map((key) => [
+            key,
+            Math.round(middle(reports.map(({ categories }) => categories[key].score)) * 100),
+          ]),
         );
-        reports.push(JSON.parse(await readFile(file, 'utf8')));
+        const metric = (id) => middle(reports.map(({ audits }) => audits[id].numericValue));
+        const row = {
+          template: template.toUpperCase(),
+          language,
+          ...scores,
+          'LCP s': (metric('largest-contentful-paint') / 1000).toFixed(2),
+          'TBT ms': Math.round(metric('total-blocking-time')),
+          CLS: metric('cumulative-layout-shift').toFixed(3),
+          'KB in total': Math.round(metric('total-byte-weight') / 1024),
+        };
+        rows.push(row);
+        console.log(JSON.stringify(row));
+        if (Object.entries(TARGETS).some(([key, target]) => scores[key] < target)) hasFailed = true;
+        const failed = Object.values(reports[0].audits).filter(
+          ({ score, scoreDisplayMode }) =>
+            score !== null && score < 0.9 && scoreDisplayMode !== 'informative',
+        );
+        console.log('  below 90:', failed.map(({ id }) => id).join(', ') || 'nothing');
       }
-      const scores = Object.fromEntries(
-        Object.keys(TARGETS).map((key) => [
-          key,
-          Math.round(middle(reports.map(({ categories }) => categories[key].score)) * 100),
-        ]),
-      );
-      const metric = (id) => middle(reports.map(({ audits }) => audits[id].numericValue));
-      const row = {
-        template: template.toUpperCase(),
-        language,
-        ...scores,
-        'LCP s': (metric('largest-contentful-paint') / 1000).toFixed(2),
-        'TBT ms': Math.round(metric('total-blocking-time')),
-        CLS: metric('cumulative-layout-shift').toFixed(3),
-        'KB in total': Math.round(metric('total-byte-weight') / 1024),
-      };
-      rows.push(row);
-      console.log(JSON.stringify(row));
-      if (Object.entries(TARGETS).some(([key, target]) => scores[key] < target)) hasFailed = true;
-      const failed = Object.values(reports[0].audits).filter(
-        ({ score, scoreDisplayMode }) =>
-          score !== null && score < 0.9 && scoreDisplayMode !== 'informative',
-      );
-      console.log('  below 90:', failed.map(({ id }) => id).join(', ') || 'nothing');
     }
+  } finally {
+    // Also after a failed measurement
+    await switchTo(before);
   }
-  await switchTo(before);
   console.table(rows);
   if (process.env.SPEED_REPORT) {
     await writeFile(process.env.SPEED_REPORT, JSON.stringify(rows, null, 2));

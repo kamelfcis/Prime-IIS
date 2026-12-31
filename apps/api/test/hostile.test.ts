@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { adminUsers, connect, runMigrations, seedBase, type Connection } from '@prime/database';
 import { CLIENT_HEADER, FILE_NAME_HEADER, ITEM_KINDS } from '@prime/shared';
+import sharp from 'sharp';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
@@ -160,18 +161,27 @@ describe('strange requests', () => {
     }
     expect(forms.length).toBeGreaterThan(10);
     const faults: string[] = [];
+    const stale: string[] = [];
     let count = 0;
     for (const [method, address, body] of forms) {
-      for (const bad of spoil(body)) {
+      const { seenAt: first } = body as { seenAt?: string };
+      let seenAt = first;
+      for (const spoiled of spoil(body)) {
         count += 1;
-        const { status } = await agent[method](`/v1${address}`)
+        // Some strange values are allowed and saved. The next try needs the new version
+        const isCurrent = !!first && (spoiled as { seenAt?: unknown } | null)?.seenAt === first;
+        const bad = isCurrent ? { ...(spoiled as object), seenAt } : spoiled;
+        const { status, body: answer } = await agent[method](`/v1${address}`)
           .set('Content-Type', 'application/json')
           .send(JSON.stringify(bad));
+        if (isCurrent && status === 200) seenAt = answer.updatedAt;
+        if (isCurrent && status === 409) stale.push(address);
         if (isFault(status))
           faults.push(`${method} ${address} ${JSON.stringify(bad).slice(0, 200)}`);
       }
     }
     expect(faults).toEqual([]);
+    expect(stale).toEqual([]);
     expect(count).toBeGreaterThan(1000);
   }, 180_000);
 
@@ -182,8 +192,19 @@ describe('strange requests', () => {
         .set('Content-Type', 'image/png')
         .set(FILE_NAME_HEADER, name)
         .send(bytes);
-    for (const name of ['%', '..%2f..%2fx.png', '%00.png', 'x'.repeat(3000)]) {
-      expect((await upload(name, Buffer.from('no picture'))).status, name).toBe(422);
+    expect((await upload('x.png', Buffer.from('no picture'))).status).toBe(422);
+    const names = ['%', '..%2f..%2fx.png', '%00.png', `${'x'.repeat(3000)}.png`];
+    for (const [index, name] of names.entries()) {
+      // Each one is different, because the library stores the same picture only once
+      const picture = await sharp({
+        create: { width: 8 + index, height: 8, channels: 3, background: '#10243a' },
+      })
+        .png()
+        .toBuffer();
+      const { status, body } = await upload(name, picture);
+      expect(status, name).toBe(201);
+
+      expect(body.item.filename, name).toMatch(/^[^/\\\p{Cc}]{1,200}$/u);
     }
     const post = (body: string, type = 'application/json') =>
       request(app)

@@ -35,7 +35,7 @@
 
 | Test | What it proves |
 |---|---|
-| `quality.spec.ts` | Every screen shows that it loads, says when loading fails and recovers, and says when there is nothing. Every kind of button does something. The keyboard always shows where it is |
+| `quality.spec.ts` | The 15 screens of the menu show that they load, say when loading fails, and recover. Five lists say when they are empty. Every kind of button on 16 screens does something, and a refused change is reported. On six pages, the first 45 steps of the keyboard show where it is |
 | `phone.spec.ts` | Daily work at 375 px with touch |
 | `hostile.test.ts` | No address and no form can be broken with strange input |
 | `audit.test.ts` | Each change writes one entry in the log. A new action without a test fails |
