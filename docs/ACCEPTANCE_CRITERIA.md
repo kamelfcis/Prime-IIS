@@ -208,7 +208,7 @@ File paths under `modules/` are in `apps/api/src`, and `templates/`, `features/`
 | SEO-01 | §14 | Titles, descriptions, canonical, Open Graph, sitemap, robots, structured data | 06, 08 | `modules/publishing` | Present in HTML without JavaScript | `render.test.tsx`, `content.spec.ts` | PASSED |  |  |
 | SEO-02 | §14 | Language addresses and hreflang | 06 | `modules/publishing` | Each page links to the other language | `routes.test.tsx` | PASSED |  | D-10 |
 | PRF-01 | §14 | Lighthouse mobile: speed 90, accessibility 95, practices 95, SEO 95 | 10 | `apps/web` | Median of five runs per template and language | `scripts/speed.mjs`, local copy. Again on the real address in Phase 11 | PASSED |  |  |
-| TST-01 | §15 | Unit, API, cloud, end-to-end and visual tests; stand-ins labelled | 01 to 10 | `tests` | 22 listed journeys automated | 21 of 22 journeys. E2E-18 needs the Resend key | PASSED |  | Test keys |
+| TST-01 | §15 | Unit, API, cloud, end-to-end and visual tests; stand-ins labelled | 01 to 10 | `tests` | 22 listed journeys automated | 21 of 22 journeys. E2E-18 needs the Resend key | IN PROGRESS |  | Test keys |
 | OPR-01 | §16 | Launch: Pages, VPS, Turso, R2, Resend, domain | 11 | `docs/DEPLOYMENT` | Smoke test on the live address | smoke.e2e | NOT STARTED |  | D-05, M10 |
 | OPR-02 | §16 | Monitoring, backup, rollback | 11 | `docs/BACKUP_RECOVERY` | A real restore and a real rollback | manual | NOT STARTED |  |  |
 | DOC-01 | §18 | All listed documents kept current | 00 to 12 | `docs` | Reviewed at every gate | review | IN PROGRESS | [docs](../README.md) |  |
