@@ -1,17 +1,16 @@
 # Writes a copy of the whole database into C:\PrimeIIS\backups and keeps the newest 30.
 #   backup.ps1             now
-#   backup.ps1 -Schedule   every night at 03:20, server time
-param([switch]$Schedule)
+#   backup.ps1 -Schedule   every day. The server is ten hours behind Egypt, so 16:20 there is 02:20 at night
+param([switch]$Schedule, [string]$At = '16:20')
 . "$PSScriptRoot\common.ps1"
 Assert-Admin
 if ($Schedule) {
   # Beside the releases, so it stays the same when a release goes away
   Copy-Item "$PSScriptRoot\common.ps1", "$PSScriptRoot\backup.ps1" "$Root\service" -Force
-  $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File $Root\service\backup.ps1"
-  $trigger = New-ScheduledTaskTrigger -Daily -At '03:20'
-  $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
-  Register-ScheduledTask 'PRIME IIS backup' -Action $action -Trigger $trigger -Settings $settings -User 'SYSTEM' -RunLevel Highest -Force | Out-Null
-  'A copy is made every night at 03:20'
+  # The old tool, because it also works where Windows has lost the newer commands
+  & schtasks.exe /Create /F /TN 'PRIME IIS backup' /SC DAILY /ST $At /RU SYSTEM /RL HIGHEST /TR "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $Root\service\backup.ps1"
+  if ($LASTEXITCODE -ne 0) { throw 'The nightly copy could not be planned' }
+  "A copy is made every day at $At, server time"
   return
 }
 $log = "$Root\logs\backup.log"

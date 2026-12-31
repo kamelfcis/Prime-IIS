@@ -3,7 +3,7 @@
 | Data | Protected by | Goes back to |
 |---|---|---|
 | Database | Turso's own history | any moment of the last day |
-| Database | A complete copy every night at 03:20, and before every release. The newest 30 stay in `C:\PrimeIIS\backups` | the last copy |
+| Database | A complete copy every night at 02:20 Egyptian time, and before every release. The newest 30 stay in `C:\PrimeIIS\backups` | the last copy |
 | Pictures and documents | R2 stores each file several times. The program deletes nothing by itself | not a protection against deleting by hand in Cloudflare |
 | Program | GitHub, and the last five releases on the server | any release |
 | Keys | Not copied anywhere. New ones are made at Turso, Cloudflare and Resend | |
