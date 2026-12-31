@@ -28,7 +28,7 @@ export function Section({
 
 /** On phones, a list of tiles becomes one row to swipe through. The next tile looks in from the side. */
 export const SWIPE_ROW =
-  'swipe-row max-sm:flex max-sm:gap-3.5 max-sm:*:w-[78vw] max-sm:*:shrink-0 max-sm:*:snap-start';
+  'swipe-row max-sm:flex max-sm:gap-3.5 max-sm:*:w-[82vw] max-sm:*:shrink-0 max-sm:*:snap-start';
 
 const SIZES = {
   section: 'text-section',

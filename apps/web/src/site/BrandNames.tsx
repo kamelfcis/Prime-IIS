@@ -1,7 +1,7 @@
 import { Button, cn } from '@prime/design-system';
 import type { SitePicture, SiteSnapshot } from '@prime/shared';
 import { Pause, Play } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useText } from '../lib/i18n';
 import { SITE_TEXT } from './texts';
 import { Picture, Text } from './ui';
@@ -48,12 +48,24 @@ function Row({ brands, isCopy = false }: { brands: Brands; isCopy?: boolean }) {
 export function BrandNames({ brands, notice }: { brands: Brands; notice: ReactNode }) {
   const text = useText(SITE_TEXT);
   const [isPaused, setIsPaused] = useState(false);
+  const belt = useRef<HTMLDivElement>(null);
+  // Movement that nobody sees only costs battery
+  const [isSeen, setIsSeen] = useState(false);
+  useEffect(() => {
+    if (!belt.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsSeen(entry?.isIntersecting ?? true);
+    });
+    observer.observe(belt.current);
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
       <div
+        ref={belt}
         dir="ltr"
         className="brand-belt max-sm:-mx-[clamp(20px,5vw,80px)]"
-        data-paused={isPaused || undefined}
+        data-paused={isPaused || !isSeen || undefined}
         style={{ '--belt-time': `${brands.length * SECONDS_PER_BRAND}s` } as React.CSSProperties}
       >
         <Row brands={brands} />

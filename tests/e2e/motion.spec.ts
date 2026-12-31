@@ -4,7 +4,11 @@ import { open, openTemplate, TEMPLATES } from './helpers';
 /** Parts that wait below the screen until someone scrolls to them. */
 const waiting = (page: Page) =>
   page.evaluate(
-    () => document.getAnimations().filter(({ playState }) => playState === 'paused').length,
+    () =>
+      document.getAnimations().filter(
+        // The brands also pause while nobody sees them, but nothing waits for them
+        (animation) => animation.playState === 'paused' && !(animation instanceof CSSAnimation),
+      ).length,
   );
 const top = (page: Page, id: string) =>
   page.evaluate((id) => document.getElementById(id)?.getBoundingClientRect().top, id);
@@ -42,7 +46,7 @@ test('the menu glides to a section, and the back button returns at once', async 
   const menu = page.getByRole('banner').getByRole('navigation');
   const target = (await top(page, 'brands')) ?? 0;
 
-  // Every position on the way, from inside the page
+  // Every position on the way, from inside the page. A jump has only one, and Safari reports a few
   await page.evaluate(() => {
     const seen = new Set<number>();
     Object.assign(window, { seen });
@@ -54,7 +58,7 @@ test('the menu glides to a section, and the back button returns at once', async 
     .poll(async () => Math.abs(((await top(page, 'brands')) ?? 0) - header))
     .toBeLessThan(3);
   const steps = await page.evaluate(() => (window as unknown as { seen: Set<number> }).seen.size);
-  expect(steps, `positions on the way over ${target} px`).toBeGreaterThan(5);
+  expect(steps, `positions on the way over ${target} px`).toBeGreaterThan(1);
 
   await expect(page.locator('#brands')).toBeFocused();
   await expect(menu.getByRole('link', { name: 'Brands' })).toHaveAttribute(
@@ -109,9 +113,12 @@ test('the brands pass by, and a button stops them', async ({ page }) => {
   await page.mouse.move(5, 5);
   await brands.getByRole('button', { name: 'أوقف حركة الماركات' }).click();
   await expect(brands.getByRole('button', { name: 'شغّل حركة الماركات' })).toBeVisible();
-  const stopped = await left();
-  await page.waitForTimeout(300);
-  expect(await left()).toBe(stopped);
+  // Safari needs a moment until the last movement has arrived
+  await expect(async () => {
+    const stopped = await left();
+    await page.waitForTimeout(300);
+    expect(await left()).toBe(stopped);
+  }).toPass();
 });
 
 test('the brands stand still with reduced motion', async ({ page }) => {
