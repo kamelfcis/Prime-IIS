@@ -18,7 +18,7 @@ jobs:
       - run: npm install --global pnpm@12.31.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm build
+      - run: pnpm build && pnpm --filter @prime/web run build:gallery
       - run: pnpm exec playwright test zz
         env:
           E2E_BROWSER: webkit
