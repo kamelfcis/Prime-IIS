@@ -102,7 +102,7 @@ h1{font:700 38px/1.1 ${heading}}
 .head div{font-size:17px;font-weight:600;text-align:end}
 .draft{color:#b42318;font-size:14px}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
-.facts div div{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:5px 0}
+.facts dl div{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:5px 0}
 .facts dt{color:#4b5864}.facts dd{font-weight:500;overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 thead{display:table-header-group}
@@ -153,7 +153,7 @@ export function drawQuotation({
     html`<div><span>${label}</span>${ltr(`${sign}${formatMoney(minor)}`)}</div>`;
   const rate = (name: string, bp: number) => html`${text(name)} ${ltr(`${toDecimal(bp, 2)}%`)}`;
 
-  const body = html`<main class="sheet">
+  const body = html`<div class="sheet">
     <div class="top">
       ${printLogo()}
       <div>
@@ -167,19 +167,19 @@ export function drawQuotation({
       <h1>${text('title')}</h1>
       <div>${ltr(reference)}${!issueDate && html`<p class="draft">${text('draft')}</p>`}</div>
     </div>
-    <dl class="facts">
-      <div>
+    <div class="facts">
+      <dl>
         ${fact('customer', quotation.customerCompany)} ${fact('contact', quotation.customerContact)}
         ${fact('phone', quotation.customerPhone && ltr(formatPhone(quotation.customerPhone)))}
         ${fact('email', quotation.customerEmail && ltr(quotation.customerEmail))}
         ${fact('address', quotation.customerAddress)}
-      </div>
-      <div>
+      </dl>
+      <dl>
         ${fact('date', issueDate && formatDate(issueDate, language))}
         ${fact('valid', quotation.validUntil && formatDate(quotation.validUntil, language))}
         ${fact('lead', quotation.leadTime)}
-      </div>
-    </dl>
+      </dl>
+    </div>
     <table>
       <thead>
         <tr>
@@ -236,7 +236,7 @@ export function drawQuotation({
       <div>${text('ours')}</div>
       <div>${text('theirs')}</div>
     </div>
-  </main>`;
+  </div>`;
   return toDocument({
     title: `${text('title')} ${reference}`,
     language,

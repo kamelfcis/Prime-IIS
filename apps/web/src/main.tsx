@@ -1,3 +1,4 @@
+import './lib/no-eval';
 import '@prime/design-system/styles.css';
 import { startTransition, StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';

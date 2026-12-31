@@ -22,7 +22,7 @@ test('from a request on the website to a quotation as PDF', async ({ page, brows
   await page.getByRole('searchbox').fill(company);
   await expect(page.getByRole('row')).toHaveCount(2);
   await page.getByRole('button', { name: /^Open REQ-/ }).click();
-  await expect(page.getByText('ACS580, 7.5 kW')).toBeVisible();
+  await expect(page.locator('p').getByText('ACS580, 7.5 kW')).toBeVisible();
   await page.getByLabel('Add note').fill('Asked for the nameplate');
   await page.getByRole('button', { name: 'Add note' }).click();
   await expect(page.getByRole('listitem').getByText('Asked for the nameplate')).toBeVisible();
