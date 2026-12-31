@@ -303,7 +303,11 @@ it('writes exactly one entry for everything that a person changes', async () => 
   }
   expect(answers).toEqual([401, 401, 401, 401, 401, 429, 429]);
   const attempts = (await readLog()).slice(known).map(({ action }) => action);
-  expect(attempts).toEqual([...Array(5).fill('auth.login_failed'), 'auth.login_limited']);
+  // Sorted, because entries of the same millisecond have no order
+  expect(attempts.toSorted()).toEqual([
+    ...Array(5).fill('auth.login_failed'),
+    'auth.login_limited',
+  ]);
   for (const action of attempts) seen.add(action);
 
   // A new action needs a step here
