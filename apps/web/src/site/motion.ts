@@ -59,17 +59,24 @@ export function useArrivals(content: unknown): void {
     );
     for (const part of waiting.keys()) observer.observe(part);
 
+    const animations = [...waiting.values()];
     /** Paper has no scrolling, and the setting can change at any time. */
     function showAll() {
       observer.disconnect();
-      for (const animation of waiting.values()) animation.cancel();
+      for (const animation of animations) animation.cancel();
       waiting.clear();
+    }
+    /** Safari loses the way to an element that gets the focus while its section still moves. */
+    function onKey({ key }: KeyboardEvent) {
+      if (key === 'Tab') showAll();
     }
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     window.addEventListener('beforeprint', showAll);
+    window.addEventListener('keydown', onKey);
     still.addEventListener('change', showAll);
     return () => {
       window.removeEventListener('beforeprint', showAll);
+      window.removeEventListener('keydown', onKey);
       still.removeEventListener('change', showAll);
       showAll();
     };

@@ -93,6 +93,13 @@ test('the printed page is complete', async ({ page }) => {
   expect(await waiting(page)).toBe(0);
 });
 
+test('the keyboard finds every section in its place', async ({ page }) => {
+  await open(page, '/en');
+  await expect.poll(() => waiting(page)).toBeGreaterThan(5);
+  await page.keyboard.press('Tab');
+  expect(await waiting(page)).toBe(0);
+});
+
 test('the header stays at the top', async ({ page }) => {
   await open(page, '/en');
   await page.locator('#profile').scrollIntoViewIfNeeded();

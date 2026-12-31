@@ -72,7 +72,9 @@ export function BrandNames({ brands, notice }: { brands: Brands; notice: ReactNo
         <Row brands={brands} isCopy />
       </div>
       <div className="flex items-center justify-between gap-6">
-        <Text className="max-w-190 text-[15px] text-steel-600 dark:text-navy-300">{notice}</Text>
+        <Text className="max-w-190 text-[14px] sm:text-[15px] text-steel-600 dark:text-navy-300">
+          {notice}
+        </Text>
         {/* Anything that moves for longer than five seconds needs a way to stop it */}
         <Button
           size="icon"
